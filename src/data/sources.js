@@ -11,7 +11,6 @@
 // Adding a harness means adding a record here — the picker, the badge and the
 // switcher all read this list, so none of them need to know the roster.
 
-import { agentCapacity } from '../layout.js';
 import { MockSource } from './MockSource.js';
 import { AopSource } from './AopSource.js';
 import { officePath } from '../office/keycard.js';
@@ -30,6 +29,12 @@ import { rovoMark, claudeMark, codexMark, cursorMark, openclawMark, museMark, te
  */
 
 /** @type {SourceDef[]} */
+/**
+ * The most Test Data agents in an office at once: two of the 2D office's rooms, which hold
+ * four each (src/office2d/allocation.js). It used to be the 3D room's desk count.
+ */
+export const TEST_DATA_CAPACITY = 8;
+
 export const SOURCES = [
   {
     // The multiplayer office (lib/crew): players and their AI employees, every movement
@@ -112,12 +117,10 @@ export const SOURCES = [
     kind: 'mock',
     harness: null,
     create: ({ project, onStatus }) => {
-      // How many file in at opening is per-project; how many the room can hold is not
-      // a matter of opinion, it is the number of desks (see `agentCapacity()`), asked
-      // live so that adding one in the editor makes room for somebody to sit at it.
-      // Everything else the simulation needs it already knows, because it is the thing
-      // keeping the room busy (see MockSource).
-      const source = new MockSource({ ...project.agents, capacity: agentCapacity });
+      // How many file in at opening is per-project; how many may be in at once is
+      // TEST_DATA_CAPACITY. Everything else the simulation needs it already knows,
+      // because it is the thing keeping the room busy (see MockSource).
+      const source = new MockSource({ ...project.agents, capacity: TEST_DATA_CAPACITY });
       // Nothing to connect to, so it is live the moment it starts.
       onStatus?.({ state: 'live', detail: 'simulated' });
       return source;
