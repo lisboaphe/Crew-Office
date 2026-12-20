@@ -346,7 +346,7 @@ function legend(series, { gaps = true } = {}) {
 /**
  * A stored key, spelled as a person would read it.
  *
- * Prop kinds arrive from a layout blob in the spelling `src/layout.js` uses —
+ * Prop kinds arrive from a layout blob in the spelling the retired 3D editor used —
  * `postBox`, `coatStand`, `waterCooler` — which is right for the code and wrong on a
  * page somebody is reading. Only the display changes: the key itself is never rewritten,
  * so nothing downstream depends on this.

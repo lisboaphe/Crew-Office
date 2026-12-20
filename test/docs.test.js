@@ -213,7 +213,7 @@ test('the deployed image carries the copies and not the sources', () => {
   // A local server serves the working tree, so `/docs/developer/publishing.md` answers
   // 200 on a laptop — it always has, for the same reason `/src/main.js` does. The
   // deployment is the case that matters, and there `.dockerignore` excludes the whole
-  // `docs` tree and lets back only `docs/*.html`, `docs/site/**` and `docs/images/**`.
+  // `docs` tree and lets back only `docs/site/**` and `docs/images/**`.
   // So the published copies ship because they are inside `docs/site`, and the unpublished
   // sources cannot, because nothing lets them in.
   const patterns = parseIgnoreFile(readFileSync(join(ROOT, '.dockerignore'), 'utf8'))

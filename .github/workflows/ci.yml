@@ -71,13 +71,6 @@ jobs:
       # `node bin/gen-third-party.mjs` fails here rather than in review.
       - run: npm test
 
-      # Builds every building and season in Node and asserts no pair of surfaces
-      # contests a plane worse than the recorded baseline. The scene dresses itself
-      # at random, so the probe seeds it and the numbers are identical every run:
-      # this step failing means a real new pair, not an unlucky sample. A deliberate
-      # geometry change re-records with --record=test/coplanar-baseline.json.
-      - run: npm run probe -- --sweep --assert=test/coplanar-baseline.json
-
       # Packs the OpenClaw plugin and runs the artifact from a temp directory, so a
       # change that breaks the vendored seam cannot land silently.
       - run: npm run pack:openclaw

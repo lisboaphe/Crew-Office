@@ -1,7 +1,7 @@
 /**
  * Which documentation links point outside `docs/`, and where they should point instead.
  *
- * These documents cite the code constantly, and in a checkout `../../src/layout.js` is
+ * These documents cite the code constantly, and in a checkout `../../src/main.js` is
  * exactly right — it opens the file. On the web it is nonsense: the reader is on
  * `therovingoffice.com` with no checkout under their cursor, and several of those paths
  * (`bin/`, `Dockerfile.fly`, `AGENTS.md`, `NOTICE`) are not in the deployed image at all,
@@ -31,7 +31,7 @@ import path from 'node:path';
  *
  * @param {string} pageUrl  the page's built URL, e.g. `/user/sources/codex.html`
  * @param {string} target   the link, as written in the Markdown
- * @returns {string} the path from the repository root, e.g. `src/layout.js`
+ * @returns {string} the path from the repository root, e.g. `src/main.js`
  */
 export function resolveFromRepo(pageUrl, target) {
   // Eleventy gives an index page the directory form — `/developer/`, not
@@ -69,7 +69,7 @@ export function escapesDocs(pageUrl, target) {
  */
 export const REPO_BLOB = 'https://github.com/atlassian-labs/roving-office/blob/main';
 
-/** `../../src/layout.js`, from a page under `docs/developer/`, → that file on the repository. */
+/** `../../src/main.js`, from a page under `docs/developer/`, → that file on the repository. */
 export function repoUrlFor(pageUrl, target) {
   const landing = resolveFromRepo(pageUrl, target);
   if (landing.startsWith('..')) {

@@ -34,7 +34,7 @@
  * The wardrobe: sixteen shirts, a warm/cool mix of saturated and muted tones chosen to
  * sit together in one room.
  *
- * It lives here rather than in AgentManager because it is now two things at once — the
+ * It lives here rather than in the office state because it is now two things at once — the
  * palette an unnamed colleague is dressed from, and the *reference* every described colour
  * is fitted against. One list, so the two can never drift apart.
  */

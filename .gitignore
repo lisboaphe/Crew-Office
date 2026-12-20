@@ -1,4 +1,4 @@
-# Dependencies (three.js is vendored under vendor/three, not installed via npm)
+# Dependencies
 node_modules/
 
 # OS / editor cruft

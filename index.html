@@ -15,28 +15,15 @@
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" type="image/png" href="/assets/icon-192.png" sizes="192x192" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <!-- Three.js via ES module import map (no build step). Vendored locally under
-       /vendor/three — see vendor/three/README.md — rather than loaded from a
-       public CDN. -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "/vendor/three/build/three.module.js",
-        "three/addons/": "/vendor/three/examples/jsm/"
-      }
-    }
-  </script>
 </head>
 <body>
   <div id="app">
+    <!-- The office is drawn on office-2d; the canvas above it takes the pointer. -->
     <canvas id="scene"></canvas>
     <canvas id="office-2d" aria-label="The office, seen from above"></canvas>
 
     <!-- UI overlay -->
     <div id="ui">
-      <!-- Darkens the corners while riding an agent. First in the overlay so it
-           lies under every panel: it is meant to shade the view, not the UI. -->
-      <div id="fpv-vignette" aria-hidden="true"></div>
       <header id="title-bar">
         <div class="brand">
           <h1><img class="brand-mark" src="/assets/logo-64.png" alt="" width="64" height="64" />Crew Office</h1>
@@ -49,10 +36,10 @@
                Filled in by src/ui/source-badge.js. -->
           <div id="source-badge" class="source-badge"></div>
           <!-- The way in, for anyone without a keyboard.
-               Every panel in this office opens by key press, and eighteen of the
-               twenty-four bindings had no pointer route at all — so on a phone the
-               shortcuts overlay was unreachable, and with it the roster, the editor, the
-               buildings and first person. The markup shipped two buttons and both were
+               Every panel in this office opens by key press, and most of the
+               bindings had no pointer route at all — so on a phone the
+               shortcuts overlay was unreachable, and with it the roster and the other
+               panels. The markup shipped two buttons and both were
                "Close": two ways to shut things and none to open one.
                This is the one control that leads to all of them. Wired in src/main.js to
                the same registry entry `?` fires, so the two cannot drift. -->
@@ -102,16 +89,9 @@
            top of one another in order, and a panel that grows a second row of controls
            pushes the one above it up instead of disappearing underneath it.
 
-           The editor comes first so it ends up on top, nearest the room it is editing.
            The container ignores the pointer and the panels take it back, so the empty
            gap between them is not a strip of dead screen. -->
       <div id="bottom-stack">
-        <!-- Furniture editor panel: toggled with E, built by src/editor/panel.js. -->
-        <div id="editor-panel" class="hidden"></div>
-
-        <!-- Scene panel: toggled with S, built by src/ui/scene-panel.js. -->
-        <div id="scene-panel" class="hidden"></div>
-
         <!-- Developer panel: toggled with V, built by src/ui/dev-panel.js. -->
         <div id="dev-panel" class="hidden"></div>
       </div>
@@ -128,11 +108,6 @@
            here, the passcode and closing the office. Same arrangement again — the host
            is the backdrop and src/ui/keycard-dialog.js fills in the card. -->
       <div id="keycard-dialog" class="hidden"></div>
-
-      <!-- The First Person panel: whose eyes you are looking through and what they
-           are working on, while riding an agent (f). Filled in by src/ui/fpv-hud.js,
-           which also hides the title bar for the duration. -->
-      <div id="fpv-hud" class="hidden" aria-live="polite"></div>
 
       <div id="loading">Opening the office…</div>
     </div>

@@ -53,12 +53,6 @@
           <a href="/docs/user/connect-your-agents.html">Connect your agents</a>
         </li>
         <li>
-          <a href="/docs/user/rearranging-furniture.html">Rearranging the furniture</a>
-        </li>
-        <li>
-          <a href="/docs/user/layouts.html">Layouts</a>
-        </li>
-        <li>
           <a href="/docs/user/sharing-an-office.html" aria-current="page">Sharing an office</a>
         </li>
         <li>
@@ -74,19 +68,7 @@
           <a href="/docs/user/work-and-post.html">Post, parcels and the bin</a>
         </li>
         <li>
-          <a href="/docs/user/the-room.html">The room, prop by prop</a>
-        </li>
-        <li>
           <a href="/docs/user/agent-names.html">Agent names</a>
-        </li>
-        <li>
-          <a href="/docs/user/buildings.html">Buildings and themes</a>
-        </li>
-        <li>
-          <a href="/docs/user/solar-geometry.html">Solar geometry</a>
-        </li>
-        <li>
-          <a href="/docs/user/generated-offices.html">Generated offices</a>
         </li>
       </ul>
       <h2>Connecting a harness</h2>
@@ -120,21 +102,6 @@
         </li>
         <li>
           <a href="/docs/user/sources/openclaw-identity.html">OpenClaw: names and faces</a>
-        </li>
-      </ul>
-      <h2>Libraries</h2>
-      <ul>
-        <li>
-          <a href="/docs/character-movements.html">Every character movement <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/item-movements.html">Every object, turning <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-seeds.html">Two dozen generated offices <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-variety.html">Thirty offices, thirty seeds <span class="ext" aria-label="standalone page">↗</span></a>
         </li>
       </ul>
     </nav>
@@ -172,7 +139,7 @@ answer.</p>
 it across:</p>
 <pre><code class="language-bash">node bin/aop-connect.cjs &lt;url&gt; --office ABCD-1234 --token &lt;write-token&gt;
 </code></pre>
-<p>Now open the office URL and give an agent something to do. People should walk in within a
+<p>Now open the office URL and give an agent something to do. People should turn up within a
 second or two. An office made this way starts out watching the live harnesses rather than
 Test Data, because connecting a machine and then finding invented agents in the room is a
 half-finished job.</p>
@@ -234,7 +201,7 @@ including your own, which is the answer when a passcode has gone further than yo
 <p>Take it off with <strong>Remove</strong> in the same dialog.</p>
 <h2 id="close-an-office-when-the-link-has-gone-too-far" tabindex="-1">Close an office when the link has gone too far</h2>
 <p><strong>Close this office</strong> is the one action that revokes everything at once: the link, every
-person currently watching, the rooms and their furniture, the event history, and every
+person currently watching, the rooms, the event history, and every
 machine posting into it. The button asks once, and the second click does it.</p>
 <p>One thing is genuinely surprising and worth reading twice. <strong>A closed office does not
 produce an error for whoever kept your link.</strong> Visiting a keycard nobody is using <em>creates</em>
@@ -276,7 +243,7 @@ and set your redaction before you share, not after. A passcode is a door, not
 redaction.</p>
 </blockquote>
 <p><strong>A hosted office is a demonstration, not a filing cabinet.</strong> It does not reliably
-remember offices, scenes or furniture across a redeploy. If you want a room that keeps
+remember offices, scenes across a redeploy. If you want a room that keeps
 what you gave it, run one <a href="install.html">on your own machine</a>.</p>
 
     </main>

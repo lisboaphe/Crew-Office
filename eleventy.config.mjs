@@ -115,7 +115,7 @@ export default function (eleventyConfig) {
   /**
    * Point links that leave `docs/` at Bitbucket instead.
    *
-   * These documents cite the code constantly, and in the repository `../../src/layout.js`
+   * These documents cite the code constantly, and in the repository `../../src/main.js`
    * is exactly right — it opens the file. On the site it is nonsense: the reader is on
    * `therovingoffice.com` and there is no checkout under their cursor. Some of those paths
    * (`bin/`, `Dockerfile.fly`) are not even shipped in the deployed artifact, so they could

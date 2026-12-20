@@ -71,15 +71,6 @@ export default [
     },
   },
 
-  // The headless tools run scene modules in Node with a stubbed document, and the
-  // two harness pages are browser scripts loaded straight into bin/*.html.
-  {
-    files: ['bin/lib/headless-scene.js', 'bin/prop-portrait.js', 'bin/scene-map.js', 'bin/coplanar-probe.js'],
-    languageOptions: {
-      globals: { ...globals.node, ...globals.browser },
-    },
-  },
-
   {
     rules: {
       // The codebase idiom: `catch { /* state is a nicety, never a requirement */ }`.

@@ -25,8 +25,7 @@
  *   would go on to be read as a path.
  *
  * So a tool that reads its switches through this reader wants `opt`, and one
- * whose every flag carries a value wants `value`. (`bin/office-shot.js` has a
- * switch and still wants `value`, because it tests that one with `includes`.)
+ * whose every flag carries a value wants `value`.
  *
  * @param {string[]} argv  usually `process.argv.slice(2)`
  * @returns {{

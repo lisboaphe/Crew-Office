@@ -23,19 +23,18 @@ npm run serve
 ```
 
 Then open the URL it prints — usually `http://localhost:8080`. You arrive directly
-in the demo office, with a random building and season and a clock showing your
-local time. Simulated agents are already getting to work. Watch,
-move things around, or press `?` — or tap the **?** button — for shortcuts. Choose
+in the demo office. Simulated agents are already getting to work. Watch,
+or press `?` — or tap the **?** button — for shortcuts. Choose
 **Open your own office** in
 the scene menu to open a personal office, or use the
 [keycard page](https://therovingoffice.com/offices) to enter one you already have.
 
-<img src="../images/screens/watching.png" width="950" alt="The demo office with simulated agents and a small hint at the bottom: Watch. Play. Discover. (You can't break anything) If lost, type ?. If agent, setup yourself.">
+<img src="../images/screens/office-2d.png" width="875" alt="The demo office with simulated agents at their desks.">
 
 Open a new office and it is **busy within seconds**. It starts empty and says so — *"The
-office is ready"* — and then the default source's own agents walk in through the door, the
+office is ready"* — and then the default source's own agents turn up, the
 first after about four seconds. There is nothing to configure before you can watch
-somebody take a coffee break; there is just a door to watch for a moment.
+somebody work.
 
 That one command does everything — the page, the office, and the receiver your agents will
 eventually post to. One process, no services.

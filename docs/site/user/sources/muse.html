@@ -53,12 +53,6 @@
           <a href="/docs/user/connect-your-agents.html">Connect your agents</a>
         </li>
         <li>
-          <a href="/docs/user/rearranging-furniture.html">Rearranging the furniture</a>
-        </li>
-        <li>
-          <a href="/docs/user/layouts.html">Layouts</a>
-        </li>
-        <li>
           <a href="/docs/user/sharing-an-office.html">Sharing an office</a>
         </li>
         <li>
@@ -74,19 +68,7 @@
           <a href="/docs/user/work-and-post.html">Post, parcels and the bin</a>
         </li>
         <li>
-          <a href="/docs/user/the-room.html">The room, prop by prop</a>
-        </li>
-        <li>
           <a href="/docs/user/agent-names.html">Agent names</a>
-        </li>
-        <li>
-          <a href="/docs/user/buildings.html">Buildings and themes</a>
-        </li>
-        <li>
-          <a href="/docs/user/solar-geometry.html">Solar geometry</a>
-        </li>
-        <li>
-          <a href="/docs/user/generated-offices.html">Generated offices</a>
         </li>
       </ul>
       <h2>Connecting a harness</h2>
@@ -122,21 +104,6 @@
           <a href="/docs/user/sources/openclaw-identity.html">OpenClaw: names and faces</a>
         </li>
       </ul>
-      <h2>Libraries</h2>
-      <ul>
-        <li>
-          <a href="/docs/character-movements.html">Every character movement <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/item-movements.html">Every object, turning <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-seeds.html">Two dozen generated offices <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-variety.html">Thirty offices, thirty seeds <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-      </ul>
     </nav>
 
     <main id="doc" class="doc">
@@ -144,7 +111,7 @@
 <p><em>Meta's personal AI agent. No plugin — the agent drives the emitter itself.</em></p>
 <p>Muse connects to an office by running the <a href="../../developer/adapters/muse.html">standalone emitter</a> directly. There is no marketplace or install step: the agent saves <code>bin/aop-emit.cjs</code> from the checkout and narrates through it. Every turn gets a <code>turn.start</code>/<code>turn.end</code> pair — real work carries the full treatment (the to-do list up front, a numbered sequence of <code>tool.start</code>/<code>tool.end</code> steps in plain language, <code>artifact.change</code> for deliverables), while casual chat goes out as a simple job: a descriptive title, no task list. The emitter only sends what the agent hands it, so the agent itself decides when to emit; nothing on the office side narrates automatically.</p>
 <h2 id="what-you-will-see" tabindex="-1">What you will see</h2>
-<p>A character walks in wearing Muse's avatar, sits down, and its desk label narrates what it is doing in plain language. Because the narration is written by the agent as it works, the labels read like a running commentary rather than hook output.</p>
+<p>A character turns up wearing Muse's avatar, sits down, and its desk label narrates what it is doing in plain language. Because the narration is written by the agent as it works, the labels read like a running commentary rather than hook output.</p>
 <h2 id="what-it-can-see" tabindex="-1">What it can see</h2>
 <p>Metadata only: the repository's host, owner and name, the branch, the working directory, and which tools ran. Never file contents, prompts, replies, or command output. The agent's permissions and instructions redact its event before it calls the emitter; the emitter transports that event unchanged — <a href="../connect-your-agents.html#what-the-default-actually-sends">what the default actually sends</a>.</p>
 <h2 id="read-next" tabindex="-1">Read next</h2>

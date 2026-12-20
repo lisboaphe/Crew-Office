@@ -1,6 +1,6 @@
 # Developing on it
 
-There is no app build step or npm runtime install. `index.html` carries an import map, [Three.js](https://threejs.org/) is vendored under `vendor/three`, and every module loads as an ES module straight from disk — so the whole loop is *edit a file, reload the tab*. Use Node.js 24 and npm for the development tools; [getting the code](getting-the-code.md) covers installation from public npm. The one thing you need running is `server.cjs`, which is the static server, the office API and the AOP receiver in a single process:
+There is no app build step or npm runtime install. every module loads as an ES module straight from disk — so the whole loop is *edit a file, reload the tab*. Use Node.js 24 and npm for the development tools; [getting the code](getting-the-code.md) covers installation from public npm. The one thing you need running is `server.cjs`, which is the static server, the office API and the AOP receiver in a single process:
 
 ```bash
 node server.cjs          # takes the first free port from 8080 to 8095
@@ -28,34 +28,24 @@ loopback reaches nothing at all.
 For a local simulation, open `/office/TEST-0000/` on the server's printed URL. Test Data
 runs without any connected harness, company account or external service.
 
-Almost every graphical glitch in this scene has turned out to be the same bug: two faces landing on exactly the same coordinate, which gives the depth buffer no way to order them, so the surfaces flicker against each other as the camera moves.
-
-```bash
-npm run probe -- --sweep --assert=test/coplanar-baseline.json
-```
-
-That builds every building and season headlessly and asserts nothing contests a plane worse than the recorded baseline — CI runs the same command, so a new pair fails the build. Run it after adding geometry — it is far better at finding this than looking is; a deliberate change re-records with `--record=`. See [docs/coplanar-probe.md](coplanar-probe.md) for how to read the output and how to identify what a pair actually is.
-
 ## What CI runs
 
-`.github/workflows/ci.yml`, and it is verification and nothing else — six commands, all
+`.github/workflows/ci.yml`, and it is verification and nothing else — five commands, all
 of them ones you can run from a checkout:
 
 ```
 npm ci
 npm run lint
 npm test
-npm run probe -- --sweep --assert=test/coplanar-baseline.json
 npm run pack:openclaw
 npm run pack:plugins
 ```
 
 That is the same list by the same script names, on Node 24 and Node 26. `npm test` covers
-the unit, reducer, scene, server and documentation suites, and it also asserts the
+the unit, reducer, server and documentation suites, and it also asserts the
 committed docs site and the third-party inventory are current — so run `npm run docs`
 after documentation edits and `node bin/gen-third-party.mjs` after touching a dependency
-or a deployment recipe, or CI fails where you would rather it did not. The headless tools
-import vendored Three.js, so nothing needs network beyond the npm install.
+or a deployment recipe, or CI fails where you would rather it did not.
 
 **It holds no credential and deploys nothing, and that is a security boundary rather than
 a simplification.** A public repository takes pull requests from forks, and a job that
@@ -71,46 +61,20 @@ maintainers' internal mirror of this repository runs its own pipeline that also 
 the hosted demo on merge; it reaches infrastructure a contributor has no access to,
 nothing in verification depends on it, and it is not part of this workflow.
 
-## Look at the scene
+## Look at the office
 
-The scene is the product, so for anything visual, **look at it**. A headless screenshot catches what no unit test can, and takes seconds:
+The office is the product, so for anything visual, **look at it**. A headless screenshot catches what no unit test can, and takes seconds:
 
 ```bash
 node server.cjs 8081 &
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
-  --disable-gpu --enable-unsafe-swiftshader --user-data-dir=/tmp/shot-profile \
+  --disable-gpu --user-data-dir=/tmp/shot-profile \
   --window-size=1600,1000 --screenshot=/tmp/shot.png http://localhost:8081/
 ```
 
 Give each shot its own `--user-data-dir`, and do **not** reach for `--virtual-time-budget`: virtual time never expires against a render loop, so the flag hangs and writes nothing — and under it `requestAnimationFrame` never fires at all, so no loop-driven animation advances however long the budget. Chrome fires the shutter at load instead, which is the thing to design around, because that is *earlier than you think*: a dynamically imported module never makes it, and neither does anything that fades or walks in. For those, screenshot a throwaway harness page that imports the module statically, mounts it and disables transitions — the same trick as mounting the real panels against a stub manager for UI detail. `--force-prefers-reduced-motion` is the other half of it. On macOS, `sips -c H W --cropOffset Y X` magnifies a region for a closer look.
 
-## Photograph one object
-
-For a single prop, there is a tool, and it is the same idea with the room taken away:
-
-```bash
-npm run portrait -- --id=chair       # one object, transparent background, into docs/images/objects
-npm run portrait -- --list           # everything there is to photograph
-npm run portrait                     # the lot, which regenerates the gallery
-```
-
-Each object is a named entry in `src/scene/catalogue.js`, so a new prop earns its picture by exporting its builder and adding four lines. The pictures fill the [Item Library](../item-movements.html); [photographing a prop](prop-portraits.md) documents the tool and the five things worth knowing about how it takes them.
-
-It is also a quick way to *see* a prop you are working on without walking an agent across the room to it — open `bin/prop-portrait.html?id=chair` by hand and it is right there, lit and centred.
-
 One caveat when two servers are up: only one process can hold `~/.roving-office/endpoint.json`, so the second serves the UI but receives no adapter events. Give that one a [Test Data](test-data.md) office and it behaves.
-
-## Photograph a whole theme from above
-
-For the city round the room rather than the room or one object in it, there is a third tool: a straight-down orthographic shot of a theme's whole exterior — street, park, skyline, service yard, whatever that theme actually builds — not only the office at the centre of it. Built the same way `buildWorld()` builds a live world (environment, lighting, props) but with no agents and no feed, so it is a static, deterministic picture rather than a frame of a running office.
-
-```bash
-npm run map                     # every theme, into docs/images/maps
-npm run map -- --list           # which theme keys there are
-npm run map -- --theme=tower    # just one, while you're working on it
-```
-
-The frame is fitted to whatever the theme actually built (the same reasoning as `prop-portrait.html`'s subject-fitted framing, applied to a whole exterior), rather than to the room: a skyscraper's neighbouring towers run to roughly 150 units across, a street to roughly 80, and hand-carrying both numbers — and a third the day a fifth theme wants something else — is exactly the kind of thing worth deriving instead. The one thing excluded by hand is the 220x220 backdrop ground plane `buildExterior()` always lays down so there's never a visible void under the scene: real content tops out at a few dozen units in any one mesh, so anything wider *and* deeper than 100 units is that plane, not something to frame. The settings are captioned in [buildings and themes → user docs](../user/buildings.md#the-cities-from-above).
 
 ## Where to make a change
 
@@ -118,15 +82,14 @@ Reception, the app and the documentation share `assets/ui-theme.css`: warm cream
 surfaces, dark brown ink, teal actions and semantic status colours. Eleventy copies that
 stylesheet and the bundled fonts into the documentation site. Prefer its tokens to
 hard-coded panel colours so dialogs and documentation stay consistent. Interactive
-accents use blue; body text and metadata use ink and muted tokens. Paper and furniture
-colours belong to the scene rather than to text or control styling.
+accents use blue; body text and metadata use ink and muted tokens. 
 
 The fonts are Inter 4.1 and JetBrains Mono 2.304, both under the SIL Open Font License
 1.1, committed as `assets/Inter-latin.woff2` and `assets/JetBrainsMono-latin.woff2` and
 loaded from there — nothing fetches a font at run time. `vendor/inter/` and
 `vendor/jetbrains-mono/` hold each licence and a README recording the upstream release
 and the `pyftsubset` command that produced the latin subset, following the same pattern
-as `vendor/three/`; `third-party/inventory.json` and `THIRD_PARTY_NOTICES.txt` carry the
+as the other vendored files; `third-party/inventory.json` and `THIRD_PARTY_NOTICES.txt` carry the
 same provenance alongside every other third-party file, and
 [Visual assets and their rights](visual-assets.md) records the source and release basis
 of every visual asset in prose. The UI uses these
@@ -168,23 +131,10 @@ for artwork, not text colours. Shared spacing, type and radius tokens keep the
 controls consistent: 6px for controls, 8px for surfaces and 12px for dialogs, following
 the [radius foundations](https://atlassian.design/foundations/radius).
 
-The viewing clock starts at 11:00 for a sunny arrival. **Scene → Now** returns it to
-local time; the time scrubber selects any other hour. Event timestamps use real time.
-The renderer uses exposure 1.0 and a gentler midday sun to preserve material
-colour. Editor cells and routes are unlit and bypass tone mapping; the legend
-uses the same cell colours. Routes sit above rugs and selection overlays.
-Lighting keeps ambient fill at night so the office remains legible while the sun,
-sky and lamps continue to follow the selected time.
-
 | You want to | Start in |
 | --- | --- |
-| Move a desk, add a station | `src/layout.js` — the floor plan, stations and nav-grid footprints all derive from it. To find the position first, drag it: [the furniture editor](editor.md) |
-| Change the furniture editor | `src/editor/` — the mode (`editor.js`), its overlays (`gizmos.js`), its panel (`panel.js`) |
-| Change what an agent *does* | `src/agents/AgentManager.js`, and `states.js` for the action queue |
-| Change how they move | `src/agents/pathfinding.js` and [physics.md](physics.md) |
-| Add a prop ([full recipe](extending.md#add-a-prop)) | one file in `src/scene/props/` (builder + any custom mounting), one line in `props/index.js`, one entry in the layout's kind table — the registry fails loudly if any of the three is missing. Then a `scene/catalogue.js` entry so it appears in the [Item Library](../item-movements.html) |
-| Add an outlook ([full recipe](extending.md#add-a-building-or-an-outlook)) | one module in `src/scene/outlooks/` exporting its definition, one line in `outlooks/index.js`, one mode string in `projects.js` — the registry fails loudly if any is missing |
-| Add a theme or a building | `src/projects.js`, then [buildings and themes](../user/buildings.md) |
+| Change the 2D office | `src/office2d/` — the floor plan, desk poses, walkways, sky and the view that zooms and pans over it |
+| Change what an agent's status *is* and how long it is held | `src/agents/office-state.js` — status beats on the office's own clock; `BEATS` holds the durations |
 | Add a source | `src/data/AgentSource.js` for the interface, `sources.js` to declare it |
 | Change how several sources share a room | `src/data/feeds.js` — fan-in, id namespacing, and the state the pill summarises |
 | Change what a harness reports | `bin/mappers/` for a hook harness, `openclaw-plugin/lib/map.mjs` for OpenClaw — and bump the version, see below |
@@ -194,42 +144,28 @@ sky and lamps continue to follow the selected time.
 
 Two conventions are worth knowing before you start. **A binding cannot exist without a description**: the `?` panel is rendered from the shortcut registry itself, so a key registered without help text is a bug that shows up on screen. And **capabilities are feature-detected, never named** — the **T** binding tests for `source.sendJob` rather than asking whether the source is the mock, which is what lets it disappear from an office where nothing can invent a job.
 
-**F** needs a selected agent, but stays registered so the shortcuts panel can explain
-the mode before anyone is selected. The inspector also offers **Follow Along**, wired
-through the same shortcut action; its label carries the precondition in the help panel.
-
 ## The traps
 
 All of these have cost someone an afternoon:
 
-- **Two surfaces on one plane.** The single most common visual bug in this project. Run the probe.
-- **Nothing may destructure `COLORS` at import time.** It is a mutable singleton that `applyPalette()` rewrites in place — see [buildings and themes](../user/buildings.md).
-- **Tear down before you build.** The material cache in `scene/build.js` is keyed on colour and shares materials by reference, so building the new world first leaves it holding materials that teardown then disposes.
-- **Walls must be rotated into their face, and everything sits at or in front of it.** These walls are solid boxes with nothing punched through them, so a "recessed" element is an invisible one.
 - **A changed mapper needs a version bump** to reach Claude or Codex, which run copied plugin snapshots of this repo. See [Claude Code](adapters/claude-code.md#changing-the-plugin-means-bumping-the-version) and [Codex](adapters/codex.md).
 
 ## Driving one agent by hand
 
-A test agent runs a loop of its own, so the movement you want to look at arrives when the dice say so. Under **Test Action** at the bottom of the **agent detail panel** — click any **Test Data** agent, in the room or in the roster — is a row of lozenges, one per behaviour the office has, in the order of a working day: **Job by air**, **Job by courier**, **Work**, **Checklist**, **Wait**, **Look up**, **Search web**, **Post run**, **Deliver**, **Bin it**, **Drink**, **Sofa**, **Dance**, **Wander**, **Go home**, **Beam up**.
+A test agent runs a loop of its own, so the status you want to look at arrives when the dice say so. Under **Test Action** at the bottom of the **agent detail panel** — click any **Test Data** agent, in the picture or in the roster — is a row of lozenges, one per behaviour the office has: **Job by air**, **Job by courier**, **Job by bird**, **Work**, **Checklist**, **Wait**, **Look up**, **Search web**, **Post run**, **Deliver**, **Bin it**, **Drink**, **Sofa**, **Dance**, **Wander**, **Go home**, **Beam up**.
 
 Pressing one:
 
-1. **Closes whatever was in hand, quietly.** No walk to the bin, nothing posted, and nothing in the Job Delivery panel — a hand on the button is neither a delivery nor an error. The log entry closes where it stood, and the press opens one of its own, so "Recent jobs" becomes a record of which buttons you pressed and in what order.
-2. **Runs the behaviour**, as the event a feed would have sent. That is the point of it: the room is driven down exactly the path a real harness drives it down, so what you check by hand is what a session gets.
-3. **Holds the agent for ten seconds** once the errand comes to rest — long enough to look at where they ended up, take a screenshot, and read the panel describing it.
+1. **Closes whatever was in hand, quietly.** Nothing posted and nothing in the Job Delivery panel — a hand on the button is neither a delivery nor an error. The press opens a log entry of its own, so "Recent jobs" becomes a record of which buttons you pressed.
+2. **Runs the behaviour**, as the status events a feed would have sent. That is the point of it: the office is driven down exactly the path a real harness drives it down, so what you check by hand is what a session gets.
+3. **Holds the agent for ten seconds** once it comes to rest — long enough to look at it and read the panel describing it.
 4. **Hands them back to the random loop**, unless another button was pressed in the meantime.
 
-While the hold lasts, the pressed lozenge stays lit and the room stops deciding for that one agent: the idle roll, the mid-job coffee run, post waiting in the box and **the feed itself** are all held off. Anything the feed says about what they are *doing* is dropped rather than queued, so nothing lurches when the hold expires; who somebody *is* — a rename, a colour, a face — still lands, and an `exit` outranks any button. Nobody else in the room is affected.
+While the hold lasts, the pressed lozenge stays lit and the office stops deciding for that one agent: anything the feed says about what they are *doing* is dropped rather than queued. Who somebody *is* — a rename, a colour, a face — still lands, and an `exit` outranks any button.
 
-**New job** is the only press that starts outside the agent, and it is the one worth knowing about. A request arriving is a *room* event: the envelope is posted first, addressed to them and sized before it sets off — because the size is what picks the channel, a letter by air through the window and a package to the door with the courier — the flag goes up and the Job Delivery panel names it. Only then does the agent get up, walk to the box, wait there if their plane is still in the air, open it, and carry the letter or package to a desk. The title *inside* the envelope becomes their job, which is why the log entry is named after the request rather than after the button.
+The buttons are drawn for **simulated agents only**. A live session's character has no row: a press would show a status its harness never reported, and the office being an honest picture of what the sessions are doing is the whole point of it.
 
-**Work** is not a substitute for it: with an empty mailbox that button goes to the inbox stack instead, and an agent who already has material fetches nothing at all. Everything about collection lives in `_work` and `_collectMail`, with `_checkPost` as the frame-loop half that catches a prompt landing while somebody is already seated.
-
-**Checklist** is the other button that is more than a single event: it hands over a five-part plan and works through it at the desk, a part every two seconds, so the four surfaces that phrase a step — roster row, panel checklist, first-person HUD, name tag — can be read against each other. Each part ticking over restarts the ten seconds, so the list always finishes before the room takes them back.
-
-The buttons are drawn for **simulated agents only** — a Test Data office, or the Test Data half of a mixed one. Driving one of those by hand costs nothing, because the loop deciding for them is the one being overridden. A live session's character has no row: a press would put a movement on screen that its harness never reported, and the room being an honest picture of what the sessions are doing is the whole point of it. Two presses have no way back. **Go home** walks them out and removes them, and they do not arrive again until the feed sends a fresh spawn. **Beam up** is the other, and it is the only lozenge that stands in for no feed event at all: nothing a harness can send asks to be beamed up, because the cone of light is the *room* giving up on a departure that has not finished thirty seconds after it was asked for ([when agents leave](../user/connect-your-agents.md#and-the-blue-cone-of-light)). What the button stands in for is the thirty seconds — the one part of that feature nobody would sit through to look at — so it is also the only press allowed on somebody already walking out, which is exactly the state it is about.
-
-The catalogue is `src/agents/pilot.js` and it is one list: the panel draws it and `AgentManager.pilot` runs it, so a new button is an entry there and nothing else. Behaviours deliberately live nowhere but the manager — a movement that existed only for the buttons would be a second office, and it would be the one getting checked.
+The catalogue is `src/agents/pilot.js` and it is one list: the panel draws it and `OfficeState` runs it, so a new button is an entry there and nothing else.
 
 ## Driving the receiver by hand
 
@@ -259,10 +195,10 @@ They compose, and they are all *views*: filtering hides rows and never drops eve
 **The names are the room's names.** The column says `Ines Name-Sleuth`, not `…a3f21b8c`, and it is the same name on that agent's desk in the office, because both come from the same place — `src/agents/cast.js`, which turns a session into a character and is read by `AopSource` and this page alike. Two implementations of "who is this?" would be two offices. Three consequences worth knowing:
 
 - **A rename rewrites history.** Surnames follow the work, so the prompt that turns Ada Prompt into Ada Filter-Builder repaints every row she already owns. The alternative is a page holding two names for one person, which breaks the promise the column makes: the name you are watching in the room is the name you can search for here, all the way back.
-- **A subagent is filed under its parent**, indented with a `↳`. The room does not draw subagents yet (spec §6.1), so naming one in its own right would promise a colleague you can never go and look at — and it also answers the question the row otherwise provokes: why did nobody move when this arrived?
+- **A subagent is filed under its parent**, indented with a `↳`. The office does not draw subagents (spec §6.1), so naming one in its own right would promise a colleague you can never go and look at — and it also answers the question the row otherwise provokes: why did nobody move when this arrived?
 - **A row about nobody says so**, with an em dash: a queued job belongs to no one yet, and a tab opening is about the office rather than anyone in it.
 
-It loads no three.js and opens no WebGL context, which is the point rather than a nicety: the times you most need to know what is arriving are the times the scene is the suspect.
+It does not draw the office at all, which is the point rather than a nicety: the times you most need to know what is arriving are the times the picture is the suspect.
 
 A few things about it are worth knowing before you trust what it shows you:
 
@@ -278,4 +214,4 @@ The stream it reads is the ordinary one, so `curl` sees exactly the same thing:
 curl -N "http://localhost:8080/office/<keycard>/aop/v0/stream?after=0"   # the whole ring, then live
 ```
 
-If you are an agent working in this repo, the working agreements — Jira status, worktrees, merging, and clearing up afterwards — are in [`AGENTS.md`](../../AGENTS.md).
+If you are an agent working in this repo, the working agreements — issues, worktrees, merging, and clearing up afterwards — are in [`AGENTS.md`](../../AGENTS.md).
