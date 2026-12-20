@@ -541,6 +541,13 @@ office. It watches the lock rather than the child process because a second launc
 the first and exits at once. With neither browser installed it falls back to a console and the
 default browser. Set <code>CREW_APP_NO_WINDOW=1</code> to force that fallback, or <code>=headless</code> to also skip
 opening a browser.</p>
+<p>The <code>--serve</code> copy also starts a tray icon, <code>bin/crew-tray.py</code> on Linux (system Python, GObject and
+Ayatana AppIndicator, so it shows in StatusNotifierItem panels on Wayland too) or
+<code>bin/crew-tray.ps1</code> on Windows (Windows Forms). The helper prints one word a line: <code>ready</code>,
+<code>open</code> or <code>quit</code>. Once it has said <code>ready</code> the office no longer stops with its window; <code>open</code>
+opens a window and <code>quit</code> stops the office. If the helper cannot start, says nothing within
+eight seconds, or dies later, the office goes back to watching the window lock, so it never runs
+with no way to stop it. macOS has no helper yet. <code>CREW_APP_NO_TRAY=1</code> turns the tray off.</p>
 <h2 id="releases-and-updates" tabindex="-1">Releases and updates</h2>
 <p><code>.github/workflows/release.yml</code> runs on every push to <code>main</code>: the multiplayer tests, then
 <code>installer/build.cjs</code>, then a GitHub release tagged <code>build-&lt;run number&gt;</code> with

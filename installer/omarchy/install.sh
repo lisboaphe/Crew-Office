@@ -41,6 +41,8 @@ command -v git >/dev/null 2>&1 || missing+=(git)
 command -v unzip >/dev/null 2>&1 || missing+=(unzip)
 command -v bsdtar >/dev/null 2>&1 || missing+=(libarchive)
 [ -x /usr/bin/chromium ] || [ -x /usr/bin/google-chrome ] || [ -x /usr/bin/microsoft-edge ] || missing+=(chromium)
+# The tray icon, so the office can keep running after its window closes (bin/crew-tray.py).
+/usr/bin/python3 -c 'import gi; gi.require_version("AyatanaAppIndicator3", "0.1")' >/dev/null 2>&1 || missing+=(python-gobject libayatana-appindicator)
 if ! node_is_new_enough; then
   if command -v mise >/dev/null 2>&1; then
     say "Installing Node.js LTS with mise"

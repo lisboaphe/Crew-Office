@@ -413,6 +413,14 @@ the first and exits at once. With neither browser installed it falls back to a c
 default browser. Set `CREW_APP_NO_WINDOW=1` to force that fallback, or `=headless` to also skip
 opening a browser.
 
+The `--serve` copy also starts a tray icon, `bin/crew-tray.py` on Linux (system Python, GObject and
+Ayatana AppIndicator, so it shows in StatusNotifierItem panels on Wayland too) or
+`bin/crew-tray.ps1` on Windows (Windows Forms). The helper prints one word a line: `ready`,
+`open` or `quit`. Once it has said `ready` the office no longer stops with its window; `open`
+opens a window and `quit` stops the office. If the helper cannot start, says nothing within
+eight seconds, or dies later, the office goes back to watching the window lock, so it never runs
+with no way to stop it. macOS has no helper yet. `CREW_APP_NO_TRAY=1` turns the tray off.
+
 ## Releases and updates
 
 `.github/workflows/release.yml` runs on every push to `main`: the multiplayer tests, then

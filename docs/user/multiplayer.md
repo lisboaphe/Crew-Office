@@ -75,8 +75,12 @@ host's address, and uses whatever the host runs.
 If it says **Internet service unavailable** instead, it gives the reason and offers no link, because
 it would not work. See [Playing over the internet](#playing-over-the-internet).
 
-The office runs while the Crew Office window is open, and **closing the last window stops it**.
-To keep one running without a window, use `npm run host` from a checkout, or a
+Like a chat app, Crew Office **keeps running when you close its window**, with its white icon in
+the system tray. Click the icon and choose **Open Crew Office** to bring the window back, or
+**Quit Crew Office** to stop the office. On Windows the tray needs nothing extra; on Linux it
+needs the system's Python with AppIndicator support, which the Omarchy installer adds. Where no
+tray icon can be shown, such as on macOS for now, closing the last window stops the office as
+before, so it never runs where you cannot see it. To keep one running without a window, use `npm run host` from a checkout, or a
 [dedicated server](#playing-over-the-internet). Everything — players, agents, projects, tasks, messages
 and files — is saved on the host and is still there after a restart. When you open it again, an
 office you were hosting comes back online by itself, on the same link.
