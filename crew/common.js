@@ -368,21 +368,24 @@ export function aiFamily(provider) {
 }
 
 /**
- * The mascot: a flat orb with two eyes that blink now and then. Only the orb takes the
+ * The mascot: a flat orb with two eyes that blink now and then and glance about. Only the orb takes the
  * colour. The page redraws often and every redraw makes a new orb, so the blink is timed from
  * the clock (a negative delay) rather than from when this one was made: an orb keeps its rhythm
- * across redraws, and the name staggers the rhythm so a list does not blink in unison.
+ * across redraws, and the name staggers the rhythm so a list does not blink in unison. The glance
+ * runs on its own, longer period, so the two do not fall into step.
  */
 const BLINK_S = 6;
+const LOOK_S = 11;
 export function mascot(color, name = '') {
   const fill = /^#[0-9a-f]{3,8}$/i.test(color ?? '') ? color : '#8d99ae';
   let seed = 0;
   for (const c of String(name)) seed = (seed * 31 + c.charCodeAt(0)) % 997;
-  const phase = (Date.now() / 1000 + seed) % BLINK_S;
-  const box = h('span.cr-mascot', { 'aria-hidden': 'true', style: { '--cr-blink-delay': `-${phase.toFixed(2)}s` } });
+  const now = Date.now() / 1000;
+  const delay = (period) => `-${((now + seed) % period).toFixed(2)}s`;
+  const box = h('span.cr-mascot', { 'aria-hidden': 'true', style: { '--cr-blink-delay': delay(BLINK_S), '--cr-look-delay': delay(LOOK_S) } });
   box.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%">
 <circle cx="16" cy="16" r="15" fill="${fill}"/>
-<g class="cr-mascot-eyes" fill="#fff"><rect x="10.2" y="11.5" width="3.6" height="7.5" rx="1.8"/><rect x="18.2" y="11.5" width="3.6" height="7.5" rx="1.8"/></g>
+<g class="cr-mascot-look"><g class="cr-mascot-eyes" fill="#fff"><rect x="10.2" y="11.5" width="3.6" height="7.5" rx="1.8"/><rect x="18.2" y="11.5" width="3.6" height="7.5" rx="1.8"/></g></g>
 </svg>`;
   return box;
 }

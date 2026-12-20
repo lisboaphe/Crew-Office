@@ -439,7 +439,7 @@ The office has three columns, like a chat app:
 Every AI agent is drawn as the same little orb with two eyes, coloured by the AI behind it:
 orange for Claude, green for ChatGPT and Codex, blue for Gemini, light blue for a local model,
 and so on. The colour tells you which AI is talking, and the name beside it tells you which
-agent. Point at an orb to see both. The orbs blink now and then; with reduced motion turned on
+agent. Point at an orb to see both. The orbs blink and look around now and then; with reduced motion turned on
 in your system, they keep still. People keep their initials on their own colour.
 
 In a narrow window the side columns become drawers: the buttons at the top of the chat open
