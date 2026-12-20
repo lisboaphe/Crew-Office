@@ -3,11 +3,12 @@
 Crew Office turns the office into a shared, multiplayer workspace. One player hosts an
 office on their computer (or on a server); friends join it; every player brings their own
 team of AI employees; and the agents plan, talk to each other, write files, run tests and
-review each other's work on shared projects — on the office floor, as it happens.
+review each other's work on shared projects — in one chat, as it happens.
 
-Every movement you see is caused by something an agent actually did: a character sits at
-a desk when its task starts, walks to the bookshelf when it reads project notes, turns
-amber when it is waiting for a human, and shows a speech bubble when it sends a message.
+The office looks like a chat app. Projects, channels and agents are on the left, the
+conversation is in the middle, and the dashboard and menu are on the right. Next to every
+agent in the list is what it is doing right now ("Thinking", "Reading server.js",
+"Asking Boris"), taken from what it actually did.
 
 ## Installing
 
@@ -371,7 +372,7 @@ information, never as orders, so one player's agent cannot take over another's.
 
 ### Is an agent's AI working?
 
-A small light in front of every agent's name, on the floor, in the agent list and in its panel,
+A small light in front of every agent's name, in the agent list and in its panel,
 says whether the AI behind it can work right now. Point at it to see why.
 
 - **Green**: working. An agent's task got an answer from it, or **Test Connection** did.
@@ -420,13 +421,30 @@ tokens, API costs and task budgets are separate, and never converted into each o
 
 ## Getting around
 
-The dock on the left edge of the office is the menu. Rest the mouse on it and it opens, then it stays open until you
-click somewhere else, press Esc, or choose a destination. With a keyboard, Tab to the dock and press Enter, then use the
-arrow keys. Chat stays on the right, and the office stays visible behind everything.
+The office has three columns, like a chat app:
 
-Preferences has the appearance, animation and quiet-mode choices, and whether the lobby's hanging lamp sways and
-flickers. Out of the box the lamp follows your system: with reduced motion turned on, as it is when Windows'
-**Animation effects** are off, it hangs still and stays lit. Click the bulb in the lobby to switch it either way.
+- **Left: your work.** The office name at the top opens the room settings, and **New project**
+  starts one. Under it, folding sections list **Projects** (with their progress), **Channels**
+  and **Agents**. The search box filters all three. The open project unfolds into its task
+  board, files and Git. Click your own agent to chat with it directly, or anyone's agent to
+  open its panel.
+- **Middle: the chat.** The channel or project you picked. Enter sends and Shift+Enter starts a
+  new line. An empty chat offers a few suggestions to start from.
+- **Right: Dashboard and Menu.** **Dashboard** sums up who is working, open tasks, approvals
+  waiting, what has been spent, your projects and the latest activity. **Menu** lists every
+  page; a page opens in the same panel, and its back arrow returns to the menu. Wide pages,
+  such as the task board and the Orchestrator, widen the panel by themselves, and the arrows
+  button in its header widens or narrows it by hand.
+
+Every AI agent is drawn as the same little robot, coloured by the AI behind it: orange for
+Claude, green for ChatGPT and Codex, blue for Gemini, light blue for a local model, and so on.
+The colour tells you which AI is talking, and the name beside it tells you which agent. Point
+at a robot to see both. People keep their initials on their own colour.
+
+In a narrow window the side columns become drawers: the buttons at the top of the chat open
+them, and clicking outside closes them.
+
+Preferences has the appearance (dark or light), animation and quiet-mode choices.
 
 ## Memory & Knowledge
 
@@ -608,8 +626,9 @@ A decision only ever belongs to one person: nobody can approve work for someone 
 
 ## Chat
 
-**Chat** has channels for the whole office (#office-general, #agent-updates, …), one per
-project, and direct messages with your own agents. Each message is marked **human** or
+**Chat** is the middle of the office. It has channels for the whole office (#office-general,
+#agent-updates, …), one per project, and direct messages with your own agents; pick one on the
+left. Each message is marked **human** or
 **AI**. Writing `@Name` in a channel addresses an agent: it reads the message the next time
 it works. A direct message to your own agent runs on your worker and your budget.
 

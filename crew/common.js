@@ -164,6 +164,19 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
   graph: '<circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8.5 7h7M7.5 9l8 7.5M6 9.5v5M8.5 17h6"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  // The chat app's own chrome (crew/app-shell.js).
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  hash: '<path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/>',
+  home: '<path d="M3 11 12 4l9 7M5 10v10h14V10"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>',
+  panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M14.5 4.5v15"/>',
+  expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+  collapse: '<path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  back: '<path d="m15 6-6 6 6 6"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
 };
 
 export function icon(name) {
@@ -331,8 +344,57 @@ export function initials(name) {
   return String(name ?? '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
 }
 
-export function avatar(name, color, { ai = false, online = false, title } = {}) {
-  return h('span.avatar', { class: ai ? 'ai' : '', style: { background: color || '#8d99ae' }, title: title ?? name }, initials(name), online ? h('span.on') : null);
+// Every AI agent is drawn as the same little mascot, coloured by the AI behind it, so the
+// colour says which AI it is and the name beside it says which agent. One family per maker:
+// a Claude plan and an Anthropic key are both Claude.
+const AI_FAMILIES = [
+  [/^(claude|anthropic)/, 'Claude', '#d97757'],
+  [/^(chatgpt|codex|openai)/, 'ChatGPT', '#10a37f'],
+  [/^gemini/, 'Gemini', '#4285f4'],
+  [/^mistral/, 'Mistral', '#f2b705'],
+  [/^(local|ollama)/, 'Local model', '#38bdf8'],
+  [/^kiro/, 'Kiro', '#8b5cf6'],
+  [/^nvidia/, 'NVIDIA', '#76b900'],
+  [/^zai/, 'Z.ai', '#2dd4bf'],
+  [/^cloudflare/, 'Cloudflare', '#f472b6'],
+  [/^opencode/, 'OpenCode', '#e2e8f0'],
+  [/^scripted/, 'Scripted', '#8d99ae'],
+];
+
+/** Which AI a provider key belongs to: `{ label, color }`, or null for one this page does not know. */
+export function aiFamily(provider) {
+  const hit = provider ? AI_FAMILIES.find(([re]) => re.test(provider)) : null;
+  return hit ? { label: hit[1], color: hit[2] } : null;
+}
+
+/** The mascot: a round little robot with an antenna. Only its body takes the colour. */
+export function mascot(color) {
+  const fill = /^#[0-9a-f]{3,8}$/i.test(color ?? '') ? color : '#8d99ae';
+  const box = h('span.cr-mascot', { 'aria-hidden': 'true' });
+  box.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%">
+<line x1="16" y1="8" x2="16" y2="3.5" stroke="${fill}" stroke-width="1.8" stroke-linecap="round"/>
+<circle cx="16" cy="3.2" r="2" fill="${fill}"/>
+<rect x="3" y="7.5" width="26" height="22" rx="11" fill="${fill}"/>
+<ellipse cx="11" cy="11.5" rx="4.5" ry="2" fill="#fff" opacity=".28"/>
+<ellipse cx="11.5" cy="18" rx="3.2" ry="3.6" fill="#fff"/><ellipse cx="20.5" cy="18" rx="3.2" ry="3.6" fill="#fff"/>
+<circle cx="12.2" cy="18.7" r="1.8" fill="#1b1b22"/><circle cx="21.2" cy="18.7" r="1.8" fill="#1b1b22"/>
+<circle cx="12.9" cy="17.9" r=".6" fill="#fff"/><circle cx="21.9" cy="17.9" r=".6" fill="#fff"/>
+<ellipse cx="7.6" cy="23" rx="2" ry="1.2" fill="#ff8fab" opacity=".6"/><ellipse cx="24.4" cy="23" rx="2" ry="1.2" fill="#ff8fab" opacity=".6"/>
+<path d="M14 23.6q2 1.8 4 0" stroke="#1b1b22" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+</svg>`;
+  return box;
+}
+
+/**
+ * A person's avatar is their initials on their colour. An AI agent's is the mascot, in the
+ * colour of its AI when `provider` is given, else in the agent's own colour.
+ */
+export function avatar(name, color, { ai = false, online = false, title, provider } = {}) {
+  if (ai) {
+    const fam = aiFamily(provider);
+    return h('span.avatar.ai.mascot', { title: title ?? (fam ? `${name} · ${fam.label}` : name) }, mascot(fam?.color ?? color), online ? h('span.on') : null);
+  }
+  return h('span.avatar', { style: { background: color || '#8d99ae' }, title: title ?? name }, initials(name), online ? h('span.on') : null);
 }
 
 export function ago(ts) {

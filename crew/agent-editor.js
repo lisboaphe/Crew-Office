@@ -76,7 +76,7 @@ export function createAgentEditor(ctx) {
     const a = agent();
     if (!a) return;
     head.replaceChildren(
-      avatar(a.name, a.color, { ai: true, online: a.available }),
+      avatar(a.name, a.color, { provider: a.provider, ai: true, online: a.available }),
       h('div.grow', h('h2', a.name), h('div.hint', ctx.healthLight(a), ` ${a.role} · ${a.ownerName}${mine() ? ' (you)' : '’s agent'}`)),
       ctx.statusPill(a.status),
       h('button.btn.small', { onclick: () => { expanded = !expanded; el.classList.toggle('expanded', expanded); }, title: 'Make the panel larger or smaller', 'aria-label': 'Expand the panel' }, expanded ? '⤡' : '⤢'),

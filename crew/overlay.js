@@ -1,11 +1,12 @@
-// The multiplayer layer over the 3D office: who is here, the dashboard, chat, the agent
-// control panel, and speech bubbles pinned above the characters.
+// A hosted office, as a chat app: projects and agents on the left, the chat in the middle, the
+// dashboard and menus on the right (crew/app-shell.js draws the two sides), plus the agent panel.
 //
-// It loads with every office page and does nothing unless this office is a crew room.
+// It is the whole of crew/app.html. index.html loads it too, where it does nothing unless the office
+// is a crew room, which the server no longer sends there.
 // State comes from one snapshot plus a stream of events; a reconnect that missed too much
 // is told to resync and fetches the snapshot again, so no state lives only in the page.
 
-import { h, api, toast, modal, avatar, ago, money, helpTip, icon, confirmDeleteOffice, updateNotice, BRAND, reportErrors, characterPicker } from './common.js';
+import { h, api, toast, modal, avatar, ago, money, helpTip, icon, confirmDeleteOffice, updateNotice, BRAND, reportErrors } from './common.js';
 import { openTutorial, tutorialOnFirstVisit } from './tutorial.js';
 import { gitTab, filesTab, rulesTab } from './workspace.js';
 import { shotsTab } from './shots.js';
@@ -15,18 +16,14 @@ import { createOrchestrator } from './orchestrator.js';
 import { addWorkerWizard } from './wizard.js';
 import { createSecurityCenter } from './security.js';
 import { workerLink, connectionsView, usageView, usageBar } from './connections.js';
-import { createNav } from './nav.js';
-import { recallPanel, rememberPanel } from '../src/ui/panel-state.js';
-import { lampSetting, setLampSetting } from './lamp.js';
+import { createShell } from './app-shell.js';
 import { createKnowledge } from './knowledge.js';
 
-// Set before boot() runs below, which reads it straight away.
-const ROSTER = 'agent-panel';
 const code = (location.pathname.match(/^\/office\/([^/]+)/) ?? [])[1];
 const S = { room: null, me: null, members: [], agents: [], projects: [], tasks: [], channels: [], approvals: [], notifications: [], workers: [], feed: [], artifacts: [], permissions: {}, providers: {}, host: {} };
 let roomId = null;
 let es = null;
-const ui = { dash: null, side: null, bar: null, tab: 'projects', sideMode: 'chat', channelId: null, agentId: null, projectId: null, messages: new Map() };
+const ui = { dash: null, side: null, shell: null, tab: 'projects', channelId: null, agentId: null, projectId: null, messages: new Map() };
 
 boot().catch((err) => console.error('[crew]', err));
 
@@ -38,17 +35,6 @@ function applyAppearance() {
   if (stored('crew.motion') === 'off') root.dataset.motion = 'off'; else delete root.dataset.motion;
 }
 
-/**
- * The office's roster of who is on the floor. In a crew office it starts put away, because it
- * covers part of the room and the menu already lists the agents; whoever opens it keeps it open.
- */
-function showRoster(open) {
-  const roster = document.getElementById(ROSTER);
-  if (!roster) return;
-  roster.classList.toggle('hidden', !open);
-  rememberPanel(ROSTER, open);
-}
-
 async function boot() {
   if (!code) return;
   applyAppearance();
@@ -58,27 +44,15 @@ async function boot() {
   const { user } = await api('GET', '/api/crew/me');
   if (!user || !info.room.myRole) { location.href = `/crew/join?code=${encodeURIComponent(code)}`; return; }
   roomId = info.room.id;
-  const link = h('link', { rel: 'stylesheet', href: '/crew/crew.css' });
-  document.head.append(link);
+  // Served in the old office page, which still loads this, it brings its own stylesheet.
+  if (!document.querySelector('link[href="/crew/crew.css"]')) document.head.append(h('link', { rel: 'stylesheet', href: '/crew/crew.css' }));
   document.title = `${info.room.name} — ${BRAND}`;
-  const h1 = document.querySelector('#title-bar h1');
-  if (h1) h1.lastChild.textContent = BRAND;
   await refresh();
   ui.ownerOfComputer = (await api('GET', '/api/crew/this-computer').catch(() => ({}))).owner === true;
   buildChrome();
   connect();
-  // Choosing who you are comes first, then the tour.
-  const chosen = S.me && S.me.character == null ? chooseCharacter({ first: true }) : Promise.resolve();
-  chosen.then(() => tutorialOnFirstVisit({ showMe: tourShowMe }));
-  window.addEventListener('office:select', (e) => {
-    const id = String(e.detail?.id ?? '');
-    const m = id.match(/#crew:(agt_[A-Za-z0-9_-]+)$/);
-    if (m) {
-      openAgent(m[1]);
-      document.getElementById('inspector')?.classList.add('hidden');
-    }
-  });
-  requestAnimationFrame(tick);
+  tutorialOnFirstVisit({ showMe: tourShowMe });
+
 }
 
 async function refresh() {
@@ -127,21 +101,19 @@ function connect() {
   on('message', (m) => {
     const list = ui.messages.get(m.channelId);
     if (list && !list.some((x) => x.id === m.id)) list.push(m);
-    // Unread: anything on another channel, or anything at all while the chat is closed. Not mine.
-    const watching = !ui.side.classList.contains('hidden') && ui.channelId === m.channelId;
+    // Unread: anything on a channel that is not the one on screen. Not mine.
+    const watching = ui.channelId === m.channelId && document.visibilityState === 'visible';
     if (!watching && m.senderId !== S.me.id && m.senderType !== 'system') (ui.unread ??= new Map()).set(m.channelId, (ui.unread.get(m.channelId) ?? 0) + 1);
     if (m.senderType === 'agent') { S.feed.push(m); if (S.feed.length > 200) S.feed.shift(); }
     render();
   });
-  on('bubble', (b) => bubble(b.agentId, b.text, { to: S.agents.find((a) => a.id === b.toAgentId)?.name }));
-  on('react', (r) => bubble(r.agentId, r.kind === 'assigned' ? `📥 ${r.text}` : `✅ ${r.text}`, { react: true, ms: 4500 }));
   on('git', () => { ui.reloadGit?.(); });
   on('merge', (m) => { upsert(S.merges ??= [], m); ui.reloadGit?.(); });
   on('file', () => { ui.reloadFiles?.(); });
   on('rules', () => { ui.rules = null; render(); });
   on('providers', ({ userId, providers }) => { (S.providers_ ??= {})[userId] = providers; render(); });
-  on('activity', (a) => { activities.set(a.agentId, a); });
-  on('meeting', (m) => { if (m.on) meetings.set(m.agents.join('|'), m.agents); else meetings.delete(m.agents.join('|')); });
+  // What each agent is doing this second, beside its name in the sidebar and on the dashboard.
+  on('activity', (a) => { activities.set(a.agentId, a); render(); });
   es.onerror = () => { /* EventSource reconnects by itself, with Last-Event-ID */ };
 }
 
@@ -153,69 +125,40 @@ function upsert(list, item, match = (x) => x.id === item.id) {
 // --- chrome ---------------------------------------------------------------
 
 function buildChrome() {
-  // After the office's own start-up, which opens the roster by default and would undo this.
-  document.getElementById(ROSTER)?.classList.toggle('hidden', !recallPanel(ROSTER, false));
-  ui.bar = h('div.cr', { id: 'crew-bar' });
-  ui.dash = h('section.cr.cr-drawer.left.hidden', { 'aria-label': 'Dashboard' });
-  ui.side = h('section.cr.cr-drawer.right.hidden', { 'aria-label': 'Chat and agents' });
-  bubbleLayer = h('div', { id: 'crew-bubbles' });
-  pillLayer = h('div', { id: 'crew-pills' });
-  meetingLayer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  meetingLayer.id = 'crew-meetings';
+  document.getElementById('cr-app-loading')?.remove();
+  ui.dash = h('section.cr-tab.hidden', { 'aria-label': 'Dashboard' });
+  ui.side = h('main.cr-center', { 'aria-label': 'Chat' });
   ui.orchestrator = createOrchestrator(editorContext());
   ui.editor = createAgentEditor(editorContext());
   ui.security = createSecurityCenter(editorContext());
-  // The bookshelf in each room of the office opens this. It is the same Files page as the menu's.
-  window.crewOpenFiles = () => openDash('files');
-  // Who the office should show as here, and how to change your own character.
-  window.crewPlayers = () => S.members
-    .filter((m) => m.online || m.userId === S.me?.id)
-    .map((m) => ({ id: m.userId, name: m.displayName, character: m.userId === S.me?.id ? S.me.character ?? m.character : m.character }));
-  // Every agent in the office, including those whose worker is not running yet: they have a desk too.
-  window.crewAgents = () => S.agents.map((a) => ({ id: a.id, name: a.name, color: a.color, ownerId: a.ownerId, ownerName: a.ownerName }));
-  // For the light beside each agent's name on the floor: by the character's id, as the office knows it.
-  window.crewAgentHealth = (charId) => {
-    const a = S.agents.find((x) => String(charId).endsWith(`#crew:${x.id}`));
-    if (!a) return null;
-    const hl = agentHealth(a);
-    return { ...hl, color: HEALTH_COLOR[hl.level] };
-  };
-  window.crewChooseCharacter = (userId) => {
-    if (userId !== S.me?.id) return false;
-    chooseCharacter();
-    return true;
-  };
   ui.knowledge = createKnowledge({ ...editorContext(), setTab: (tab) => { ui.tab = tab; render(); } });
-  ui.nav = createNav({
-    groups: NAV,
-    current: () => (ui.dash.classList.contains('hidden') ? 'office3d' : navKeyFor(ui.tab)),
-    badgeOf: (key) => (key === 'approvals' ? S.approvals.filter((a) => a.status === 'pending' && a.approverId === S.me.id).length : 0),
-    onGo: goTo,
+  ui.shell = createShell({
+    S, ui, render, NAV, navKeyFor, healthLight, channelLabel, stopButton, connectionPill, newProject, newChannel, invite, profile, updateNotice,
+    activityOf: pillText,
+    openChannel,
+    openTab: goTo,
+    closeTab: () => { ui.dash.classList.add('hidden'); },
+    openAgent,
+    chatWithAgent,
+    tour: () => openTutorial({ showMe: tourShowMe }),
   });
-  // The newest screenshot an agent took, on the floor while it works (shot-card.js). Owner only.
+  // The newest screenshot an agent took, while it works (shot-card.js). Owner only.
   ui.shotWatch = createShotWatch({ ui, api });
-  document.body.append(meetingLayer, pillLayer, bubbleLayer, ui.bar, ui.nav.el, ui.dash, ui.side, ui.editor.el, ui.shotWatch.el);
-  window.addEventListener('resize', fitTopBars);
-  // The office's own bar fills in as its parts load, and changes as offices do.
-  const titleBar = document.getElementById('title-bar');
-  const refit = new ResizeObserver(() => requestAnimationFrame(fitTopBars));
-  if (titleBar) refit.observe(titleBar);
-  refit.observe(ui.bar); // as the update button arrives, for one
+  document.body.append(ui.shell.el, ui.editor.el, ui.shotWatch.el);
   render();
 }
 
 let renderQueued = false;
 function render() {
-  if (renderQueued || !ui.bar) return;
+  if (renderQueued || !ui.shell) return;
   renderQueued = true;
   const draw = () => {
     if (!renderQueued) return;
     renderQueued = false;
-    renderBar();
     closeStrayTours();
-    ui.nav.refresh();
     if (!ui.dash.classList.contains('hidden')) renderDash();
-    if (!ui.side.classList.contains('hidden')) renderSide();
+    ui.shell.draw();
+    renderSide();
     ui.editor?.refresh();
   };
   // A frame when one is coming; the timer for a hidden or background window, which gets none.
@@ -223,63 +166,10 @@ function render() {
   setTimeout(draw, 250);
 }
 
-function renderBar() {
-  const pending = S.approvals.filter((a) => a.status === 'pending' && a.approverId === S.me.id).length;
-  const unread = S.notifications.filter((n) => !n.read).length;
-  const players = h('div.players', { title: 'Players' }, ...S.members.map((m) => avatar(m.displayName, m.color, { online: m.online, title: `${m.displayName} (${m.role})${m.online ? ' — here' : ''}` })));
-  ui.bar.replaceChildren(
-    h('span.room-name', S.room.name, S.room.status !== 'open' ? ' · stopped' : ''),
-    connectionPill(),
-    players,
-    updateNotice(),
-    h('button.btn.cr-icon-btn', { class: dashShows('approvals') ? 'on' : '', 'aria-pressed': String(dashShows('approvals')), onclick: () => toggleDash('approvals'), title: 'Approvals', 'aria-label': pending ? `Approvals, ${pending} waiting` : 'Approvals' }, icon('check'), pending ? h('span.badge', pending) : null),
-    // The count sits inside the button, as the chat's does: the buttons' rounded pixel corners cut off
-    // anything hanging outside them, which is where it used to be, so it never showed.
-    h('button.btn.cr-icon-btn.cr-bell', {
-      class: [dashShows('notifications') ? 'on' : '', unread ? 'has-news' : '', unread && Date.now() - (ui.bellRang ?? 0) < 1500 ? 'ring' : ''].filter(Boolean).join(' '),
-      'aria-pressed': String(dashShows('notifications')), onclick: () => toggleDash('notifications'),
-      title: unread ? `${unread} new notification${unread === 1 ? '' : 's'}` : 'Notifications', 'aria-label': unread ? `Notifications, ${unread} unread` : 'Notifications',
-    }, icon('bell'), unread ? h('span.cr-count', unread > 99 ? '99+' : String(unread)) : null),
-    h('button.btn', { class: ui.side.classList.contains('hidden') ? '' : 'on', onclick: toggleChat, 'aria-pressed': ui.side.classList.contains('hidden') ? 'false' : 'true' }, icon('chat'), h('span.cr-says-less', 'Chat'), unreadTotal() ? h('span.cr-count', unreadTotal()) : null),
-    stopButton(),
-    h('button.btn.cr-icon-btn', { onclick: () => openTutorial({ showMe: tourShowMe }), title: 'How it works: a short tour', 'aria-label': 'How it works' }, '?'),
-  );
-  fitTopBars();
-}
-
-const TOP_GAP = 12;
-const FIT_LEVELS = 3;
-
-/**
- * Keeps the office's bar and ours side by side at any window width: each level says less, until they
- * share one row. If even the shortest will not fit, ours wraps onto more rows rather than overlapping.
- * Below the phone layout, the two have rows of their own and nothing needs fitting.
- */
-function fitTopBars() {
-  const title = document.getElementById('title-bar');
-  const root = document.documentElement;
-  if (!title || !ui.bar?.isConnected) return;
-  if (window.matchMedia('(max-width: 760px)').matches) {
-    delete root.dataset.topFit;
-    ui.bar.style.maxWidth = '';
-    return;
-  }
-  for (let level = 0; level <= FIT_LEVELS; level++) {
-    root.dataset.topFit = level;
-    ui.bar.style.maxWidth = `${Math.max(0, window.innerWidth - title.getBoundingClientRect().right - TOP_GAP * 2)}px`;
-    // One row: nothing starts below where the first item ends, whatever their different heights.
-    const items = [...ui.bar.children].filter((item) => item.offsetWidth > 0);
-    const firstEnd = items[0]?.getBoundingClientRect().bottom ?? 0;
-    if (items.every((item) => item.getBoundingClientRect().top < firstEnd)) return;
-  }
-}
-
-// Where the launcher goes. Each destination is an existing tab of the dashboard, so nothing here
-// is a second way of doing anything; `office3d` is the office itself, with everything put away.
+// The right side's menu. Each destination is an existing tab of the dashboard, so nothing here
+// is a second way of doing anything.
 const NAV = [
   { key: 'workspace', label: 'Workspace', icon: 'workspace', items: [
-    { key: 'office3d', label: 'Office', icon: 'building', hint: 'Close the panels and watch the floor' },
-    { key: 'roster', label: 'Agent roster', icon: 'agents', hint: 'Show or hide the list of everyone on the floor' },
     { key: 'projects', label: 'Projects', icon: 'folder' },
     { key: 'board', label: 'Task Board', icon: 'board' },
     { key: 'files', label: 'Files', icon: 'file' },
@@ -312,43 +202,37 @@ const NAV_KEYS = new Set(NAV.flatMap((g) => g.items.map((i) => i.key)));
 const NAV_PARENT = { crew: 'agents', runs: 'playbooks', costs: 'usage', deliverables: 'projects', graph: 'memory', notifications: 'approvals' };
 const navKeyFor = (tab) => (NAV_KEYS.has(tab) ? tab : NAV_PARENT[tab] ?? null);
 
+/** Every menu entry, list row and "Show me" lands here: that tab, in the right-hand panel. */
 function goTo(key) {
-  if (key === 'roster') { showRoster(document.getElementById(ROSTER)?.classList.contains('hidden')); return; }
-  if (key === 'office3d') { ui.dash.classList.add('hidden'); ui.editor.close?.(); render(); return; }
-  // On a tab within this destination, as much as on the destination itself.
-  if (!ui.dash.classList.contains('hidden') && navKeyFor(ui.tab) === key) { ui.dash.classList.add('hidden'); render(); return; }
-  toggleDash(key);
+  openDash(key);
+  ui.shell?.showPanel(window.matchMedia('(max-width: 1100px)').matches ? 'right' : null);
 }
 
-function toggleChat() {
-  if (ui.side.classList.contains('hidden')) openSide('chat');
-  else { ui.side.classList.add('hidden'); document.body.classList.remove('cr-chat-open'); render(); }
+/** A channel, in the middle. On a narrow window that also puts the side drawers away. */
+function openChannel(id) {
+  if (!id) return;
+  ui.channelId = id;
+  ui.shell?.showPanel(null);
+  render();
+  requestAnimationFrame(() => ui.side.querySelector('.cr-composer textarea')?.focus());
 }
 
-/** Messages that arrived while their channel was not on screen. */
-const unreadTotal = () => [...(ui.unread?.values() ?? [])].reduce((a, b) => a + b, 0);
+/** A direct conversation with one of my own agents. Its channel is made the first time. */
+async function chatWithAgent(a) {
+  const dm = S.channels.find((c) => c.kind === 'dm' && c.dmAgentId === a.id);
+  if (dm) { openChannel(dm.id); return; }
+  try {
+    const { dmChannelId } = await api('GET', `/api/crew/rooms/${roomId}/agents/${a.id}`);
+    editorContext().chatWith(a, dmChannelId);
+  } catch (e) { toast(e.message); }
+}
 
 /** "Show me" from the tour: open the dashboard on the tab that step is about. */
-function tourShowMe(tab) {
-  ui.tab = tab;
-  ui.dash.classList.remove('hidden');
-  render();
-}
-
-const dashShows = (tab) => !ui.dash.classList.contains('hidden') && ui.tab === tab;
-
-/** A second click on what is already open closes it, and a click on anything else goes there. */
-function toggleDash(tab) {
-  if (dashShows(tab)) {
-    ui.dash.classList.add('hidden');
-    render();
-    return;
-  }
-  openDash(tab);
-}
+function tourShowMe(tab) { goTo(tab); }
 
 function openDash(tab) {
   ui.tab = tab;
+  ui.shell?.tabOpened();
   ui.dash.classList.remove('hidden');
   if (tab === 'notifications') api('POST', `/api/crew/rooms/${roomId}/notifications/read`).then(() => { S.notifications.forEach((n) => { n.read = true; }); render(); });
   render();
@@ -394,7 +278,7 @@ function renderDash() {
   ui.dash.dataset.tab = ui.tab;
   ui.dash.replaceChildren(
     h('div.cr-dash-main',
-      h('header', h('h2', section.label), h('button.btn.small', { onclick: () => { ui.dash.classList.add('hidden'); render(); }, 'aria-label': 'Close' }, '✕')),
+      h('header', h('button.cr-ghost', { onclick: () => { ui.dash.classList.add('hidden'); ui.rightView = 'menu'; render(); }, title: 'Back to the menu', 'aria-label': 'Back to the menu' }, icon('back')), h('h2', section.label)),
       section.tabs.length > 1 ? h('nav.cr-tabs', { role: 'tablist' }, ...section.tabs.map(([k, label]) => h('button', { role: 'tab', 'aria-selected': ui.tab === k ? 'true' : 'false', class: ui.tab === k ? 'on' : '', onclick: () => { ui.tab = k; render(); } }, label))) : null,
       body));
   if (ui.drawnScrollTab === ui.tab) body.scrollTop = scroll;
@@ -453,7 +337,7 @@ function dashProjects(body) {
         member ? h('button.btn.small', { onclick: () => newTask(p) }, 'Add task') : null,
         p.status === 'draft' && p.createdBy === S.me.id ? h('button.btn.small.primary', { onclick: () => act(() => api('POST', `/api/crew/rooms/${roomId}/projects/${p.id}/start`), 'Project started — the manager is planning') }, 'Start: let the manager plan') : null,
         h('button.btn.small', { onclick: () => { ui.tab = 'board'; ui.projectId = p.id; render(); } }, 'Task board'),
-        h('button.btn.small', { onclick: () => { const ch = S.channels.find((c) => c.id === p.channelId); if (ch) { ui.channelId = ch.id; openSide('chat'); } } }, 'Channel'),
+        h('button.btn.small', { onclick: () => { const ch = S.channels.find((c) => c.id === p.channelId); if (ch) openChannel(ch.id); } }, 'Open chat'),
         h('button.btn.small', { onclick: () => { ui.tab = 'deliverables'; ui.projectId = p.id; render(); } }, 'Files'))));
   }
 }
@@ -483,7 +367,7 @@ function dashAgents(body) {
   const search = h('input', { type: 'search', placeholder: 'Search agents, roles or owners', 'aria-label': 'Search agents', value: ui.agentQuery ?? '' });
   const rows = S.agents.map((a) => {
     const row = h('div.cr-item.click.row', { onclick: () => openAgent(a.id), onkeydown: (e) => { if (e.key === 'Enter') openAgent(a.id); }, tabIndex: 0, role: 'button' },
-      avatar(a.name, a.color, { ai: true, online: a.available }), h('div.grow', h('b', a.name), ' ', h('span.muted', a.role), h('div.hint', healthLight(a), ` ${a.ownerName}${a.ownerId === S.me.id ? ' (you)' : ''} · ${S.providers[a.provider]?.label ?? a.provider}`), agentUsage(a)),
+      avatar(a.name, a.color, { provider: a.provider, ai: true, online: a.available }), h('div.grow', h('b', a.name), ' ', h('span.muted', a.role), h('div.hint', healthLight(a), ` ${a.ownerName}${a.ownerId === S.me.id ? ' (you)' : ''} · ${S.providers[a.provider]?.label ?? a.provider}`), agentUsage(a)),
       statusPill(a.status));
     row.dataset.search = `${a.name} ${a.role} ${a.ownerName} ${a.skills.join(' ')}`.toLowerCase();
     return row;
@@ -582,7 +466,7 @@ function dashCosts(body) {
   body.append(h('h3', 'Per agent'), h('div.cr-list', ...S.agents.map((a) => {
     const done = S.tasks.filter((t) => t.assignedAgentId === a.id && t.status === 'completed').length;
     const bad = S.tasks.filter((t) => t.assignedAgentId === a.id && t.status === 'failed').length;
-    return h('div.cr-item.row', avatar(a.name, a.color, { ai: true }), h('div.grow', h('b', a.name), h('div.hint', `${a.ownerName} · ${done} done · ${bad} failed`)),
+    return h('div.cr-item.row', avatar(a.name, a.color, { provider: a.provider, ai: true }), h('div.grow', h('b', a.name), h('div.hint', `${a.ownerName} · ${done} done · ${bad} failed`)),
       h('div', { style: { textAlign: 'right' } }, h('b', S.providers[a.provider]?.billing === 'subscription' ? 'Plan' : `${money(a.spentUsd)} / ${money(a.budgetUsd)}`), h('div.hint', `${(a.tokensIn + a.tokensOut).toLocaleString()} tokens`)));
   })));
   body.append(h('p.hint', 'Costs are computed on each owner’s worker from the provider’s reported token usage and a price table; local and unpriced models count as $0.'));
@@ -604,7 +488,7 @@ function dashCrew(body) {
     h('button.btn.small.danger', { onclick: () => act(() => api('DELETE', `/api/crew/rooms/${roomId}/workers/${w.id}`), 'Worker revoked') }, 'Revoke'))) : [h('p.hint', 'No workers yet. Add one to bring your agents online.')])));
 
   const mine = S.agents.filter((a) => a.ownerId === S.me.id);
-  body.append(h('h3', 'My agents'), h('div.cr-list', ...(mine.length ? mine.map((a) => h('div.cr-item.click.row', { onclick: () => openAgent(a.id) }, avatar(a.name, a.color, { ai: true }),
+  body.append(h('h3', 'My agents'), h('div.cr-list', ...(mine.length ? mine.map((a) => h('div.cr-item.click.row', { onclick: () => openAgent(a.id) }, avatar(a.name, a.color, { provider: a.provider, ai: true }),
     h('div.grow', h('b', a.name), h('div.hint', S.providers[a.provider]?.label ?? a.provider)), statusPill(a.status), holidayButton(a, 'button.btn.small'), fireButton(a, 'button.btn.small.danger'))) : [h('p.hint', 'No agents yet. Create them under Agents.')])));
 
   body.append(h('div.row', { style: { marginTop: '12px' } },
@@ -638,13 +522,11 @@ function dashPrefs(body) {
   const keep = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* this browser will not remember it */ } };
   body.append(h('h2', 'Preferences'), h('p.hint', 'These are kept in this browser only.'));
   body.append(h('label', 'Appearance'), h('select', { onchange: (e) => { keep('crew.theme', e.target.value === 'light' ? 'light' : ''); applyAppearance(); } },
-    h('option', { value: '', selected: stored('crew.theme') !== 'light' }, 'Dark glass'), h('option', { value: 'light', selected: stored('crew.theme') === 'light' }, 'Light glass')));
+    h('option', { value: '', selected: stored('crew.theme') !== 'light' }, 'Dark'), h('option', { value: 'light', selected: stored('crew.theme') === 'light' }, 'Light')));
   body.append(h('label.cr-check', h('input', { type: 'checkbox', checked: stored('crew.motion') === 'off', onchange: (e) => { keep('crew.motion', e.target.checked ? 'off' : ''); applyAppearance(); } }), ' Turn off interface animation (your system’s reduced motion setting always applies)'));
-  body.append(h('label', 'Lobby lamp'), h('select', { onchange: (e) => setLampSetting(e.target.value) },
-    ...[['', 'Follow my system'], ['on', 'Swing and flicker'], ['off', 'Keep still']].map(([value, text]) => h('option', { value, selected: lampSetting() === value }, text))));
   body.append(h('label.cr-check', h('input', { type: 'checkbox', checked: quietMode(), onchange: (e) => keep('crew.quiet', e.target.checked ? '1' : '0') }), ' Quiet mode: only pop up what needs me (approvals, blockers, failures)'));
   body.append(h('h3', 'Tours'), h('div.row', h('button.btn', { onclick: () => openTutorial({ showMe: tourShowMe }) }, 'How the office works'), h('button.btn', { onclick: () => { goTo('playbooks'); setTimeout(() => ui.orchestrator.tour(), 250); } }, 'How the Orchestrator works')));
-  body.append(h('h3', 'Profile'), h('div.row', h('button.btn', { onclick: () => chooseCharacter() }, 'Change character'), h('button.btn', { onclick: profile }, 'Change name or avatar colour'), h('a.btn', { href: '/crew' }, 'Back to lobby')));
+  body.append(h('h3', 'Profile'), h('div.row', h('button.btn', { onclick: profile }, 'Change name or avatar colour'), h('a.btn', { href: '/crew' }, 'Back to lobby')));
 }
 
 function dashRoom(body) {
@@ -666,14 +548,7 @@ function dashRoom(body) {
   body.append(h('p.hint', { style: { marginTop: '16px' } }, `${BRAND} is by lisboaphe, free for non-commercial use with credit, and based on The Roving Office (Apache-2.0, © Atlassian). See LICENSING.md and NOTICE.`));
 }
 
-// --- side panel: chat and agents ----------------------------------------------
-
-function openSide(mode) {
-  ui.sideMode = mode;
-  ui.side.classList.remove('hidden');
-  document.body.classList.add('cr-chat-open');
-  render();
-}
+// --- the chat, in the middle ---------------------------------------------------------
 
 /** How this window reaches the office, and only what is true right now. */
 function connectionPill() {
@@ -708,7 +583,7 @@ function editorContext() {
     stopButton, S, roomId, ui, ownerOfComputer: ui.ownerOfComputer, statusPill, agentHealth, healthLight, taskDetail, jobLogs, assignTask, holidayButton, fireButton, messageView, viewFile, openAgent,
     refreshState: refresh,
     workerLink: localWorker,
-    chatWith: (a, channelId) => { if (!channelId) return; ui.channelId = channelId; if (!S.channels.find((c) => c.id === channelId)) S.channels.push({ id: channelId, kind: 'dm', name: 'dm', dmAgentId: a.id }); openSide('chat'); },
+    chatWith: (a, channelId) => { if (!channelId) return; ui.channelId = channelId; if (!S.channels.find((c) => c.id === channelId)) S.channels.push({ id: channelId, kind: 'dm', name: 'dm', dmAgentId: a.id }); openChannel(channelId); },
     usage: () => refreshUsage(),
     privateMemory: (agentId) => (onThisComputer() ? localWorker().get(`/agent-memory?agent=${encodeURIComponent(agentId)}`).then((r) => r.memory).catch(() => null) : Promise.resolve(null)),
     playbooksUsing: (agentId) => ui.orchestrator?.playbooksUsing(agentId) ?? [],
@@ -722,34 +597,59 @@ function editorContext() {
 /** A channel as people read it. A project's is named project-<name>-<4 random characters>; only the name means anything. */
 const channelLabel = (c) => (c.kind === 'dm' ? `@${agentById(c.dmAgentId)?.name ?? 'agent'}` : `#${c.kind === 'project' ? c.name.replace(/-[a-zA-Z0-9_-]{4}$/, '').replace(/^project-/, '') : c.name}`);
 
+/** What to suggest in an empty conversation: a click puts it in the composer, ready to send or edit. */
+function suggestionsFor(ch, project, dmAgent) {
+  if (dmAgent) return ['What are you working on right now?', 'Summarise what you did today', 'What is blocking you?'];
+  if (project) return ['What is everyone working on?', 'Summarise the progress so far', 'Plan the next steps and assign them'];
+  const lead = S.agents.find((a) => a.ownerId === S.me.id);
+  return [lead ? `@${lead.name} introduce yourself` : 'Hello, everyone', 'Who is free to take on a new task?', 'What should we build next?'];
+}
+
 function renderSide() {
-  const ch = S.channels.find((c) => c.id === ui.channelId) ?? S.channels[0];
-  if (!ch) { ui.side.replaceChildren(h('header', h('h2', 'Chat'))); return; }
+  const ch = S.channels.find((c) => c.id === ui.channelId) ?? S.channels.find((c) => c.name === 'office-general') ?? S.channels[0];
+  const narrowButtons = [
+    h('button.cr-ghost.cr-only-narrow', { onclick: () => ui.shell.showPanel('left'), title: 'Projects and chats', 'aria-label': 'Projects and chats' }, icon('sidebar')),
+  ];
+  const panelButton = h('button.cr-ghost', {
+    onclick: () => { if (window.matchMedia('(max-width: 1100px)').matches) ui.shell.showPanel('right'); else { ui.rightClosed = !ui.rightClosed; render(); } },
+    title: 'Dashboard and menus', 'aria-label': 'Dashboard and menus', 'aria-pressed': String(!ui.rightClosed),
+  }, icon('panel'));
+  if (!ch) {
+    ui.side.replaceChildren(h('header.cr-center-head', ...narrowButtons, h('div.cr-center-title', h('h1', S.room.name)), h('span.grow'), panelButton),
+      h('div.cr-chat-scroll', h('div.cr-hello', h('h2', 'No conversations yet'), h('p', 'Start a project and its chat appears here.'))));
+    return;
+  }
   ui.channelId = ch.id;
   let msgs = ui.messages.get(ch.id);
   if (!msgs) {
     msgs = [];
     ui.messages.set(ch.id, msgs);
-    api('GET', `/api/crew/rooms/${roomId}/channels/${ch.id}/messages`).then((r) => { msgs.splice(0, msgs.length, ...r.messages); render(); });
+    msgs.loading = true;
+    api('GET', `/api/crew/rooms/${roomId}/channels/${ch.id}/messages`).then((r) => { msgs.splice(0, msgs.length, ...r.messages); msgs.loading = false; render(); }).catch(() => { msgs.loading = false; });
   }
   ui.unread?.delete(ch.id);
-  // The panel is redrawn on every event in the office, so what was being typed, where the cursor
+  const project = S.projects.find((p) => p.channelId === ch.id || (ch.projectId && p.id === ch.projectId));
+  const dmAgent = ch.kind === 'dm' ? agentById(ch.dmAgentId) : null;
+  // The chat is redrawn on every event in the office, so what was being typed, where the cursor
   // was, and how far up someone had scrolled all have to survive that.
-  const oldList = ui.side.querySelector('.cr-msgs');
-  const wasReading = oldList && ui.drawnChannel === ch.id && oldList.scrollHeight - oldList.scrollTop - oldList.clientHeight > 40;
-  const oldScroll = oldList?.scrollTop ?? 0;
-  const oldChannelScroll = ui.side.querySelector('.cr-channels')?.scrollTop ?? 0;
+  const oldList = ui.side.querySelector('.cr-chat-scroll');
   const channelChanged = ui.drawnChannel !== ch.id;
-  const oldInput = ui.side.querySelector('.cr-composer input');
+  const wasReading = oldList && !channelChanged && oldList.scrollHeight - oldList.scrollTop - oldList.clientHeight > 40;
+  const oldScroll = oldList?.scrollTop ?? 0;
+  const oldInput = ui.side.querySelector('.cr-composer textarea');
   const hadFocus = oldInput && document.activeElement === oldInput;
   const caret = hadFocus ? oldInput.selectionStart : null;
-  const list = h('div.cr-msgs', ...msgs.map(messageView));
-  const input = h('input.grow', { 'aria-label': `Message ${channelLabel(ch)}`, placeholder: ch.kind === 'dm' ? 'Message your agent…' : ch.projectId ? `Talk to the project's agents. @Name asks one; otherwise its lead answers` : `Message ${channelLabel(ch)}, @Name for an agent`, value: (ui.drafts ??= new Map()).get(ch.id) ?? '', oninput: (e) => ui.drafts.set(ch.id, e.target.value) });
+  const drafts = (ui.drafts ??= new Map());
+  const placeholder = dmAgent ? `Message ${dmAgent.name}…` : project ? `Message the ${project.name} team. @Name asks one agent; otherwise its lead answers` : `Message ${channelLabel(ch)}. @Name to ask an agent`;
+  const input = h('textarea', { rows: 1, 'aria-label': `Message ${channelLabel(ch)}`, placeholder, value: drafts.get(ch.id) ?? '' });
+  const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 220)}px`; };
+  input.addEventListener('input', () => { drafts.set(ch.id, input.value); grow(); });
   const send = async () => {
     const text = input.value.trim();
     if (!text) return;
     input.value = '';
-    ui.drafts.delete(ch.id);
+    drafts.delete(ch.id);
+    grow();
     try {
       if (ch.kind === 'dm') await api('POST', `/api/crew/rooms/${roomId}/agents/${ch.dmAgentId}/chat`, { text });
       else {
@@ -757,24 +657,41 @@ function renderSide() {
         // Who will answer, and whose agents only read it later: answers run on their owner's plan.
         if (sent.inbox?.length) toast(`${sent.inbox.join(', ')} ${sent.inbox.length === 1 ? 'belongs' : 'belong'} to someone else or ${sent.inbox.length === 1 ? 'is' : 'are'} on holiday, so ${sent.inbox.length === 1 ? 'it reads' : 'they read'} this on ${sent.inbox.length === 1 ? 'its' : 'their'} next task.`, 6000);
       }
-    } catch (e) { toast(e.message); }
+    } catch (e) { toast(e.message); input.value = text; drafts.set(ch.id, text); grow(); }
   };
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-  const label = channelLabel;
+  // Enter sends, Shift+Enter starts a new line, and nothing sends halfway through composing a character.
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+  const suggest = (text) => h('button.cr-suggest', { onclick: () => { input.value = text; drafts.set(ch.id, text); grow(); input.focus(); } }, text);
+  const empty = !msgs.length && !msgs.loading;
+  const title = dmAgent ? [avatar(dmAgent.name, dmAgent.color, { provider: dmAgent.provider, ai: true, online: dmAgent.available }), h('h1', dmAgent.name)]
+    : project ? [h('span.cr-title-icon', icon('folder')), h('h1', project.name)]
+    : [h('span.cr-title-icon', icon('hash')), h('h1', channelLabel(ch).replace(/^#/, ''))];
+  const subtitle = dmAgent ? `${dmAgent.role} · ${pillText(dmAgent).verb}`
+    : project ? `${project.progress.done}/${project.progress.total} tasks · ${project.status.replace(/_/g, ' ')}`
+    : `${S.members.filter((m) => m.online).length} people here · ${S.agents.length} agents`;
+  const scroller = h('div.cr-chat-scroll',
+    empty
+      ? h('div.cr-hello',
+        h('div.cr-hello-mark', { 'aria-hidden': 'true' }, icon(dmAgent ? 'chat' : project ? 'folder' : 'spark')),
+        h('h2', dmAgent ? `Talk to ${dmAgent.name}` : project ? project.name : `Good to see you, ${S.me.displayName.split(' ')[0]}`),
+        h('p', dmAgent ? `${dmAgent.name} is your ${dmAgent.role}. Only you can see this conversation.` : project ? (project.goal ?? 'Everyone working on this project talks here.') : 'Ask your agents anything, or start a project and watch the crew plan and build it.'),
+        h('div.cr-suggests', ...suggestionsFor(ch, project, dmAgent).map(suggest)))
+      : h('div.cr-msgs', ...msgs.map(messageView)));
   ui.side.replaceChildren(
-    h('header.cr-chat-head', h('h2', 'Chat', ' ', h('span.cr-chat-where', label(ch))), h('button.btn.small.cr-icon-btn', { onclick: searchMessages, title: 'Search messages', 'aria-label': 'Search messages' }, icon('search')), h('button.btn.small', { onclick: toggleChat, 'aria-label': 'Close chat' }, '✕')),
-    h('div.cr-channels', { role: 'tablist', 'aria-label': 'Channels' }, ...S.channels.map((c) => {
-      const n = ui.unread?.get(c.id) ?? 0;
-      return h('button', { role: 'tab', 'aria-selected': c.id === ch.id ? 'true' : 'false', class: c.id === ch.id ? 'on' : '', title: label(c), 'aria-label': n ? `${label(c)}, ${n} unread` : label(c), onclick: () => { ui.channelId = c.id; render(); } }, h('span.cr-channel-name', label(c)), n ? h('span.cr-unread', n > 99 ? '99+' : n) : null);
-    }),
-      h('button', { onclick: newChannel, title: 'New channel', 'aria-label': 'New channel' }, '+')),
-    list,
-    h('div.cr-composer', input, h('button.btn.primary', { onclick: send, title: 'Send', 'aria-label': 'Send message' }, icon('send'))));
-  list.scrollTop = wasReading ? oldScroll : list.scrollHeight;
-  const channelRow = ui.side.querySelector('.cr-channels');
-  channelRow.scrollTop = oldChannelScroll;
-  if (channelChanged) channelRow.querySelector('button.on')?.scrollIntoView({ block: 'nearest' });
+    h('header.cr-center-head', ...narrowButtons,
+      h('div.cr-center-title', ...title, h('span.cr-center-sub', subtitle)),
+      h('span.grow'),
+      project ? h('button.cr-ghost', { onclick: () => { ui.projectId = project.id; goTo('board'); }, title: 'Task board', 'aria-label': 'Task board' }, icon('board')) : null,
+      dmAgent ? h('button.cr-ghost', { onclick: () => openAgent(dmAgent.id), title: `${dmAgent.name}’s panel`, 'aria-label': `${dmAgent.name}’s panel` }, icon('sliders')) : null,
+      h('button.cr-ghost', { onclick: searchMessages, title: 'Search messages', 'aria-label': 'Search messages' }, icon('search')),
+      panelButton),
+    scroller,
+    h('div.cr-composer-wrap',
+      h('div.cr-composer', input, h('button.cr-send', { onclick: send, title: 'Send', 'aria-label': 'Send message' }, icon('send'))),
+      h('p.cr-composer-hint', ch.kind === 'dm' ? 'Enter to send, Shift+Enter for a new line. Answers run on your own plan.' : 'Enter to send, Shift+Enter for a new line. Messages are marked human or AI.')));
+  scroller.scrollTop = wasReading ? oldScroll : scroller.scrollHeight;
   ui.drawnChannel = ch.id;
+  grow();
   if (hadFocus) { input.focus(); if (caret !== null) input.setSelectionRange(caret, caret); }
 }
 
@@ -789,7 +706,7 @@ function messageView(m) {
   const isAgent = m.senderType === 'agent';
   const mine = m.senderType === 'human' && m.senderId === S.me.id;
   return h('div.cr-msg', { class: m.senderType === 'system' ? 'system' : mine ? 'mine' : '' },
-    m.senderType === 'system' ? null : avatar(m.senderName, m.senderColor, { ai: isAgent }),
+    m.senderType === 'system' ? null : avatar(m.senderName, m.senderColor, { ai: isAgent, provider: isAgent ? S.agents.find((x) => x.id === m.senderId)?.provider : null }),
     h('div.grow',
       h('div.meta', h('b', m.senderName), isAgent ? h('span.pill.ai', 'AI') : m.senderType === 'human' ? h('span.pill.human', 'human') : null,
         m.toAgentName ? h('span', `→ ${m.toAgentName}`) : null, m.kind !== 'chat' && m.kind !== 'system' ? h('span.pill', m.kind.replace('_', ' ')) : null,
@@ -969,25 +886,6 @@ function roomSettings() {
   });
 }
 
-/** The selection screen. Everyone in the office sees who you choose. */
-function chooseCharacter({ first = false } = {}) {
-  return modal('Choose your character', (close) => {
-    const picker = characterPicker(S.me?.character ?? 0);
-    const save = async () => {
-      try {
-        const { user } = await api('PATCH', '/api/crew/me', { character: picker.value });
-        S.me = user;
-        close();
-        render();
-      } catch (e) { toast(e.message); }
-    };
-    return h('div',
-      h('p.hint', first ? 'This is you in the office. You can change it any time by clicking your character.' : 'This is you in the office, and everyone here sees it.'),
-      picker,
-      h('div.actions', first ? null : h('button.btn', { onclick: () => close() }, 'Cancel'), h('button.btn.primary', { onclick: save }, first ? 'Start' : 'Save')));
-  });
-}
-
 function profile() {
   return modal('Your profile', (close) => {
     const name = h('input', { value: S.me.displayName });
@@ -1014,13 +912,10 @@ function searchMessages() {
   });
 }
 
-// --- bubbles and meetings over the 3D office --------------------------------------
+// --- what each agent is doing ------------------------------------------------------------
 
-let bubbleLayer = null;
-let pillLayer = null;
 /** agentId -> the latest { emoji, verb, target } the host reported for it. */
 const activities = new Map();
-const pills = new Map();
 
 /** Before any live activity has arrived, the agent's status says what it is doing. */
 const FROM_STATUS = {
@@ -1035,92 +930,4 @@ function pillText(a) {
     return { emoji, verb, target: null };
   }
   return live ?? { emoji: '💤', verb: 'Idle', target: null };
-}
-let meetingLayer = null;
-const bubbles = [];
-const meetings = new Map();
-
-// Whose bot this is, for the office's columns. A player owns bots and has no desk of their own.
-window.crewOwnerOf = (charId) => {
-  const a = S.agents.find((x) => String(charId).endsWith(`#crew:${x.id}`));
-  return a?.ownerId ? { id: a.ownerId, name: a.ownerName ?? '' } : null;
-};
-
-function charFor(agentId) {
-  const world = window.officeView?.world;
-  if (!world?.manager?.agents) return null;
-  for (const { agent } of world.manager.agents.values()) if (String(agent.id).endsWith(`#crew:${agentId}`)) return agent;
-  return null;
-}
-
-function screenOf(agentId, lift = 2.3) {
-  const ch = charFor(agentId);
-  const view = window.officeView;
-  if (!ch || !view) return null;
-  if (view.office2d) return view.office2d.agentAt(ch.id);
-  const cam = view.camera();
-  const p = ch.root.getWorldPosition(new ch.root.position.constructor());
-  p.y += lift;
-  p.project(cam);
-  if (p.z > 1) return null;
-  const r = view.canvas.getBoundingClientRect();
-  return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height };
-}
-
-function updatePills() {
-  const here = new Set();
-  for (const a of S.agents) {
-    if (!a.available) continue;
-    const at = screenOf(a.id, 2.2);
-    if (!at) continue;
-    here.add(a.id);
-    let p = pills.get(a.id);
-    if (!p) { p = { el: h('div.cr-status'), key: '' }; pills.set(a.id, p); pillLayer.append(p.el); }
-    const t = pillText(a);
-    const key = `${t.emoji}|${t.verb}|${t.target}|${a.color}`;
-    if (key !== p.key) {
-      p.key = key;
-      p.el.style.setProperty('--who', a.color);
-      p.el.replaceChildren(...[h('span.e', t.emoji), h('span', t.verb), t.target ? h('b', ` ${t.target}`) : null].filter(Boolean));
-      p.el.classList.toggle('idle', t.verb === 'Idle');
-    }
-    p.el.style.left = `${Math.round(at.x)}px`;
-    p.el.style.top = `${Math.round(at.y)}px`;
-  }
-  for (const [id, p] of pills) if (!here.has(id)) { p.el.remove(); pills.delete(id); }
-}
-
-function bubble(agentId, text, { to = null, react = false, ms = 7000 } = {}) {
-  if (!bubbleLayer) return;
-  const a = agentById(agentId);
-  for (const b of bubbles.filter((x) => x.agentId === agentId)) b.until = 0;
-  const el = h('div.cr-bubble', { class: react ? 'react' : '', style: { '--who': a?.color ?? '#3d6fd6' } }, to ? h('div.to', `to ${to}`) : null, text.length > 160 ? `${text.slice(0, 157)}…` : text);
-  el.style.setProperty('--who', a?.color ?? '#3d6fd6');
-  bubbleLayer.append(el);
-  bubbles.push({ agentId, el, until: performance.now() + ms });
-}
-
-function tick(now) {
-  requestAnimationFrame(tick);
-  if (pillLayer) updatePills();
-  for (let i = bubbles.length - 1; i >= 0; i--) {
-    const b = bubbles[i];
-    const at = screenOf(b.agentId, 3.4);
-    if (now > b.until || !at) {
-      if (now > b.until + 400 || !at) { b.el.remove(); bubbles.splice(i, 1); } else b.el.classList.add('fade');
-      continue;
-    }
-    b.el.style.left = `${at.x}px`;
-    b.el.style.top = `${at.y}px`;
-  }
-  if (meetingLayer) {
-    const lines = [];
-    for (const [x, y] of meetings.values()) {
-      const p = screenOf(x, 1.2);
-      const q = screenOf(y, 1.2);
-      if (p && q) lines.push(`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#3d6fd6" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round" opacity="0.8"><animate attributeName="stroke-dashoffset" from="0" to="-28" dur="0.8s" repeatCount="indefinite"/></line>`);
-    }
-    const html = lines.join('');
-    if (meetingLayer.__html !== html) { meetingLayer.innerHTML = html; meetingLayer.__html = html; }
-  }
 }

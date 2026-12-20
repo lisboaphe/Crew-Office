@@ -144,10 +144,11 @@
 <p>Crew Office turns the office into a shared, multiplayer workspace. One player hosts an
 office on their computer (or on a server); friends join it; every player brings their own
 team of AI employees; and the agents plan, talk to each other, write files, run tests and
-review each other's work on shared projects — on the office floor, as it happens.</p>
-<p>Every movement you see is caused by something an agent actually did: a character sits at
-a desk when its task starts, walks to the bookshelf when it reads project notes, turns
-amber when it is waiting for a human, and shows a speech bubble when it sends a message.</p>
+review each other's work on shared projects — in one chat, as it happens.</p>
+<p>The office looks like a chat app. Projects, channels and agents are on the left, the
+conversation is in the middle, and the dashboard and menu are on the right. Next to every
+agent in the list is what it is doing right now (&quot;Thinking&quot;, &quot;Reading server.js&quot;,
+&quot;Asking Boris&quot;), taken from what it actually did.</p>
 <h2 id="installing" tabindex="-1">Installing</h2>
 <p>On Windows, download <strong>CrewOfficeSetup.exe</strong> from the latest release on the project's
 Releases page and double-click it. Nothing else is needed: no terminal and no commands. It
@@ -494,7 +495,7 @@ whole report and its files. To change how one agent talks, put it in that agent'
 its editor. Telling the lead to pass it on does not work: agents treat each other's messages as
 information, never as orders, so one player's agent cannot take over another's.</p>
 <h3 id="is-an-agents-ai-working" tabindex="-1">Is an agent's AI working?</h3>
-<p>A small light in front of every agent's name, on the floor, in the agent list and in its panel,
+<p>A small light in front of every agent's name, in the agent list and in its panel,
 says whether the AI behind it can work right now. Point at it to see why.</p>
 <ul>
 <li><strong>Green</strong>: working. An agent's task got an answer from it, or <strong>Test Connection</strong> did.</li>
@@ -533,12 +534,28 @@ work when the provider reports one.</p>
 tasks pause. A reading is only as new as the last run, so this is not a hard cap. Plan usage,
 tokens, API costs and task budgets are separate, and never converted into each other.</p>
 <h2 id="getting-around" tabindex="-1">Getting around</h2>
-<p>The dock on the left edge of the office is the menu. Rest the mouse on it and it opens, then it stays open until you
-click somewhere else, press Esc, or choose a destination. With a keyboard, Tab to the dock and press Enter, then use the
-arrow keys. Chat stays on the right, and the office stays visible behind everything.</p>
-<p>Preferences has the appearance, animation and quiet-mode choices, and whether the lobby's hanging lamp sways and
-flickers. Out of the box the lamp follows your system: with reduced motion turned on, as it is when Windows'
-<strong>Animation effects</strong> are off, it hangs still and stays lit. Click the bulb in the lobby to switch it either way.</p>
+<p>The office has three columns, like a chat app:</p>
+<ul>
+<li><strong>Left: your work.</strong> The office name at the top opens the room settings, and <strong>New project</strong>
+starts one. Under it, folding sections list <strong>Projects</strong> (with their progress), <strong>Channels</strong>
+and <strong>Agents</strong>. The search box filters all three. The open project unfolds into its task
+board, files and Git. Click your own agent to chat with it directly, or anyone's agent to
+open its panel.</li>
+<li><strong>Middle: the chat.</strong> The channel or project you picked. Enter sends and Shift+Enter starts a
+new line. An empty chat offers a few suggestions to start from.</li>
+<li><strong>Right: Dashboard and Menu.</strong> <strong>Dashboard</strong> sums up who is working, open tasks, approvals
+waiting, what has been spent, your projects and the latest activity. <strong>Menu</strong> lists every
+page; a page opens in the same panel, and its back arrow returns to the menu. Wide pages,
+such as the task board and the Orchestrator, widen the panel by themselves, and the arrows
+button in its header widens or narrows it by hand.</li>
+</ul>
+<p>Every AI agent is drawn as the same little robot, coloured by the AI behind it: orange for
+Claude, green for ChatGPT and Codex, blue for Gemini, light blue for a local model, and so on.
+The colour tells you which AI is talking, and the name beside it tells you which agent. Point
+at a robot to see both. People keep their initials on their own colour.</p>
+<p>In a narrow window the side columns become drawers: the buttons at the top of the chat open
+them, and clicking outside closes them.</p>
+<p>Preferences has the appearance (dark or light), animation and quiet-mode choices.</p>
 <h2 id="memory-knowledge" tabindex="-1">Memory &amp; Knowledge</h2>
 <p>This is what your team has learned, and a map of your code. Find it under <strong>AI Management → Memory &amp; Knowledge</strong>.</p>
 <p><strong>Who can see a memory</strong> is chosen when you write it:</p>
@@ -720,8 +737,9 @@ test run — and the host checks that the files exist. Results stay in <strong>D
 sensitive actions (deleting files always asks), and anything an agent explicitly asks you.
 A decision only ever belongs to one person: nobody can approve work for someone else's agent.</p>
 <h2 id="chat" tabindex="-1">Chat</h2>
-<p><strong>Chat</strong> has channels for the whole office (#office-general, #agent-updates, …), one per
-project, and direct messages with your own agents. Each message is marked <strong>human</strong> or
+<p><strong>Chat</strong> is the middle of the office. It has channels for the whole office (#office-general,
+#agent-updates, …), one per project, and direct messages with your own agents; pick one on the
+left. Each message is marked <strong>human</strong> or
 <strong>AI</strong>. Writing <code>@Name</code> in a channel addresses an agent: it reads the message the next time
 it works. A direct message to your own agent runs on your worker and your budget.</p>
 <h2 id="costs" tabindex="-1">Costs</h2>
