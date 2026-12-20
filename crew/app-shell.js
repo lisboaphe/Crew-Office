@@ -82,7 +82,7 @@ export function createShell(ctx) {
         title: a.ownerId === S.me.id ? `Chat with ${a.name}` : `${a.name}, ${a.ownerName}’s agent`,
         onclick: () => (a.ownerId === S.me.id ? ctx.chatWithAgent(a) : ctx.openAgent(a.id)),
       },
-      avatar(a.name, a.color, { provider: a.provider, ai: true, online: a.available }),
+      avatar(a.name, a.color, { agent: a, ai: true, online: a.available }),
       h('span.cr-side-two',
         h('span.cr-side-name', a.name, ' ', ctx.healthLight(a)),
         h('span.cr-side-live', { class: busy ? 'busy' : '' }, busy ? h('span.cr-live-dot') : null, `${live.verb}${live.target ? ` · ${live.target}` : ''}`)),
@@ -179,7 +179,7 @@ export function createShell(ctx) {
           : h('div', ...mine.map((a) => {
             const n = list.indexOf(a.id) + 1;
             return h('button.cr-menu-item', { class: n ? 'on' : '', onclick: () => toggle(a.id), title: n ? `Fallback ${n}: click to remove` : 'Click to add as a fallback', 'aria-pressed': n ? 'true' : 'false' },
-              avatar(a.name, a.color, { ai: true, provider: a.provider, online: a.available }), h('span.grow', a.name, h('span.muted', ` ${a.role ?? ''}`)),
+              avatar(a.name, a.color, { ai: true, agent: a, online: a.available }), h('span.grow', a.name, h('span.muted', ` ${a.role ?? ''}`)),
               n ? h('span.cr-dot-count', String(n)) : h('span.cr-menu-caret', icon('plus')));
           })),
       h('p.cr-quiet', list.length ? 'Takes a message nobody fits, first available first.' : 'None: a project\'s lead takes a message nobody fits.'));
@@ -225,7 +225,7 @@ export function createShell(ctx) {
       h('h3.cr-right-h', 'Working now'),
       working.length ? h('div.cr-now', ...working.map((a) => {
         const live = ctx.activityOf(a);
-        return h('button.cr-now-row', { onclick: () => ctx.openAgent(a.id) }, avatar(a.name, a.color, { provider: a.provider, ai: true, online: true }), h('span.cr-side-two', h('b', a.name), h('span.cr-side-live.busy', h('span.cr-live-dot'), `${live.verb}${live.target ? ` · ${live.target}` : ''}`)));
+        return h('button.cr-now-row', { onclick: () => ctx.openAgent(a.id) }, avatar(a.name, a.color, { agent: a, ai: true, online: true }), h('span.cr-side-two', h('b', a.name), h('span.cr-side-live.busy', h('span.cr-live-dot'), `${live.verb}${live.target ? ` · ${live.target}` : ''}`)));
       })) : h('p.cr-quiet', S.agents.length ? 'Nobody is working right now. Give a project a goal and press Start.' : 'No agents yet. Add one under Menu → Agents.'),
       h('h3.cr-right-h', 'Projects'),
       S.projects.length ? h('div.cr-now', ...S.projects.slice(0, 6).map((p) => {
@@ -236,7 +236,7 @@ export function createShell(ctx) {
           h('span.cr-side-live', `${p.progress.done}/${p.progress.total} tasks · ${money(p.cost?.c)}`));
       })) : h('p.cr-quiet', 'No projects yet.'),
       h('h3.cr-right-h', 'Recent activity'),
-      feed.length ? h('div.cr-feed', ...feed.map((m) => h('div.cr-feed-row', avatar(m.senderName, m.senderColor, { ai: true, provider: S.agents.find((x) => x.id === m.senderId)?.provider }), h('div.grow', h('div.cr-feed-meta', h('b', m.senderName), h('span', ago(m.createdAt))), h('div.cr-feed-text', m.body.length > 140 ? `${m.body.slice(0, 137)}…` : m.body))))) : h('p.cr-quiet', 'Messages from agents show up here as they work.'),
+      feed.length ? h('div.cr-feed', ...feed.map((m) => h('div.cr-feed-row', avatar(m.senderName, m.senderColor, { ai: true, agent: S.agents.find((x) => x.id === m.senderId) }), h('div.grow', h('div.cr-feed-meta', h('b', m.senderName), h('span', ago(m.createdAt))), h('div.cr-feed-text', m.body.length > 140 ? `${m.body.slice(0, 137)}…` : m.body))))) : h('p.cr-quiet', 'Messages from agents show up here as they work.'),
       h('div.cr-quick',
         S.room.myRole !== 'guest' ? h('button.btn', { onclick: ctx.newProject }, icon('plus'), 'New project') : null,
         ['owner', 'admin'].includes(S.room.myRole) ? h('button.btn', { onclick: ctx.invite }, icon('multiplayer'), 'Invite') : null,

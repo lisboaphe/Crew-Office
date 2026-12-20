@@ -367,7 +367,7 @@ function dashAgents(body) {
   const search = h('input', { type: 'search', placeholder: 'Search agents, roles or owners', 'aria-label': 'Search agents', value: ui.agentQuery ?? '' });
   const rows = S.agents.map((a) => {
     const row = h('div.cr-item.click.row', { onclick: () => openAgent(a.id), onkeydown: (e) => { if (e.key === 'Enter') openAgent(a.id); }, tabIndex: 0, role: 'button' },
-      avatar(a.name, a.color, { provider: a.provider, ai: true, online: a.available }), h('div.grow', h('b', a.name), ' ', h('span.muted', a.role), h('div.hint', healthLight(a), ` ${a.ownerName}${a.ownerId === S.me.id ? ' (you)' : ''} · ${S.providers[a.provider]?.label ?? a.provider}`), agentUsage(a)),
+      avatar(a.name, a.color, { agent: a, ai: true, online: a.available }), h('div.grow', h('b', a.name), ' ', h('span.muted', a.role), h('div.hint', healthLight(a), ` ${a.ownerName}${a.ownerId === S.me.id ? ' (you)' : ''} · ${S.providers[a.provider]?.label ?? a.provider}`), agentUsage(a)),
       statusPill(a.status));
     row.dataset.search = `${a.name} ${a.role} ${a.ownerName} ${a.skills.join(' ')}`.toLowerCase();
     return row;
@@ -466,7 +466,7 @@ function dashCosts(body) {
   body.append(h('h3', 'Per agent'), h('div.cr-list', ...S.agents.map((a) => {
     const done = S.tasks.filter((t) => t.assignedAgentId === a.id && t.status === 'completed').length;
     const bad = S.tasks.filter((t) => t.assignedAgentId === a.id && t.status === 'failed').length;
-    return h('div.cr-item.row', avatar(a.name, a.color, { provider: a.provider, ai: true }), h('div.grow', h('b', a.name), h('div.hint', `${a.ownerName} · ${done} done · ${bad} failed`)),
+    return h('div.cr-item.row', avatar(a.name, a.color, { agent: a, ai: true }), h('div.grow', h('b', a.name), h('div.hint', `${a.ownerName} · ${done} done · ${bad} failed`)),
       h('div', { style: { textAlign: 'right' } }, h('b', S.providers[a.provider]?.billing === 'subscription' ? 'Plan' : `${money(a.spentUsd)} / ${money(a.budgetUsd)}`), h('div.hint', `${(a.tokensIn + a.tokensOut).toLocaleString()} tokens`)));
   })));
   body.append(h('p.hint', 'Costs are computed on each owner’s worker from the provider’s reported token usage and a price table; local and unpriced models count as $0.'));
@@ -488,7 +488,7 @@ function dashCrew(body) {
     h('button.btn.small.danger', { onclick: () => act(() => api('DELETE', `/api/crew/rooms/${roomId}/workers/${w.id}`), 'Worker revoked') }, 'Revoke'))) : [h('p.hint', 'No workers yet. Add one to bring your agents online.')])));
 
   const mine = S.agents.filter((a) => a.ownerId === S.me.id);
-  body.append(h('h3', 'My agents'), h('div.cr-list', ...(mine.length ? mine.map((a) => h('div.cr-item.click.row', { onclick: () => openAgent(a.id) }, avatar(a.name, a.color, { provider: a.provider, ai: true }),
+  body.append(h('h3', 'My agents'), h('div.cr-list', ...(mine.length ? mine.map((a) => h('div.cr-item.click.row', { onclick: () => openAgent(a.id) }, avatar(a.name, a.color, { agent: a, ai: true }),
     h('div.grow', h('b', a.name), h('div.hint', S.providers[a.provider]?.label ?? a.provider)), statusPill(a.status), holidayButton(a, 'button.btn.small'), fireButton(a, 'button.btn.small.danger'))) : [h('p.hint', 'No agents yet. Create them under Agents.')])));
 
   body.append(h('div.row', { style: { marginTop: '12px' } },
@@ -668,7 +668,7 @@ function renderSide() {
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
   const suggest = (text) => h('button.cr-suggest', { onclick: () => { input.value = text; drafts.set(ch.id, text); grow(); input.focus(); } }, text);
   const empty = !msgs.length && !msgs.loading;
-  const title = dmAgent ? [avatar(dmAgent.name, dmAgent.color, { provider: dmAgent.provider, ai: true, online: dmAgent.available }), h('h1', dmAgent.name)]
+  const title = dmAgent ? [avatar(dmAgent.name, dmAgent.color, { agent: dmAgent, ai: true, online: dmAgent.available }), h('h1', dmAgent.name)]
     : project ? [h('span.cr-title-icon', icon('folder')), h('h1', project.name)]
     : [h('span.cr-title-icon', icon('hash')), h('h1', channelLabel(ch).replace(/^#/, ''))];
   const subtitle = dmAgent ? `${dmAgent.role} · ${pillText(dmAgent).verb}`
@@ -711,7 +711,7 @@ function messageView(m) {
   const isAgent = m.senderType === 'agent';
   const mine = m.senderType === 'human' && m.senderId === S.me.id;
   return h('div.cr-msg', { class: m.senderType === 'system' ? 'system' : mine ? 'mine' : '' },
-    m.senderType === 'system' ? null : avatar(m.senderName, m.senderColor, { ai: isAgent, provider: isAgent ? S.agents.find((x) => x.id === m.senderId)?.provider : null }),
+    m.senderType === 'system' ? null : avatar(m.senderName, m.senderColor, { ai: isAgent, agent: isAgent ? S.agents.find((x) => x.id === m.senderId) : null }),
     h('div.grow',
       h('div.meta', h('b', m.senderName), isAgent ? h('span.pill.ai', 'AI') : m.senderType === 'human' ? h('span.pill.human', 'human') : null,
         m.toAgentName ? h('span', `→ ${m.toAgentName}`) : null, m.kind !== 'chat' && m.kind !== 'system' ? h('span.pill', m.kind.replace('_', ' ')) : null,

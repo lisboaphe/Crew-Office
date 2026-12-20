@@ -401,6 +401,21 @@ export function aiFamily(provider) {
 }
 
 /**
+ * A colour for an AI this page has no entry for, made from its name: every agent on the same new
+ * AI gets the same orb with nobody choosing one. Bright enough for the white eyes either way.
+ */
+export function autoColor(key) {
+  let seed = 7;
+  for (const c of String(key ?? '')) seed = (seed * 33 + c.charCodeAt(0)) % 360;
+  const l = 0.52, sat = 0.62, a = sat * Math.min(l, 1 - l);
+  const ch = (n) => { const k = (n + seed / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  return `#${ch(0)}${ch(8)}${ch(4)}`;
+}
+
+/** An agent's orb colour: the one its owner picked, else its AI's, else one made for a new AI. */
+export const mascotColor = (agent) => agent?.mascotColor || aiFamily(agent?.provider)?.color || autoColor(agent?.provider);
+
+/**
  * The mascot: a flat orb with two eyes that blink now and then and glance about. Only the orb takes the
  * colour. The page redraws often and every redraw makes a new orb, so the blink is timed from
  * the clock (a negative delay) rather than from when this one was made: an orb keeps its rhythm
@@ -427,10 +442,11 @@ export function mascot(color, name = '') {
  * A person's avatar is their initials on their colour. An AI agent's is the mascot, in the
  * colour of its AI when `provider` is given, else in the agent's own colour.
  */
-export function avatar(name, color, { ai = false, online = false, title, provider } = {}) {
+export function avatar(name, color, { ai = false, online = false, title, provider, agent } = {}) {
   if (ai) {
-    const fam = aiFamily(provider);
-    return h('span.avatar.ai.mascot', { title: title ?? (fam ? `${name} · ${fam.label}` : name) }, mascot(fam?.color ?? color, name), online ? h('span.on') : null);
+    const who = agent ?? { provider };
+    const fam = aiFamily(who.provider);
+    return h('span.avatar.ai.mascot', { title: title ?? (fam ? `${name} · ${fam.label}` : name) }, mascot(who.provider || who.mascotColor ? mascotColor(who) : color, name), online ? h('span.on') : null);
   }
   return h('span.avatar', { style: { background: color || '#8d99ae' }, title: title ?? name }, initials(name), online ? h('span.on') : null);
 }

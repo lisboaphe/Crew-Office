@@ -480,6 +480,11 @@ and so on. The colour tells you which AI is talking, and the name beside it tell
 agent. Point at an orb to see both. The orbs blink and look around now and then; with reduced motion turned on
 in your system, they keep still. People keep their initials on their own colour.
 
+An AI without a colour of its own, such as one you connect through an OpenAI-compatible address,
+still gets an orb, in a colour made from its name, so every agent on it matches. To pick a
+colour yourself, use **Mascot colour** in the agent's panel: the orb changes as you drag, and the
+colour saves when you let go. **Automatic** gives it back its AI's colour.
+
 In a narrow window the side columns become drawers: the buttons at the top of the chat open
 them, and clicking outside closes them.
 
