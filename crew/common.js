@@ -96,6 +96,28 @@ export function colourPicker(initial) {
  * and a “?” near a panel's edge opened its box off screen. It is placed from where the “?” is,
  * below it or else above, and kept inside the window.
  */
+/** What the two token-saving modes are for, shown wherever someone can switch one. */
+const MODE_HELP = {
+  caveman: ['Caveman mode', [
+    'Compresses the conversation: agents write terse messages, and older tool results are trimmed harder before each step.',
+    'Good for long chats and for tasks that call many tools, where the history is what costs most.',
+    'Code and files are never shortened. An agent that needs an old result again simply asks for it again.',
+    'Turn it off when you want fuller, friendlier explanations.',
+  ]],
+  ponytail: ['Ponytail mode', [
+    'Asks agents for the least code and explanation that does the job: the smallest change, no extras, no comments restating the code.',
+    'Good for code work where you want small diffs that are quick to review.',
+    'Leave it off for new designs or exploratory work, where some extra room helps.',
+    'Both modes can be on at once: Caveman trims what is said, Ponytail trims what is made.',
+  ]],
+};
+
+/** The "?" for one of the token-saving modes. */
+export function modeHelp(key) {
+  const [title, lines] = MODE_HELP[key];
+  return helpTip(title, lines);
+}
+
 export function helpTip(title, lines) {
   const tip = h('div.cr.cr-help-tip', { role: 'tooltip' }, h('b', title), h('ol', ...lines.map((l) => h('li', l))));
   const q = h('span.cr-help', { tabIndex: 0, role: 'button', 'aria-label': `Help: ${title}` }, '?');

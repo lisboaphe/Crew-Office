@@ -92,7 +92,8 @@ const STEPS = [
     lines: [
       'Every project has its own chat; pick it on the left. Messages are marked human or AI. Write @Name to address an agent; otherwise the project manager answers.',
       'Deliverables holds every file the agents produced, including the final SUMMARY.md.',
-      'Costs shows each agent’s spending against its budget. That’s it — have fun!',
+      'Costs shows each agent’s spending against its budget.',
+      'Two switches save tokens: Caveman keeps the conversation short, Ponytail keeps the code small. Find them on the Dashboard and in each agent’s panel; the ? beside each says when to use it. That’s it — have fun!',
     ],
     show: 'deliverables',
   },

@@ -5,7 +5,7 @@
 // Nothing here is a second way of doing anything. Every menu entry opens an existing dashboard tab,
 // and every list row opens the same channel, project or agent panel the rest of the office does.
 
-import { h, icon, avatar, ago, money } from './common.js';
+import { h, icon, avatar, ago, money, api, toast, modeHelp } from './common.js';
 
 /** Tabs that need more room than a side panel: they open the right side wide. */
 const WIDE = new Set(['board', 'playbooks', 'runs', 'graph', 'git', 'files', 'shots', 'connections', 'usage', 'costs', 'security', 'memory', 'agents', 'crew', 'deliverables', 'rules', 'feed']);
@@ -142,6 +142,37 @@ export function createShell(ctx) {
     return h('button.cr-stat-card', { class: tone, onclick }, h('span.cr-stat-label', label), h('b', String(value)), sub ? h('span.cr-stat-sub', sub) : null);
   }
 
+  /**
+   * Caveman and Ponytail for this player's own agents, at team level. Saving a level replaces it
+   * whole, so the rules already set at team level go back with the one that changed. A project,
+   * agent or task can still override them on the Working Rules page.
+   */
+  function modeSwitches() {
+    const base = `/api/crew/rooms/${S.room.id}/rules`;
+    if (!ui.modes && !ui.modesLoading) {
+      ui.modesLoading = true;
+      api('GET', `${base}?ownerId=${S.me.id}`).then((r) => { ui.modes = r.effective; ctx.render(); }).catch(() => {}).finally(() => { ui.modesLoading = false; });
+    }
+    const flip = async (key, on, box) => {
+      const team = Object.fromEntries(Object.entries(ui.modes).filter(([, r]) => r.source === 'team').map(([k, r]) => [k, r.value]));
+      try {
+        await api('PUT', `${base}/team/${S.me.id}`, { rules: { ...team, [key]: on } });
+        toast(`${key === 'caveman' ? 'Caveman' : 'Ponytail'} is ${on ? 'on' : 'off'} for your agents`);
+      } catch (e) { box.checked = !on; toast(e.message, 6000); }
+    };
+    const row = (key, label, sub) => {
+      const r = ui.modes?.[key];
+      const box = h('input', { type: 'checkbox', checked: Boolean(r?.value), disabled: !r, 'aria-label': label });
+      box.addEventListener('change', () => flip(key, box.checked, box));
+      const overridden = r && !['team', 'office', 'default'].includes(r.source);
+      return h('div.cr-mode', h('label.cr-switch', box, h('span.cr-switch-track')),
+        h('span.cr-side-two.grow', h('b', label), h('span.cr-side-live', overridden ? `${sub} · set per ${r.source}` : sub)), modeHelp(key));
+    };
+    return h('div.cr-modes',
+      row('caveman', 'Caveman', 'Terse talk, trimmed history'),
+      row('ponytail', 'Ponytail', 'Least code and explanation'));
+  }
+
   function drawOverview() {
     const working = S.agents.filter((a) => ctx.activityOf(a).verb !== 'Idle' && a.available);
     const openTasks = S.tasks.filter((t) => !['completed', 'cancelled', 'failed'].includes(t.status));
@@ -155,6 +186,8 @@ export function createShell(ctx) {
         stat('Open tasks', openTasks.length, `${S.tasks.filter((t) => t.status === 'completed').length} done`, () => ctx.openTab('board')),
         stat('Approvals', pending, pending ? 'Waiting for you' : 'Nothing waiting', () => ctx.openTab('approvals'), pending ? 'warn' : ''),
         stat('Spent', money(spent), `${running.length} active project${running.length === 1 ? '' : 's'}`, () => ctx.openTab('costs'))),
+      h('h3.cr-right-h', 'Token saving · your agents'),
+      modeSwitches(),
       h('h3.cr-right-h', 'Working now'),
       working.length ? h('div.cr-now', ...working.map((a) => {
         const live = ctx.activityOf(a);

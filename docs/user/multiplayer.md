@@ -403,6 +403,25 @@ read are never touched. It is on by default, with a switch on the **Usage** page
 shows how many characters it has kept out. That is measured; what it saves in tokens or money
 depends on the provider and is not estimated.
 
+### Caveman and Ponytail
+
+Two working rules spend fewer tokens by asking for less, rather than by cutting anything off.
+Switch them for all your agents under **Token saving** on the Dashboard, for one agent in its
+panel, or for a project or a single task on the **Working Rules** page. The **?** beside each
+says when it helps.
+
+- **Caveman** (on by default) compresses the conversation. Agents write terse messages, and the
+  token saver keeps only the three newest tool results whole instead of six, and shortens older
+  ones further. It suits long chats and tasks that call many tools. Code and files are never
+  shortened. The trimming needs the token saver to be on; the terse messages do not.
+- **Ponytail** (off by default) asks for the least code and explanation that does the job: the
+  smallest change, no extras, and no comments that repeat the code. It suits code work where
+  you want small changes that are quick to review.
+
+Both are instructions to the agent, and the app labels them as such: an AI can ignore an
+instruction, so neither is a guarantee. Neither limits how long an answer may be, because a
+limit would cut a file short rather than make it smaller.
+
 An agent on Claude Code also keeps one conversation open for the whole of a task, so each step
 sends only what is new rather than everything again. A task's log shows how much of each step's
 input was cached, which costs far less than sending it fresh.

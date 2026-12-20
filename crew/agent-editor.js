@@ -7,7 +7,7 @@
 // The panel keeps its form while the office updates around it. Live events refresh only the
 // header and the Activity tab, so nobody loses what they are typing to a heartbeat.
 
-import { h, api, toast, avatar, ago, helpTip } from './common.js';
+import { h, api, toast, avatar, ago, helpTip, modeHelp } from './common.js';
 import { usageBar } from './connections.js';
 
 const TABS = [['overview', 'Overview'], ['instructions', 'Instructions'], ['tools', 'Skills & Tools'], ['orchestration', 'Orchestration'], ['workspace', 'Workspace'], ['memory', 'Memory & Docs'], ['activity', 'Activity']];
@@ -306,6 +306,8 @@ export function createAgentEditor(ctx) {
       field('Approval policy', approval),
       ruleCheck('requireReview', 'Require another agent’s review before merging', 'enforced'),
       ruleCheck('testsBeforeDone', 'Run suitable tests before marking done', 'enforced'),
+      h('div.cr-mode-row', ruleCheck('caveman', 'Caveman: terse messages, trimmed history', 'saves tokens'), modeHelp('caveman')),
+      h('div.cr-mode-row', ruleCheck('ponytail', 'Ponytail: least code and explanation', 'saves tokens'), modeHelp('ponytail')),
       field('Team coordination rules', coord),
       h('div.cr-field', h('label', 'Worker'), h('p.hint', online.length ? `Runs on: ${online.map((w) => w.name).join(', ')}` : 'None of your workers is connected to this office.')),
       h('div.cr-field', h('label', 'Open tasks and what they wait for'), ...(tasks.length ? tasks.map((t) => h('div.hint', `${t.title}: ${t.status.replace(/_/g, ' ')}${t.deps.length ? `, after ${t.deps.map((d) => S.tasks.find((x) => x.id === d)?.title ?? 'another task').join(', ')}` : ''}`)) : [h('p.hint', 'None.')])),

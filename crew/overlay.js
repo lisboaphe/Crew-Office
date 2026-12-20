@@ -110,7 +110,7 @@ function connect() {
   on('git', () => { ui.reloadGit?.(); });
   on('merge', (m) => { upsert(S.merges ??= [], m); ui.reloadGit?.(); });
   on('file', () => { ui.reloadFiles?.(); });
-  on('rules', () => { ui.rules = null; render(); });
+  on('rules', () => { ui.rules = null; ui.modes = null; render(); });
   on('providers', ({ userId, providers }) => { (S.providers_ ??= {})[userId] = providers; render(); });
   // What each agent is doing this second, beside its name in the sidebar and on the dashboard.
   on('activity', (a) => { activities.set(a.agentId, a); render(); });

@@ -678,3 +678,16 @@ body.cr-app-body { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; b
   .cr-hello { padding-top: 8vh; }
 }
 @media (prefers-reduced-motion: reduce) { .cr-live-dot { animation: none; } }
+
+/* Token-saving switches on the dashboard, and the same modes in the agent panel. */
+.cr-modes { display: flex; flex-direction: column; gap: 6px; }
+.cr-mode { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--cr-line); border-radius: 10px; background: var(--cr-raised); }
+.cr-mode-row { display: flex; align-items: center; gap: 8px; }
+.cr-switch { position: relative; display: inline-flex; flex: none; cursor: pointer; }
+.cr-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.cr-switch-track { width: 34px; height: 20px; border-radius: 10px; background: var(--cr-well); border: 1px solid var(--cr-line); position: relative; transition: background .15s; }
+.cr-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--cr-ink-2); transition: transform .15s, background .15s; }
+.cr-switch input:checked + .cr-switch-track { background: var(--cr-accent); border-color: var(--cr-accent); }
+.cr-switch input:checked + .cr-switch-track::after { transform: translateX(14px); background: #fff; }
+.cr-switch input:focus-visible + .cr-switch-track { outline: 2px solid var(--cr-accent); outline-offset: 2px; }
+.cr-switch input:disabled + .cr-switch-track { opacity: .5; }
