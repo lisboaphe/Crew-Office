@@ -367,20 +367,22 @@ export function aiFamily(provider) {
   return hit ? { label: hit[1], color: hit[2] } : null;
 }
 
-/** The mascot: a round little robot with an antenna. Only its body takes the colour. */
-export function mascot(color) {
+/**
+ * The mascot: a flat orb with two eyes that blink now and then. Only the orb takes the
+ * colour. The page redraws often and every redraw makes a new orb, so the blink is timed from
+ * the clock (a negative delay) rather than from when this one was made: an orb keeps its rhythm
+ * across redraws, and the name staggers the rhythm so a list does not blink in unison.
+ */
+const BLINK_S = 6;
+export function mascot(color, name = '') {
   const fill = /^#[0-9a-f]{3,8}$/i.test(color ?? '') ? color : '#8d99ae';
-  const box = h('span.cr-mascot', { 'aria-hidden': 'true' });
+  let seed = 0;
+  for (const c of String(name)) seed = (seed * 31 + c.charCodeAt(0)) % 997;
+  const phase = (Date.now() / 1000 + seed) % BLINK_S;
+  const box = h('span.cr-mascot', { 'aria-hidden': 'true', style: { '--cr-blink-delay': `-${phase.toFixed(2)}s` } });
   box.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%">
-<line x1="16" y1="8" x2="16" y2="3.5" stroke="${fill}" stroke-width="1.8" stroke-linecap="round"/>
-<circle cx="16" cy="3.2" r="2" fill="${fill}"/>
-<rect x="3" y="7.5" width="26" height="22" rx="11" fill="${fill}"/>
-<ellipse cx="11" cy="11.5" rx="4.5" ry="2" fill="#fff" opacity=".28"/>
-<ellipse cx="11.5" cy="18" rx="3.2" ry="3.6" fill="#fff"/><ellipse cx="20.5" cy="18" rx="3.2" ry="3.6" fill="#fff"/>
-<circle cx="12.2" cy="18.7" r="1.8" fill="#1b1b22"/><circle cx="21.2" cy="18.7" r="1.8" fill="#1b1b22"/>
-<circle cx="12.9" cy="17.9" r=".6" fill="#fff"/><circle cx="21.9" cy="17.9" r=".6" fill="#fff"/>
-<ellipse cx="7.6" cy="23" rx="2" ry="1.2" fill="#ff8fab" opacity=".6"/><ellipse cx="24.4" cy="23" rx="2" ry="1.2" fill="#ff8fab" opacity=".6"/>
-<path d="M14 23.6q2 1.8 4 0" stroke="#1b1b22" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<circle cx="16" cy="16" r="15" fill="${fill}"/>
+<g class="cr-mascot-eyes" fill="#fff"><rect x="10.2" y="11.5" width="3.6" height="7.5" rx="1.8"/><rect x="18.2" y="11.5" width="3.6" height="7.5" rx="1.8"/></g>
 </svg>`;
   return box;
 }
@@ -392,7 +394,7 @@ export function mascot(color) {
 export function avatar(name, color, { ai = false, online = false, title, provider } = {}) {
   if (ai) {
     const fam = aiFamily(provider);
-    return h('span.avatar.ai.mascot', { title: title ?? (fam ? `${name} · ${fam.label}` : name) }, mascot(fam?.color ?? color), online ? h('span.on') : null);
+    return h('span.avatar.ai.mascot', { title: title ?? (fam ? `${name} · ${fam.label}` : name) }, mascot(fam?.color ?? color, name), online ? h('span.on') : null);
   }
   return h('span.avatar', { style: { background: color || '#8d99ae' }, title: title ?? name }, initials(name), online ? h('span.on') : null);
 }

@@ -87,6 +87,9 @@
 .cr .avatar.mascot { background: none; border-radius: 0; }
 .cr .avatar.mascot .cr-mascot { display: block; width: 100%; height: 100%; }
 .cr .avatar.mascot .on { right: -1px; bottom: 0; }
+.cr-mascot-eyes { transform-box: fill-box; transform-origin: center; animation: cr-blink 6s var(--cr-blink-delay, 0s) infinite; }
+@keyframes cr-blink { 0%, 92%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } 96% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .cr-mascot-eyes { animation: none; } }
 .cr .avatar .on { position: absolute; right: -2px; bottom: -2px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--cr-panel); background: var(--cr-ok); }
 
 
