@@ -147,17 +147,50 @@ export function createShell(ctx) {
    * whole, so the rules already set at team level go back with the one that changed. A project,
    * agent or task can still override them on the Working Rules page.
    */
-  function modeSwitches() {
-    const base = `/api/crew/rooms/${S.room.id}/rules`;
-    if (!ui.modes && !ui.modesLoading) {
-      ui.modesLoading = true;
-      api('GET', `${base}?ownerId=${S.me.id}`).then((r) => { ui.modes = r.effective; ctx.render(); }).catch(() => {}).finally(() => { ui.modesLoading = false; });
-    }
-    const flip = async (key, on, box) => {
-      const team = Object.fromEntries(Object.entries(ui.modes).filter(([, r]) => r.source === 'team').map(([k, r]) => [k, r.value]));
+  // The player's own team-level rules: the mode switches and the fallback list both live there,
+  // and a save replaces the whole level, so each one merges in what is already set.
+  const rulesBase = () => `/api/crew/rooms/${S.room.id}/rules`;
+  function loadModes() {
+    if (ui.modes || ui.modesLoading) return;
+    ui.modesLoading = true;
+    api('GET', `${rulesBase()}?ownerId=${S.me.id}`).then((r) => { ui.modes = r.effective; ctx.render(); }).catch(() => {}).finally(() => { ui.modesLoading = false; });
+  }
+  const saveTeam = (patch) => {
+    const team = Object.fromEntries(Object.entries(ui.modes).filter(([, r]) => r.source === 'team').map(([k, r]) => [k, r.value]));
+    return api('PUT', `${rulesBase()}/team/${S.me.id}`, { rules: { ...team, ...patch } });
+  };
+
+  function fallbackPicker() {
+    loadModes();
+    const mine = S.agents.filter((a) => a.ownerId === S.me.id);
+    const list = String(ui.modes?.fallbackAgents?.value ?? '').split(',').filter((id) => mine.some((a) => a.id === id));
+    const toggle = async (id) => {
+      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
       try {
-        await api('PUT', `${base}/team/${S.me.id}`, { rules: { ...team, [key]: on } });
-        toast(`${key === 'caveman' ? 'Caveman' : 'Ponytail'} is ${on ? 'on' : 'off'} for your agents`);
+        await saveTeam({ fallbackAgents: next.join(',') });
+        ui.modes = { ...ui.modes, fallbackAgents: { ...ui.modes.fallbackAgents, value: next.join(','), source: 'team' } };
+        ctx.render();
+      } catch (e) { toast(e.message, 6000); }
+    };
+    return h('section.cr-menu-group.cr-fallbacks',
+      h('h3.cr-right-h', icon('agents'), 'Fallback agents', modeHelp('fallback')),
+      !mine.length ? h('p.cr-quiet', 'Add an agent first.')
+        : !ui.modes ? h('p.cr-quiet', 'Loading…')
+          : h('div', ...mine.map((a) => {
+            const n = list.indexOf(a.id) + 1;
+            return h('button.cr-menu-item', { class: n ? 'on' : '', onclick: () => toggle(a.id), title: n ? `Fallback ${n}: click to remove` : 'Click to add as a fallback', 'aria-pressed': n ? 'true' : 'false' },
+              avatar(a.name, a.color, { ai: true, provider: a.provider, online: a.available }), h('span.grow', a.name, h('span.muted', ` ${a.role ?? ''}`)),
+              n ? h('span.cr-dot-count', String(n)) : h('span.cr-menu-caret', icon('plus')));
+          })),
+      h('p.cr-quiet', list.length ? 'Takes a message nobody fits, first available first.' : 'None: a project\'s lead takes a message nobody fits.'));
+  }
+
+  function modeSwitches() {
+    loadModes();
+    const flip = async (key, on, box) => {
+      try {
+        await saveTeam({ [key]: on });
+        toast(`${{ caveman: 'Caveman', ponytail: 'Ponytail', autoRoute: 'Best-agent routing' }[key]} is ${on ? 'on' : 'off'} for your agents`);
       } catch (e) { box.checked = !on; toast(e.message, 6000); }
     };
     const row = (key, label, sub) => {
@@ -170,7 +203,8 @@ export function createShell(ctx) {
     };
     return h('div.cr-modes',
       row('caveman', 'Caveman', 'Terse talk, trimmed history'),
-      row('ponytail', 'Ponytail', 'Least code and explanation'));
+      row('ponytail', 'Ponytail', 'Least code and explanation'),
+      row('autoRoute', 'Best-agent routing', 'Unnamed messages go to the best fit'));
   }
 
   function drawOverview() {
@@ -186,7 +220,7 @@ export function createShell(ctx) {
         stat('Open tasks', openTasks.length, `${S.tasks.filter((t) => t.status === 'completed').length} done`, () => ctx.openTab('board')),
         stat('Approvals', pending, pending ? 'Waiting for you' : 'Nothing waiting', () => ctx.openTab('approvals'), pending ? 'warn' : ''),
         stat('Spent', money(spent), `${running.length} active project${running.length === 1 ? '' : 's'}`, () => ctx.openTab('costs'))),
-      h('h3.cr-right-h', 'Token saving · your agents'),
+      h('h3.cr-right-h', 'How your agents work'),
       modeSwitches(),
       h('h3.cr-right-h', 'Working now'),
       working.length ? h('div.cr-now', ...working.map((a) => {
@@ -212,7 +246,7 @@ export function createShell(ctx) {
   function drawMenu() {
     const badge = (key) => (key === 'approvals' ? pendingApprovals() : 0);
     const here = ui.rightView === 'tab' ? ctx.navKeyFor(ui.tab) : null;
-    fill(menu, ...ctx.NAV.map((g) => h('section.cr-menu-group',
+    fill(menu, fallbackPicker(), ...ctx.NAV.map((g) => h('section.cr-menu-group',
       h('h3.cr-right-h', icon(g.icon), g.label),
       ...g.items.map((it) => h('button.cr-menu-item', { class: here === it.key ? 'on' : '', onclick: () => ctx.openTab(it.key), title: it.hint ?? it.label },
         icon(it.icon), h('span.grow', it.label), badge(it.key) ? h('span.cr-dot-count', badge(it.key)) : h('span.cr-menu-caret', icon('chevron')))))));

@@ -203,6 +203,12 @@ agent's live status line comes from the crew hub's <code>activity</code> events.
 <code>lib/crew/office.cjs</code> still speaks the Agent Office Protocol into each room's bus under
 harness <code>crew</code>, but nothing in a crew room draws it any more; removing it, and the scene
 code only crew rooms used, is a follow-up.</li>
+<li><strong>A message that names nobody is routed.</strong> The channel message route in <code>lib/crew/api.cjs</code>
+asks <code>lib/crew/pick-agent.cjs</code> for the sender's best-suited agent, when the sender's
+<code>autoRoute</code> working rule is on. With no fit it takes the first of the sender's
+<code>fallbackAgents</code> (a comma-separated id list, a team-level rule set from the Menu) that is in
+the pool, then a project's lead. Scoring is word overlap, with no model call, so routing
+costs no tokens.</li>
 </ul>
 <h2 id="files" tabindex="-1">Files</h2>
 <pre><code>lib/crew/
@@ -215,6 +221,7 @@ code only crew rooms used, is a follow-up.</li>
   agents.cjs       agent CRUD; owner-only control; availability; usage
   workers.cjs      worker tokens, liveness, attended vs always-on, nudges
   bus.cjs          channels, DMs, structured messages, correlation, loop guards
+  pick-agent.cjs   best-agent routing: scores a message against agents' roles and skills
   jobs.cjs         durable queue: idempotent enqueue, leases, retries, cancel
   work.cjs         projects, grants, tasks, planning, approvals, files, notes, scheduler
   host-tools.cjs   shared-state tools executed for workers, after permission checks

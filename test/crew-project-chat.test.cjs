@@ -50,6 +50,37 @@ test('in a project’s channel, your own agents answer: the ones you name, or el
   assert.equal(history.messages.length, 5, 'every message is in the channel, for everyone');
 });
 
+test('best-agent routing: an unnamed message goes to your best-suited agent, and only when one fits; it can be turned off', { timeout: 60_000 }, async (t) => {
+  const host = await startHost();
+  const alice = player(host.url);
+  t.after(async () => { alice.leaveAll(); await host.stop(); });
+  await alice.post('/api/crew/register', { username: 'alice', password: 'alice-pass-1', displayName: 'Alice' });
+  const { room: rm } = await alice.post('/api/crew/rooms', { name: 'S', privacy: 'lan', maxPlayers: 4 });
+  const R = `/api/crew/rooms/${rm.id}`;
+  const mk = async (name, role, skills) => (await alice.post(`${R}/agents`, { name, role, skills, provider: 'scripted', model: 'scripted' })).agent;
+  await mk('Felix', 'Frontend Developer', ['css', 'react']);
+  const tess = await mk('Tess', 'QA Engineer', ['testing']);
+  const me = (await alice.get(`${R}/state`)).me.id;
+  const general = (await alice.get(`${R}/state`)).channels.find((c) => c.name === 'office-general');
+  const say = (body) => alice.post(`${R}/channels/${general.id}/messages`, { body });
+
+  const tests = await say('Can someone write tests for the login bug?');
+  assert.deepEqual(tests.answering, ['Tess'], 'testing work goes to the QA engineer');
+  assert.equal(tests.routed.name, 'Tess');
+  assert.deepEqual((await say('The button on the settings page looks off')).answering, ['Felix'], 'UI work goes to the front-end developer');
+  assert.deepEqual((await say('Morning all!')).answering, [], 'a message that suits nobody starts no run');
+
+  await alice.put(`${R}/rules/team/${me}`, { rules: { fallbackAgents: `nope,${tess.id}` } });
+  const backup = await say('Morning all!');
+  assert.deepEqual(backup.answering, ['Tess'], 'a fallback takes what nobody fits, skipping an id that is not an agent');
+  assert.equal(backup.routed.reason, 'your fallback');
+
+  await alice.put(`${R}/rules/team/${me}`, { rules: { autoRoute: false } });
+  const off = await say('Can someone write tests for the login bug?');
+  assert.deepEqual(off.answering, [], 'with routing off, only named agents answer');
+  assert.equal(off.routed, null);
+});
+
 test('an agent answering in a channel sees who said what, and only its own words as its own', (t) => {
   const { crew, close } = makeCrew();
   t.after(close);

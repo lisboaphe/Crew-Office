@@ -640,7 +640,11 @@ function renderSide() {
   const hadFocus = oldInput && document.activeElement === oldInput;
   const caret = hadFocus ? oldInput.selectionStart : null;
   const drafts = (ui.drafts ??= new Map());
-  const placeholder = dmAgent ? `Message ${dmAgent.name}…` : project ? `Message the ${project.name} team. @Name asks one agent; otherwise its lead answers` : `Message ${channelLabel(ch)}. @Name to ask an agent`;
+  // Routing is on unless the dashboard has loaded it as off; a project may still override it.
+  const routing = ui.modes?.autoRoute?.value !== false;
+  const placeholder = dmAgent ? `Message ${dmAgent.name}…`
+    : project ? `Message the ${project.name} team. @Name asks one agent; otherwise ${routing ? 'your best-suited agent' : 'its lead'} answers`
+    : routing ? `Message ${channelLabel(ch)}. @Name an agent, or ask for work and your best-suited agent takes it` : `Message ${channelLabel(ch)}. @Name to ask an agent`;
   const input = h('textarea', { rows: 1, 'aria-label': `Message ${channelLabel(ch)}`, placeholder, value: drafts.get(ch.id) ?? '' });
   const grow = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 220)}px`; };
   input.addEventListener('input', () => { drafts.set(ch.id, input.value); grow(); });
@@ -655,6 +659,7 @@ function renderSide() {
       else {
         const sent = await api('POST', `/api/crew/rooms/${roomId}/channels/${ch.id}/messages`, { body: text });
         // Who will answer, and whose agents only read it later: answers run on their owner's plan.
+        if (sent.routed) toast(`${sent.routed.name} is taking this${sent.routed.reason ? ` (${sent.routed.reason})` : ''}. Name an agent with @ to choose yourself.`, 4000);
         if (sent.inbox?.length) toast(`${sent.inbox.join(', ')} ${sent.inbox.length === 1 ? 'belongs' : 'belong'} to someone else or ${sent.inbox.length === 1 ? 'is' : 'are'} on holiday, so ${sent.inbox.length === 1 ? 'it reads' : 'they read'} this on ${sent.inbox.length === 1 ? 'its' : 'their'} next task.`, 6000);
       }
     } catch (e) { toast(e.message); input.value = text; drafts.set(ch.id, text); grow(); }

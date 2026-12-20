@@ -44,6 +44,12 @@ behind NAT need no open port. Only the host must be reachable.
   `lib/crew/office.cjs` still speaks the Agent Office Protocol into each room's bus under
   harness `crew`, but nothing in a crew room draws it any more; removing it, and the scene
   code only crew rooms used, is a follow-up.
+- **A message that names nobody is routed.** The channel message route in `lib/crew/api.cjs`
+  asks `lib/crew/pick-agent.cjs` for the sender's best-suited agent, when the sender's
+  `autoRoute` working rule is on. With no fit it takes the first of the sender's
+  `fallbackAgents` (a comma-separated id list, a team-level rule set from the Menu) that is in
+  the pool, then a project's lead. Scoring is word overlap, with no model call, so routing
+  costs no tokens.
 
 ## Files
 
@@ -58,6 +64,7 @@ lib/crew/
   agents.cjs       agent CRUD; owner-only control; availability; usage
   workers.cjs      worker tokens, liveness, attended vs always-on, nudges
   bus.cjs          channels, DMs, structured messages, correlation, loop guards
+  pick-agent.cjs   best-agent routing: scores a message against agents' roles and skills
   jobs.cjs         durable queue: idempotent enqueue, leases, retries, cancel
   work.cjs         projects, grants, tasks, planning, approvals, files, notes, scheduler
   host-tools.cjs   shared-state tools executed for workers, after permission checks

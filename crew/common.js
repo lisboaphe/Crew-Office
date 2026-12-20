@@ -96,7 +96,7 @@ export function colourPicker(initial) {
  * and a “?” near a panel's edge opened its box off screen. It is placed from where the “?” is,
  * below it or else above, and kept inside the window.
  */
-/** What the two token-saving modes are for, shown wherever someone can switch one. */
+/** What each mode is for, shown wherever someone can switch one. */
 const MODE_HELP = {
   caveman: ['Caveman mode', [
     'Compresses the conversation: agents write terse messages, and older tool results are trimmed harder before each step.',
@@ -110,9 +110,20 @@ const MODE_HELP = {
     'Leave it off for new designs or exploratory work, where some extra room helps.',
     'Both modes can be on at once: Caveman trims what is said, Ponytail trims what is made.',
   ]],
+  autoRoute: ['Best-agent routing', [
+    'When your message names nobody, the one of your agents whose role and skills best fit it answers, as if you had typed it into that agent’s own chat.',
+    'In a project chat it chooses among your agents on the project, and falls back to the project lead. Elsewhere it answers only when the message clearly suits someone, so chatting with people starts nothing.',
+    'A short, simple question goes to a lighter model when two agents fit equally; bigger work goes to the stronger one.',
+    'Turn it off to have only the agents you @name answer (and, in a project, its lead). Set it for a single project on the Working Rules page.',
+  ]],
+  fallback: ['Fallback agents', [
+    'When best-agent routing finds nobody who fits a message, your first fallback takes it instead, ahead of a project’s lead.',
+    'Fallbacks go in the order you click them. One that is paused, offline or not on the project is skipped for the next.',
+    'A fallback answers anywhere, so with one set a message that names nobody always starts a run. Leave the list empty to keep chatting with people free.',
+  ]],
 };
 
-/** The "?" for one of the token-saving modes. */
+/** The "?" for one of the modes. */
 export function modeHelp(key) {
   const [title, lines] = MODE_HELP[key];
   return helpTip(title, lines);
