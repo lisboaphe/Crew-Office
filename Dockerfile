@@ -11,10 +11,8 @@ WORKDIR /app
 
 COPY *.html styles.css favicon.ico server.cjs package.json ./
 COPY THIRD_PARTY_NOTICES.txt ./
-COPY docs/*.html ./docs/
 COPY docs/site ./docs/site
 COPY docs/images ./docs/images
-COPY docs/examples ./docs/examples
 COPY plugins ./plugins
 COPY assets ./assets
 COPY lib ./lib

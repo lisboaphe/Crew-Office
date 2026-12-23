@@ -148,7 +148,7 @@ The same as every other source, and the same [redaction](../protocol/aop-spec.md
 | `agent_end` | `turn.end` | with a duration and a tool-call count |
 | `before_tool_call` | `tool.start` | classified into the closed `tool_class` enum |
 | `after_tool_call` | `tool.end`, `artifact.change` | the artifact only on success |
-| `subagent_spawned` / `subagent_ended` | child `session.start` / `session.end` | real [ghosts](../scene-internals.md#subagents-are-ghosts), bound to the tool call that spawned them |
+| `subagent_spawned` / `subagent_ended` | child `session.start` / `session.end` | real subagents, bound to the tool call that spawned them |
 | `before_compaction` + `after_compaction` | `context.compact` | the pair, because each hook knows one of the two numbers |
 | `cron_changed` | *nothing, directly* | it names the scheduled jobs, so the **turn** they cause can say which one it is — see below |
 | *a 15-second timer* | `session.heartbeat` | the thing no hook adapter can do |

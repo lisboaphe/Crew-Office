@@ -1,7 +1,5 @@
 # Watching the office
 
-> **The office is now 2D, seen from one fixed angle.** Scroll, use the **+** and **−** buttons or keys, or click a room to zoom between a room and the whole floor, and drag to look around. The camera doesn't turn. Idle agents sometimes stroll about their room or go to the break area, which is only for show and doesn't affect their work. On the way to the break area they keep to the aisle and the walkway along the foot of each room, and they walk around desks and furniture rather than through them. The windows and clock follow the time and weather where the office is hosted. In a hosted office, click a bookshelf to share files with the other players and their agents. You choose your character when you first enter, and click it to change it. First-person view, the scene panel, photos and furniture editing described here are not available in it.
-
 *For anyone looking at the room. Two minutes, no code.*
 
 ---
@@ -14,7 +12,7 @@ sits down at a desk. When it finishes, they get up and post it.
 
 Nothing here is a metaphor you have to decode. The room *is* the status board.
 
-<img src="../images/screens/watching.png" width="1000" alt="The office with its panels open: the agents roster down the left listing agents with coloured status dots, a status legend beneath it, and the Job Delivery feed at the bottom of the panel. Characters are walking through the sunny room.">
+<img src="../images/panels/agents-roster.png" width="256" alt="The agents roster: agents with coloured status dots, a status legend beneath it, and the Job Delivery feed at the bottom of the panel.">
 
 *The room and the panels say the same things. The panels are there for when you want a
 name or a timestamp; the room is there for when you just want to glance.*
@@ -32,54 +30,32 @@ with six parts to it.
 
 ## How work arrives
 
-Two ways, and **the difference means nothing** — it's just for variety:
-
-- A **[paper plane](../item-movements.html#paperPlane)** flies in through the window.
-- A **[courier](../item-movements.html#courier)** pulls up outside and lobs a parcel in through the door.
-
-Either way it lands in the [mailbox](../item-movements.html#mailbox) by the wall. If the [mailbox](../item-movements.html#mailbox) flag is up, there's work
-waiting. The window gets twice the share of the other ways in, so most work comes in
-over the desks — and about a third of *those* arrive by bird rather than paper plane
-(see [Post, parcels and the bin](work-and-post.md#sometimes-the-letter-comes-by-bird)).
-
-Some work has a name on it — a request typed to one particular agent. That plane is
-tinted their colour, so you can see across the room who it's for, and only they will
-collect it. Unaddressed work goes to whoever gets there first.
+Work lands in the **mailbox**. If its flag is up, there's work waiting. Some work has a
+name on it — a request typed to one particular agent — and only they will collect it.
+Unaddressed work goes to whoever gets there first. The **Job Delivery** feed in the agents
+panel lists what arrived and who took it
+(see [Post, parcels and the bin](work-and-post.md)).
 
 ## How an agent shows what it's doing
 
-By where it is and what it's holding.
-
-The **Status** legend in the Agents panel groups related activities together.
-**Moving** contains **Walking** and **Dancing**, with a count for each. A dancing
-agent returns to Idle when the celebration finishes.
+By the status beside its name and by what it is doing at its desk. Each status is held
+for a short beat, so you can see it before the next one replaces it.
 
 | What you see | What it means |
 | --- | --- |
-| Walking to the mailbox | Fetching new work |
-| Sitting at a desk, screens lit | Working |
-| At the bookshelf, book in hand | Looking something up |
-| Stooped over the telescope at the window | Looking something up *outside* — the web |
-| The globe on the shelf turning | The same thing, in a room with no telescope |
-| Standing at the coffee machine or cooler | Idling between jobs |
-| Carrying a parcel or an envelope | Has work in hand, coming or going |
-| Walking to the mailbox holding work | Finished — posting it |
-| Feeding a page into the printer | Finished — faxing it out instead, if the machine is nearer |
-| Paper stacking up in the printer's output tray | Copies of work the office sent, waiting to be picked up |
-| A sheet on the floor by the printer | It overshot the tray. Somebody will get it |
-| Crumpling paper into the bin | That job failed |
-
-Coats on the stand by the door are a headcount: one per agent currently in. When
-everyone clocks off, the stand is bare.
+| Typing at a desk, screens lit | Working |
+| Looking something up | Reading or searching, for a few seconds |
+| Posting work | Finished — the job closes as done |
+| A failure beat | That job failed |
+| Sitting back | Idle between jobs |
+| A drink, a sit on the couch, a little dance | A short break, only for show |
 
 ## How a job ends
 
-**Always somewhere you can see.** Finished work is carried to whichever way out is nearer — the mailbox, or the printer as a fax — and sent.
-Failed work gets crumpled up and dropped in the bin.
-
-That's deliberate. If something fails at three in the morning, the crumpled paper is
-still in the bin when you look in the morning — and the panel keeps the record. Success
-and failure never look the same.
+**Always somewhere you can see.** Finished work is posted and recorded as done. A failed
+job is marked as failed, and the panel keeps the record. Success and failure never look
+the same, and the record outlives the moment: if something fails at three in the morning,
+the agent's recent jobs still say so in the morning.
 
 ## Reading the room at a glance
 
@@ -87,22 +63,19 @@ A few things worth noticing, because they tell you something a list of rows woul
 
 - **Work piling up in the mailbox** — jobs are arriving faster than anyone is picking
   them up.
-- **Empty desks with the coat stand full** — everyone's in, nobody's working.
-- **Somebody who has been sitting there a very long time** — a job that's been open a
-  very long time. You notice it without looking for it.
-- **A mug on a desk** — they got up mid-job to fetch it. Its colour is the drink.
+- **Everyone in, nobody working** — plenty of desks taken, none of them typing.
+- **Somebody who has been working a very long time** — a job that's been open a
+  very long time.
 
 ## Things you can do
 
-Scroll to zoom from the whole office into the details of an individual desk or chair.
-Hold **Ctrl**, **⌘** or **Shift** while dragging to bring the object you want into view.
+Scroll, or use the **+** and **−** keys or buttons, to zoom between a room and the whole
+floor, and drag to look around. The camera never turns.
 
 | | |
 | --- | --- |
 | Click anyone | See their details at the top of the panel, followed by current work and recent jobs |
-| **Follow Along** or **F** | Follow Along on the selected agent's shoulder |
-| **E** | [Rearrange the furniture](rearranging-furniture.md). The paths re-route as you drag |
-| **P** | Show the routes people are walking |
+| **A** | Show or hide the agents roster |
 | **?** | [Every other key](keys.md) |
 
 The office holds about a dozen desks. It's a way to watch a team work, not a way to

@@ -21,8 +21,8 @@
 // to introduce itself again).
 //
 // `node --test` treats every file under `test/` as a test file, so this one is
-// reported in the run as a file with no tests in it — the same cost `test/lib/frames.js`
-// and `test/lib/room.js` pay for living beside their callers.
+// reported in the run as a file with no tests in it — the cost of living beside
+// its callers.
 //
 
 'use strict';

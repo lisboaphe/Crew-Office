@@ -15,7 +15,7 @@ Then **start a new Rovo session.** Rovo reads its hooks once, at session start, 
 installed hook does nothing for terminals that are already open.
 
 Point an office at **Rovo CLI** (press `D`), and the next thing you ask an agent to do
-walks into the room.
+turns up in the room.
 
 ## What you get
 

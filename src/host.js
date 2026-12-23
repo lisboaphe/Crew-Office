@@ -3,8 +3,8 @@
 // The office already embeds well: point a frame or a web view at
 // /office/<keycard> and it feeds itself, because its stream and its API are on
 // its own origin. What an embedder cannot currently do is *adjust* it. There is
-// no way to say "this is a 425px panel, drop the roster" or "frame the room
-// tighter", so a host is left with whatever the office does at that viewport.
+// no way to say "this is a 425px panel, drop the roster", so a host is left with
+// whatever the office does at that viewport.
 //
 // Two embedders hit this independently. RovoSwift works around it by injecting
 // JavaScript, which a native WKWebView host is allowed to do; Quick Glance cannot,
@@ -16,19 +16,16 @@
 // So: a documented seam. Everything here is a knob the office already had
 // internally, exposed in two equivalent ways.
 //
-//   ?chrome=minimal&frame=fill       on the URL, applied before the first frame
+//   ?chrome=minimal                  on the URL, applied before the first frame
 //   postMessage({ type: 'office:set', chrome: 'minimal' })   at any time
 //
 // The URL half matters as much as the messages: a host that can only set a `src`
 // gets the same control, and it lands before boot rather than as a visible jump
 // afterwards.
 //
-// Nothing here is new behaviour. `chrome` toggles a data attribute that styles.css
-// reads, `look` forwards to the same override path the Look menu already uses, and
-// `camera` writes the zoom and target the controls already own. If the office
-// grows a knob, it belongs in KNOBS below and nowhere else.
-
-import { FRAME_MODES } from './scene/framing.js';
+// Nothing here is new behaviour: `chrome` toggles a data attribute that styles.css
+// reads. The 3D office also took `frame`, `zoom`, `season`, `building`, `lights` and
+// `hour`; they went with it, and are ignored like any other unknown key.
 
 /** What `chrome` may be, loosest first. */
 export const CHROME_LEVELS = ['full', 'minimal', 'none'];
@@ -42,18 +39,6 @@ export const CHROME_LEVELS = ['full', 'minimal', 'none'];
  */
 const KNOBS = {
   chrome: (raw) => (CHROME_LEVELS.includes(raw) ? raw : null),
-  frame: (raw) => (FRAME_MODES.includes(raw) ? raw : null),
-  zoom: (raw) => {
-    const n = Number(raw);
-    return Number.isFinite(n) && n > 0 ? n : null;
-  },
-  season: (raw) => (typeof raw === 'string' && raw ? raw : null),
-  building: (raw) => (typeof raw === 'string' && raw ? raw : null),
-  lights: (raw) => (typeof raw === 'string' && raw ? raw : null),
-  hour: (raw) => {
-    const n = Number(raw);
-    return Number.isFinite(n) && n >= 0 && n < 24 ? n : null;
-  },
 };
 
 /**
@@ -122,24 +107,11 @@ export function isHostMessage(event, view = window) {
  * Apply knobs to the running office.
  *
  * `apply` is injected rather than imported so this module holds no reference to
- * the scene: it makes the seam testable without a WebGL context, and keeps the
+ * the office: it makes the seam testable without a browser, and keeps the
  * office's internals the caller's business.
  */
 export function applyKnobs(knobs, apply) {
   if (knobs.chrome !== undefined) apply.chrome(knobs.chrome);
-  // Frame before zoom: `frame` computes a zoom from the viewport, so a host that
-  // sends both means "fill, but actually this much", and the explicit number has
-  // to be the one that survives.
-  if (knobs.frame !== undefined) apply.frame(knobs.frame);
-  if (knobs.zoom !== undefined) apply.zoom(knobs.zoom);
-
-  // Look is one call, because season and building both rebuild the scene and
-  // doing them separately would rebuild it twice for one message.
-  const look = {};
-  for (const key of ['season', 'building', 'lights', 'hour']) {
-    if (knobs[key] !== undefined) look[key] = knobs[key];
-  }
-  if (Object.keys(look).length) apply.look(look);
 }
 
 /**
@@ -164,7 +136,7 @@ export function startHostApi({ apply, view = window }) {
   // payload carries nothing that is not already visible in the URL.
   if (view.parent !== view) {
     view.parent.postMessage(
-      { type: 'office:ready', chrome: CHROME_LEVELS, frame: FRAME_MODES },
+      { type: 'office:ready', chrome: CHROME_LEVELS },
       '*',
     );
   }

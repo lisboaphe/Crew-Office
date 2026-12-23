@@ -63,4 +63,3 @@ a real one is the job of the mark each one wears, not of the name.
 ## Read next
 
 - [Watching the office](watching.md) — reading the room, of which the names are a part
-- [The room, prop by prop](the-room.md) — where they all walk to

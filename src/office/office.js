@@ -28,7 +28,6 @@
 
 import { PROJECTS, createScene as buildSceneRecord } from '../projects.js';
 import { getSources } from '../data/sources.js';
-import { generateOffice, officeFor } from '../plan/index.js';
 import { officePath } from './keycard.js';
 import { forgetRecent, rememberRecent } from './recent.js';
 import { authHeader, forget as forgetOwner, owns } from './owner.js';
@@ -208,56 +207,11 @@ export async function closeOffice() {
   return { ok: true };
 }
 
-/**
- * Take a server document as the truth, hydrating its scenes.
- *
- * Any scene nobody has ever looked at is an empty room, and this is where it
- * becomes a room: the generator is run for it (src/plan/) and the whole office it
- * produces — the season and building to dress it in, and the floor plan to
- * furnish it with — is applied locally and sent back.
- *
- * **A room is generated once, when it is first opened, and never again.** The
- * test is the *look*, not the layout, and that is deliberate: clearing a scene's
- * layout is how the editor's Reset says "back to the authored floor plan", so a
- * generator that ran on every absent layout would overrule it every reload. A
- * scene with no look, on the other hand, is a scene nobody has ever seen.
- *
- * The seed comes from the scene's own id rather than being minted, so two tabs
- * opening a brand-new office at the same instant generate the *same* office and
- * race to store an identical blob. That is strictly better than the look-rolling
- * this replaced, where the two rolled differently and the last write won.
- */
+/** Take a server document as the truth, hydrating its scenes. */
 function adopt(doc) {
   office = doc;
-
-  // A seed asked for by whoever opened the link, used once and for the first room
-  // that needs one. It is how a plan on /docs/office-seeds.html becomes a room you
-  // can walk into: reception mints a keycard and hands the seed on (see
-  // `openNewOffice`). Everything after that room is seeded from its scene id as
-  // usual, so `?seed=` furnishes one office rather than every room in it.
-  let asked = new URLSearchParams(window.location.search).get('seed')?.trim() || null;
-
-  const fresh = [];
-  for (const record of doc.scenes ?? []) {
-    if (record.authored || record.look) continue;
-    const generated = asked ? generateOffice(asked) : officeFor(record.id);
-    asked = null;
-    record.look = generated.look;
-    // Only if the scene has no plan of its own. A layout with no look is not a
-    // case the app produces, but a stored office is a file on a server and this
-    // is the one line that would overwrite somebody's room if it were wrong.
-    if (!record.layout) record.layout = generated.layout;
-    fresh.push(record);
-  }
-
   scenes = (doc.scenes ?? []).map(hydrate);
   nameScenes();
-
-  for (const record of fresh) {
-    // Fire and forget: the room is already applied locally, and a failed PATCH
-    // only means the next visitor generates the same office again.
-    patchScene(record.id, { look: record.look, layout: record.layout }).catch(() => {});
-  }
 }
 
 /**
@@ -316,28 +270,17 @@ function sourceName(ids) {
 // --- writing --------------------------------------------------------------
 
 /**
- * Add a scene: a generated office, filled with test agents.
+ * Add a scene, filled with test agents.
  *
- * The room is generated *before* it is created, because the season, the building
- * and the floor plan are one decision — the rug and the upholstery are chosen to
- * suit the light (see `SCHEMES` in src/plan/brief.js), so rolling a look here and
- * generating a plan later would be two halves of one room decided separately.
- *
- * The seed is minted rather than derived, since the scene has no id until the
- * server gives it one; it travels inside the layout blob, so the room stays
- * reproducible from the moment it exists.
- *
- * Test Data rather than nothing, because a new room with no feed is a black screen
+ * Test Data rather than nothing, because a new room with no feed is a blank screen
  * with no explanation, and Test Data needs no adapter and no waiting. Picking a
  * real harness afterwards drops it again — see the source picker.
  */
 export async function addScene() {
-  const generated = generateOffice();
-  const rolled = buildSceneRecord({ ...generated.look });
+  const rolled = buildSceneRecord();
   const created = await send('POST', `${base}/api/scenes`, {
     sources: rolled.sources.length ? rolled.sources : ['test-data'],
     look: rolled.look,
-    layout: generated.layout,
   });
   if (!created) return null;
   office.scenes.push(created);
@@ -357,35 +300,6 @@ export async function setSceneSources(id, sourceIds, { testDataPinned = false } 
   const updated = await patchScene(id, { sources: sourceIds, testDataPinned });
   if (!updated) return null;
   return replace(updated);
-}
-
-/** Store a look someone chose in the scene panel, so the room comes back that way. */
-export async function setSceneLook(id, look) {
-  const updated = await patchScene(id, { look });
-  if (!updated) return null;
-  return replace(updated);
-}
-
-/**
- * Store the layout someone has arranged, so the room comes back that way.
- *
- * Per scene rather than per office, for the same reason `look` is: a scene *is* a
- * room, and two rooms in one office are two different rooms. `null` clears it, which
- * is how a scene goes back to the layout authored in `src/layout.js`.
- *
- * The record is updated in place rather than rehydrated. A layout is opaque to
- * everything a record derives — its name, its look, its sources — so there is nothing
- * to recompute, and swapping the object would leave the world holding the scene it was
- * built from while the list held a different one.
- */
-export async function setSceneLayout(id, layout) {
-  const updated = await patchScene(id, { layout });
-  if (!updated) return null;
-  const scene = getScene(id);
-  // `scenes[i].record` *is* `office.scenes[i]` — the same object, hydrated around —
-  // so one write keeps both in step.
-  if (scene) scene.record.layout = updated.layout ?? null;
-  return scene;
 }
 
 /**
@@ -528,45 +442,6 @@ export function watchOffice({ onOffice, onLost } = {}) {
 }
 
 // --- internals -----------------------------------------------------------
-
-/**
- * Listen for scene changes made from somewhere else, and keep the local scenes in
- * step with them.
- *
- * A held-open stream rather than a poll, which is the opposite of what presence does
- * next door — and for the opposite reason. A heartbeat is a fact about *this* tab and
- * thirty seconds late is no worse than on time; a scene change is a fact about the
- * room, and two tabs open side by side is exactly the case where late is useless.
- *
- * The server never sends us our own edits, so `onScene` only ever fires for a change
- * somebody else made and there is no echo to filter here.
- *
- * @param {{onScene?: (scene: object) => void}} [handlers]
- * @returns {() => void} stop listening
- */
-export function watchScenes({ onScene } = {}) {
-  if (!base || typeof window.EventSource !== 'function') return () => {};
-
-  const source = new window.EventSource(`${base}/api/stream?viewer=${encodeURIComponent(connectionId)}`);
-  source.addEventListener('scene', (msg) => {
-    let record;
-    try { record = JSON.parse(msg.data); } catch { return; }
-    if (!record?.id) return;
-
-    // The stored record is updated whatever the change was, so that a scene switch or
-    // a reload is right even for the parts that are not applied live. `replace` would
-    // rehydrate and hand the world a different object than the one it was built from,
-    // which is a bigger claim than "one field moved".
-    const scene = getScene(record.id);
-    if (!scene) return;
-    Object.assign(scene.record, record);
-    onScene?.(scene);
-  });
-  // No error handling beyond the browser's own: EventSource reconnects by itself, and
-  // an office that has gone away is noticed by the heartbeat, which is the thing whose
-  // job that is.
-  return () => source.close();
-}
 
 /**
  * Change a scene, naming this page load as the one that changed it.

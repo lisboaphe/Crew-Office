@@ -6,12 +6,12 @@
 // real scene switcher and source picker, and in place of the building a list of the
 // events themselves, newest first.
 //
-// **It loads no three.js and opens no WebGL context.** That is the point rather than
-// an optimisation: the times you most need to know what is arriving are the times the
-// scene is the suspect — a machine too slow to render it, a browser without WebGL, a
-// bug that leaves the canvas black. A debug view that shares the thing under
+// **It loads nothing that draws the office.** That is the point rather than an
+// optimisation: the times you most need to know what is arriving are the times the
+// office is the suspect — a machine too slow to render it, a bug that leaves the
+// canvas blank. A debug view that shares the thing under
 // suspicion is a debug view you cannot trust. Everything imported here is checked to
-// be scene-free; the header components already were.
+// draw nothing; the header components already were.
 //
 // Two feeds, because an office has two kinds of truth to tell:
 //

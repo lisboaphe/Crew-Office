@@ -68,22 +68,7 @@
           <a href="/docs/developer/9router-assessment.html">9Router: compatibility and licensing</a>
         </li>
         <li>
-          <a href="/docs/developer/physics.html">The physics of the office</a>
-        </li>
-        <li>
-          <a href="/docs/developer/scene-internals.html">Scene internals</a>
-        </li>
-        <li>
           <a href="/docs/developer/job-delivery.html">Job delivery</a>
-        </li>
-        <li>
-          <a href="/docs/developer/editor.html">The furniture editor</a>
-        </li>
-        <li>
-          <a href="/docs/developer/layout-algorithm.html">The layout algorithm</a>
-        </li>
-        <li>
-          <a href="/docs/developer/tuning-the-layouts.html">Tuning the layout generator</a>
         </li>
         <li>
           <a href="/docs/developer/sources.html">The source model</a>
@@ -98,13 +83,7 @@
           <a href="/docs/developer/extending.html">Extending the office</a>
         </li>
         <li>
-          <a href="/docs/developer/prop-portraits.html">Photographing a prop</a>
-        </li>
-        <li>
           <a href="/docs/developer/visual-assets.html">Visual assets and their rights</a>
-        </li>
-        <li>
-          <a href="/docs/developer/coplanar-probe.html">The coplanar-face probe</a>
         </li>
         <li>
           <a href="/docs/developer/plugin-distribution.html">Publishing the plugins</a>
@@ -144,21 +123,6 @@
         </li>
         <li>
           <a href="/docs/developer/adapters/muse.html">Muse</a>
-        </li>
-      </ul>
-      <h2>Libraries</h2>
-      <ul>
-        <li>
-          <a href="/docs/character-movements.html">Every character movement <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/item-movements.html">Every object, turning <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-seeds.html">Two dozen generated offices <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-variety.html">Thirty offices, thirty seeds <span class="ext" aria-label="standalone page">↗</span></a>
         </li>
       </ul>
     </nav>
@@ -1338,7 +1302,7 @@ positively matches its own. Absence of a claim is not a claim.</li>
 <h2 id="8-suggested-build-order" tabindex="-1">8. Suggested build order</h2>
 <ol>
 <li><s><strong>Receiver first.</strong></s> <strong>Built.</strong> <code>server.cjs</code> serves, per office, <code>POST /office/&lt;keycard&gt;/aop/v0/events</code> (token-gated, NDJSON batches, id de-duplication), <code>GET /aop/v0/stream</code> (SSE, <code>?harness=</code> filtered), <code>GET /aop/v0/state</code> (replay of live sessions) and <code>GET /aop/v0/health</code>. <code>src/data/AopSource.js</code> is the single reducer for spec §6; <code>src/data/sources.js</code> registers the six sources and the picker drives them. Poke it with the <code>curl</code> in <a href="../architecture.html#receiving-events">Architecture</a> before suspecting an adapter.</li>
-<li><s><strong>Claude Code plugin.</strong></s> <strong>Built.</strong> <code>bin/mappers/claude-code.cjs</code> + <code>.claude-plugin/</code> + <code>hooks/hooks.json</code> + <code>bin/aop-claude-install.cjs</code>. Fifteen hooks, L2, at zero token cost. Claude, Codex and OpenClaw can drive real <strong>ghosts</strong> (spec §6.1), so the scene-side ghost work is the next thing that pays off: cloned chairs and a translucent body clone in <code>props.js</code> / <code>Agent.js</code>, plus per-desk fan slots in <code>AgentManager</code>. Read §2.5's three measured behaviours first, particularly that a plugin install is a <em>copy</em>.</li>
+<li><s><strong>Claude Code plugin.</strong></s> <strong>Built.</strong> <code>bin/mappers/claude-code.cjs</code> + <code>.claude-plugin/</code> + <code>hooks/hooks.json</code> + <code>bin/aop-claude-install.cjs</code>. Fifteen hooks, L2, at zero token cost. Claude, Codex and OpenClaw can drive real <strong>ghosts</strong> (spec §6.1), so drawing them is the next thing that pays off. Read §2.5's three measured behaviours first, particularly that a plugin install is a <em>copy</em>.</li>
 <li><s><strong>Rovo hooks</strong> (L1) — five hook entries and a mapper.</s> <strong>Built, and a fuller L1 than predicted.</strong> <code>bin/aop-send.cjs</code> (shared core) + <code>bin/mappers/rovo-cli.cjs</code> (mapper)
 <ul>
 <li><code>bin/aop-rovo-install.cjs</code> (installer). Eight hook entries, not five, so a Rovo session gets an explicit lifecycle rather than implicit spawn. Read §4.1's five constraints before touching it — particularly first-command-only, which is why the installer has to chain.</li>

@@ -23,8 +23,8 @@ cd roving-office
 node server.cjs 8081     # no build step; 8080 is usually taken
 ```
 
-Edit a file, reload the tab. Three.js is vendored under `vendor/three`, modules load
-straight off disk, and there is nothing to compile.
+Edit a file, reload the tab. Modules load straight off disk, and there is nothing to
+compile.
 
 Open `http://localhost:8081/office/TEST-0000/` for a **Test Data** office. It simulates
 agents locally and needs no agent account and no installed adapter. Once you have the
@@ -46,28 +46,20 @@ work in gets fed.
 npm ci          # development tooling from the public npm registry
 npm test
 npm run lint
-npm run probe -- --sweep --assert=test/coplanar-baseline.json
 npm run pack:openclaw
 npm run pack:plugins
 ```
 
-These six are the whole of local verification, and they are exactly the commands
+These five are the whole of local verification, and they are exactly the commands
 `.github/workflows/ci.yml` runs, by the same names. They need no credentials and no
 running external service, so a green run here is a green run there.
 
-**CI is these six and nothing else** — no deployment step, no secret, no credential. See
+**CI is these five and nothing else** — no deployment step, no secret, no credential. See
 [What CI runs](developing.md#what-ci-runs) for why that is a boundary rather than a
 simplification, and for the one guard that lives in the repository settings instead of in
 the workflow file.
 
-Three of them are worth understanding rather than just running:
-
-**The probe** builds every building and season headlessly and asserts that no two surfaces
-contest a plane worse than the recorded baseline. Almost every graphical glitch in this
-scene has turned out to be that same bug. It is **deterministic** — the scene dresses itself
-at random, so the probe seeds it — which means a red probe is a *real* red probe. Do not
-re-run it hoping, and do not widen the baseline to make it green. See
-[the coplanar-face probe](coplanar-probe.md).
+Two of them are worth understanding rather than just running:
 
 **`pack:openclaw`** packs the plugin and runs the artifact from a temp directory, so a
 change that breaks the vendored seam cannot land silently. It is the one people forget.
@@ -145,8 +137,8 @@ comment is not provenance.
 ## What has no dependencies, and what does
 
 The **server needs no npm runtime install**: it uses Node's built-in modules. The
-browser app includes vendored Three.js and derived `color-name-list` data. These are
-third-party dependencies even though they are committed to the repository and need no
+browser app includes derived `color-name-list` data. That is a
+third-party dependency even though it is committed to the repository and needs no
 runtime download. `npm ci` installs development tooling only: ESLint, Eleventy and
 their supporting packages.
 
@@ -202,12 +194,12 @@ Three details that are decisions rather than accidents:
 - Every link the index carries is an absolute URL. A model handed the file has no base to
   resolve a relative path against, and a test asserts it.
 
-## For anything visual, look at the scene
+## For anything visual, look at the office
 
-The scene is the product, so a unit test cannot tell you it looks right. A headless
+The office is the product, so a unit test cannot tell you it looks right. A headless
 screenshot takes seconds and catches what no assertion can —
-[developing on it](developing.md#look-at-the-scene) has the recipe and, more importantly,
-its traps. `npm run map` and `npm run portrait` re-render the documentation imagery.
+[developing on it](developing.md#look-at-the-office) has the recipe and, more importantly,
+its traps.
 
 ## Before you open a pull request
 

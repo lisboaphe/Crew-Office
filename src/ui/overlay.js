@@ -36,7 +36,7 @@ const PLAN_GLYPH = {
 };
 
 // Wires the DOM overlay (agent roster, status legend, inspector panel, job
-// delivery feed) to the AgentManager and click-to-select.
+// delivery feed) to the OfficeState and click-to-select.
 // Returns { setSelected, refresh }.
 
 /**
@@ -71,9 +71,9 @@ export function statusLines(a) {
   return [a.job ? `${said} · ${a.job}` : said];
 }
 
-export function createOverlay(initialManager, { onSelect, onFollowAlong } = {}) {
+export function createOverlay(initialManager, { onSelect } = {}) {
   // Held in a mutable binding rather than a parameter: switching projects builds
-  // a brand-new AgentManager, and the overlay re-points at it via attach().
+  // a brand-new OfficeState, and the overlay re-points at it via attach().
   let manager = initialManager;
   let unsubscribe = [];
 
@@ -202,7 +202,6 @@ export function createOverlay(initialManager, { onSelect, onFollowAlong } = {}) 
   function renderList(roster) {
     renderLegend(roster);
     const focusedAgent = document.activeElement?.closest?.('.agent-row')?.dataset.id;
-    const followFocused = document.activeElement?.classList?.contains('insp-follow');
     listEl.innerHTML = '';
     if (roster.length === 0) {
       const li = node('li', 'roster-empty');
@@ -273,7 +272,6 @@ export function createOverlay(initialManager, { onSelect, onFollowAlong } = {}) 
     // Keep inspector fresh if the selected agent's data changed.
     if (selectedId) renderInspector(roster.find((r) => r.id === selectedId));
     if (focusedAgent) [...listEl.children].find((row) => row.dataset.id === focusedAgent)?.focus({ preventScroll: true });
-    if (followFocused) inspBody.querySelector('.insp-follow')?.focus({ preventScroll: true });
   }
 
   function renderInspector(a) {
@@ -350,14 +348,6 @@ export function createOverlay(initialManager, { onSelect, onFollowAlong } = {}) 
       kv.append(key, val);
       inspBody.appendChild(kv);
     }
-
-    const follow = document.createElement('button');
-    follow.type = 'button';
-    follow.className = 'insp-follow';
-    follow.textContent = 'Follow Along';
-    follow.title = 'Look through this agent’s eyes (F)';
-    follow.addEventListener('click', () => onFollowAlong?.());
-    inspBody.appendChild(follow);
 
     const jobTitle = node('h3', 'insp-job-title');
     jobTitle.textContent = 'Current work';

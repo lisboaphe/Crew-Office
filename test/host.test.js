@@ -10,64 +10,27 @@ import {
   startHostApi,
 } from '../src/host.js';
 
-test('reads the knobs it knows out of a query string', () => {
+test('reads the knobs it knows out of a query string, and only those', () => {
+  // `frame`, `zoom` and the look knobs belonged to the 3D office and went with it.
   const knobs = knobsFromSearch('?chrome=minimal&frame=fill&zoom=1.8&season=winter');
-  assert.deepEqual(knobs, {
-    chrome: 'minimal',
-    frame: 'fill',
-    zoom: 1.8,
-    season: 'winter',
-  });
-});
-
-test('an explicit zoom beats a frame mode that computes one', () => {
-  // Sending both means "fill, but actually this much". Applying zoom second is
-  // what makes the explicit number win.
-  const order = [];
-  applyKnobs(
-    { frame: 'fill', zoom: 1.4 },
-    {
-      chrome: () => {},
-      frame: (v) => order.push(['frame', v]),
-      zoom: (v) => order.push(['zoom', v]),
-      look: () => {},
-    },
-  );
-  assert.deepEqual(order, [['frame', 'fill'], ['zoom', 1.4]]);
-});
-
-test('rejects a frame mode it does not have', () => {
-  assert.deepEqual(knobsFromSearch('?frame=cover'), {});
+  assert.deepEqual(knobs, { chrome: 'minimal' });
 });
 
 test('leaves the office alone rather than defaulting a typo', () => {
-  // The failure this guards against is a host reframing the room because it
+  // The failure this guards against is a host restyling the office because it
   // misspelled a value. Absent is not the same as wrong, and both mean "do
   // nothing" here.
-  assert.deepEqual(knobsFromSearch('?chrome=minimalish&zoom=nope'), {});
+  assert.deepEqual(knobsFromSearch('?chrome=minimalish'), {});
   assert.deepEqual(knobsFromSearch('?edit=1&keycard=TEST-0000'), {});
   assert.deepEqual(knobsFromSearch(''), {});
-});
-
-test('rejects a zoom that would blank the frame', () => {
-  for (const bad of ['0', '-1', 'Infinity', 'NaN']) {
-    assert.deepEqual(knobsFromSearch(`?zoom=${bad}`), {}, `zoom=${bad}`);
-  }
-});
-
-test('an hour has to be an hour', () => {
-  assert.deepEqual(knobsFromSearch('?hour=0'), { hour: 0 });
-  assert.deepEqual(knobsFromSearch('?hour=23.5'), { hour: 23.5 });
-  assert.deepEqual(knobsFromSearch('?hour=24'), {});
-  assert.deepEqual(knobsFromSearch('?hour=-1'), {});
 });
 
 test('the URL and a message reach the same knobs', () => {
   // The two paths must not diverge: a host that sets one and then sends the
   // other should not get two different offices.
   assert.deepEqual(
-    knobsFromMessage({ chrome: 'none', zoom: 1.8, hour: 9 }),
-    knobsFromSearch('?chrome=none&zoom=1.8&hour=9'),
+    knobsFromMessage({ chrome: 'none', zoom: 1.8 }),
+    knobsFromSearch('?chrome=none&zoom=1.8'),
   );
 });
 
@@ -101,31 +64,12 @@ test('a standalone office takes no orders at all', () => {
   );
 });
 
-test('applies look as one call, not one per key', () => {
-  // Season and building each rebuild the scene, so two calls would rebuild it
-  // twice for a single message.
-  const calls = [];
-  applyKnobs(
-    { season: 'winter', building: 'simple', hour: 9 },
-    {
-      chrome: () => calls.push('chrome'),
-      frame: () => calls.push('frame'),
-      zoom: () => calls.push('zoom'),
-      look: (look) => calls.push(['look', look]),
-    },
-  );
-  assert.deepEqual(calls, [['look', { season: 'winter', building: 'simple', hour: 9 }]]);
-});
-
 test('touches only what was asked for', () => {
   const calls = [];
   applyKnobs(
     { chrome: 'minimal' },
     {
       chrome: (v) => calls.push(['chrome', v]),
-      frame: () => calls.push('frame'),
-      zoom: () => calls.push('zoom'),
-      look: () => calls.push('look'),
     },
   );
   assert.deepEqual(calls, [['chrome', 'minimal']]);
@@ -147,7 +91,7 @@ test('applies the URL before anything is sent, and announces itself', () => {
 
   const applied = [];
   const stop = startHostApi({
-    apply: { chrome: (v) => applied.push(v), frame: () => {}, zoom: () => {}, look: () => {} },
+    apply: { chrome: (v) => applied.push(v) },
     view,
   });
 
@@ -170,6 +114,6 @@ test('a standalone office announces nothing', () => {
   view.parent = view;
   // No parent to postMessage to; the guard is that this does not throw.
   assert.doesNotThrow(() =>
-    startHostApi({ apply: { chrome() {}, frame() {}, zoom() {}, look() {} }, view }),
+    startHostApi({ apply: { chrome() {} }, view }),
   );
 });

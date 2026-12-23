@@ -170,11 +170,7 @@ export function createKeycardDialog({ keycard, isOwner, onPasscode, onClose, onO
 
   // --- your other offices: the ones you have been in, a new one, and any other ---
   //
-  // Deliberately not in the bottom-right corner of the screen, which is where it was
-  // suggested. That corner is the north compass's resting place, and the compass steps
-  // aside from any panel it lands on (src/ui/north-compass.js) — so a permanent button
-  // there would displace it permanently, trading a transient instrument's home for a
-  // control that is only wanted about once a session. Inside the dialog it sits beside
+  // A control that is only wanted about once a session, so not a permanent button. Inside the dialog it sits beside
   // the recent list, which is where the list was asked for, and both are then one click
   // from the keycard rather than a navigation away from the room.
   //

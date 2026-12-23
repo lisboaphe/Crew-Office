@@ -31,14 +31,10 @@ const FADE_MS = 600;
  *
  * The agents roster is not one of them, on two counts: it ships *open*, so
  * counting it would mean the invitation never appeared at all, and it lives in the
- * opposite corner of the screen, where it never covered this. Nor is the
- * first-person caption, which cannot reach the screen without a selected agent —
- * and selecting one opens the detail panel, which is on the list.
+ * opposite corner of the screen, where it never covered this.
  */
 const PANELS = [
-  'scene-panel',
   'dev-panel',
-  'editor-panel',
   'inspector',
   'source-picker',
   'shortcuts-panel',

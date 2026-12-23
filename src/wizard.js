@@ -33,20 +33,14 @@ form.addEventListener('submit', (e) => {
   keycardField.enter();
 });
 
-/**
- * Cut a keycard and walk in, optionally furnishing the room from a seed.
- *
- * The seed comes from a link somebody followed — a plan they liked on
- * `/docs/office-seeds.html` — and it is the only reason this takes an argument:
- * the button itself never passes one, because a new office rolls its own.
- */
-async function openOffice(seed = null) {
+/** Cut a keycard and walk in. */
+async function openOffice() {
   document.getElementById('create-hint').textContent = '';
   create.disabled = true;
   const was = create.textContent;
   create.textContent = 'Cutting a keycard…';
   try {
-    await openNewOffice({ seed });
+    await openNewOffice();
   } catch (err) {
     // The server is the only thing that can mint a keycard, because it is the only
     // thing that knows which ones are taken. So there is no offline fallback here,
@@ -121,16 +115,6 @@ if (params.has('bad-keycard')) {
 // belongs here, at the place the browser lands.
 if (params.has('closed')) {
   say('That office is closed. Its link now opens an empty room, and nobody holding it is told anything.');
-}
-
-// Arriving from a plan somebody liked (`/?seed=slate-orchard-2210`, as the links
-// on /docs/office-seeds.html are): mint an office straight away and furnish it
-// from that seed. No confirmation step, because following the link *was* the
-// confirmation — and reception has nothing else to ask.
-const wanted = params.get('seed');
-if (wanted && wanted.trim()) {
-  say(`Opening a new office from seed \u201c${wanted.trim()}\u201d\u2026`);
-  openOffice(wanted.trim());
 }
 
 // `wireKeycardField` has already disabled Enter for the empty field, and does it again on

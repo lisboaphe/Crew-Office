@@ -60,7 +60,7 @@ const SECTIONS = [
     title: 'Check it',
     blurb: 'Local checks and generation checks, using the same commands as the CI verification'
       + ' step. Internal deployment steps run separately and require maintainer access.',
-    claims: (name) => ['test', 'lint', 'probe', 'pack:openclaw'].includes(name)
+    claims: (name) => ['test', 'lint', 'pack:openclaw'].includes(name)
       || name.endsWith(':check'),
   },
   {
@@ -102,7 +102,7 @@ const HEADER = `# Every npm script
 
 There is no build step here, so \`package.json\` is as close as this project gets to a
 Makefile: the scripts below are the whole interface to it. Most days you need four of
-them — \`dev\`, \`test\`, \`lint\`, \`probe\` — and the rest are there for the day you need
+them — \`dev\`, \`test\`, \`lint\` — and the rest are there for the day you need
 exactly one of them.
 
 > **This page is generated.** \`bin/gen-npm-scripts.mjs\` writes it from \`package.json\`,
@@ -163,7 +163,7 @@ function render(pkg) {
 ## Read next
 
 - [Getting the code](getting-the-code.md) — the five commands that make up a full local check
-- [Developing on it](developing.md) — the loop, the probe, and the traps
+- [Developing on it](developing.md) — the loop and the traps
 `);
 
   return `${out.join('\n').trimEnd()}\n`;

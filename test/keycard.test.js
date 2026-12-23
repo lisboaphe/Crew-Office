@@ -79,16 +79,3 @@ test('officeUrl and officePath round-trip', () => {
   assert.equal(officePath(officeUrl(card))?.keycard, card);
 });
 
-test('a seed rides in the query string, and the address is still the keycard', () => {
-  // Following a plan from docs/office-seeds.html opens a new office furnished
-  // from that seed (see `adopt()` in src/office/office.js). The seed is not part
-  // of the address, so the path still parses as the office it is, and dropping
-  // the query leaves you in the same room.
-  const card = mint();
-  const url = officeUrl(card, { seed: 'slate orchard/2210' });
-  assert.equal(url, `/office/${card}?seed=slate%20orchard%2F2210`);
-  assert.equal(officePath(url.split('?')[0])?.keycard, card);
-  // No seed, no query: an office URL is what it always was.
-  assert.equal(officeUrl(card), `/office/${card}`);
-  assert.equal(officeUrl(card, {}), `/office/${card}`);
-});

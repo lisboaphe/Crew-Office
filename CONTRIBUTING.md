@@ -14,7 +14,7 @@ sets its floor at `^20.19 || ^22.13 || >=24` — so a slightly older runtime wil
 likely work, and nothing below 24 is tested. If a check fails on an older Node, try 24
 before reporting it. Newer than 24 is fine and is what several contributors use.
 
-The **app** needs nothing installed at all: Three.js is vendored under `vendor/three`, the
+The **app** needs nothing installed at all: the fonts are vendored under `vendor/`, the
 colour-name data is generated and committed, and `server.cjs` uses only Node's built-in
 modules. `npm ci` installs **development tooling only** — ESLint, Eleventy and their
 supporting packages — from the public npm registry, with no account and no company
@@ -30,8 +30,7 @@ From a checkout or extracted source archive:
 node server.cjs 8081     # no build step; 8080 is usually taken
 ```
 
-Edit a file, reload the tab. Three.js is vendored, modules load straight off
-disk, and there is nothing to compile — that constraint is load-bearing and
+Edit a file, reload the tab. Modules load straight off disk, and there is nothing to compile — that constraint is load-bearing and
 guarded jealously, so please don't introduce a build step. Open
 `http://localhost:8081/office/TEST-0000/` for a **Test Data** office; it invents its own
 agents, so it is busy immediately and needs no agent account and no installed adapter.
@@ -55,17 +54,16 @@ accordingly.
 
 ```bash
 npm ci          # dev tooling from the public npm registry
-npm test        # unit, reducer, scene, server and documentation suites
+npm test        # unit, reducer, server and documentation suites
 npm run lint
-npm run probe -- --sweep --assert=test/coplanar-baseline.json
 npm run pack:openclaw
 npm run pack:plugins
 ```
 
-Those six are the whole of local verification. They need no credentials and no running
+Those five are the whole of local verification. They need no credentials and no running
 external service, and none of them can cause a deployment.
 
-**CI runs those same six commands and nothing else.** `.github/workflows/ci.yml` is
+**CI runs those same five commands and nothing else.** `.github/workflows/ci.yml` is
 verification only, on Node 24 and Node 26 — no deployment step, no secret, no credential,
 so there is no class of red build you cannot reproduce locally. If your pull request comes
 from a fork, a maintainer has to approve the workflow run before it starts; that is a
@@ -76,10 +74,8 @@ runs when a change lands on `main` and is the only thing here holding a credenti
 triggers on `push` to `main` alone, so nothing a pull request runs can reach it — which
 is also why the verification workflow must stay free of deploy steps.
 
-The probe seeds the scene's random dressing so its numbers do not move between runs. For
-anything visual, **look at the scene** — [developing.md](docs/developer/developing.md) has
-the headless screenshot recipe and its traps, and `npm run map` / `npm run portrait`
-re-render the docs imagery.
+For anything visual, **look at the office** — [developing.md](docs/developer/developing.md)
+has the headless screenshot recipe and its traps.
 
 ## Change it
 

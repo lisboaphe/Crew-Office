@@ -67,7 +67,7 @@ const STATE_RANK = ['live', 'connecting', 'waiting', 'offline'];
  * @param {string[]} sourceIds  chosen sources, in the order they should be shown
  * @param {object} ctx
  * @param {object} ctx.project  the office record, for per-project sizing
- * @param {object} ctx.manager  the AgentManager, for sources that watch the room
+ * @param {object} ctx.manager  the OfficeState, for sources that watch the room
  * @param {(summary: {state: string, detail: ?string},
  *            states: Array<{def: object, state: string, detail: ?string}>) => void} [ctx.onStatus]
  *   called whenever any feed's state changes, with the summary for the whole set
@@ -212,10 +212,9 @@ export function createFeeds(sourceIds, { project, manager, onStatus = null } = {
      * instead: feeds still chosen are never touched, feeds that went are stopped and
      * dropped, and feeds that arrived are built and started on the spot.
      *
-     * Removed sources leave their characters standing in the room, because they are
-     * not this module's to remove — an agent walks out of a building, which takes a
-     * door, a lift and a few seconds. The caller gets the defs back and shows them
-     * out (see `AgentManager.showOut`).
+     * Removed sources leave their characters in the office, because they are not this
+     * module's to remove. The caller gets the defs back and shows them out (see
+     * `OfficeState.showOut`).
      *
      * A source ticked off and back on is a *new* feed, never the old one resumed:
      * `stop()` is terminal for both source classes — MockSource latches `_stopped`,

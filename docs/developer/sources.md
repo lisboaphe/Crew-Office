@@ -59,17 +59,6 @@ To see what a checkout resolves to:
 node bin/aop-send.cjs --print-project    # office id, branch, redaction mode
 ```
 
-## Reception loads the door before the room
-
-`src/wizard.js` imports nothing that draws, so the keycard field is live before three.js
-has been asked for. The scene is imported **dynamically** and faded in over a drawn office
-the page ships with, so if the scene fails to load the drawing stays and the door still
-works. See `src/scene/vignette.js`.
-
-That ordering is also the thing to remember when screenshotting reception: the vignette is
-a dynamic import, so it is not in a shutter-at-load screenshot. Same trap as
-[photographing a prop](prop-portraits.md).
-
 ## Read next
 
 - [Extending the office](extending.md#add-a-source) — adding one

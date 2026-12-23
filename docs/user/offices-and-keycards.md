@@ -77,13 +77,12 @@ The front door opens straight into the **demo office**. A small invitation at th
 bottom says “Watch. Play. Discover. (You can't break anything) If lost, type `?`.
 If agent, setup yourself.” Press `?` — or tap the **?** button in the title bar — to see
 what you can do, and follow **setup
-yourself** for the one-line route to having your own sessions walk in — it is written
+yourself** for the one-line route to having your own sessions turn up — it is written
 to an agent, because an agent is often the one reading the screen. The hint fades away
 after twenty seconds, or you can dismiss it sooner; the same link is in the **Choose
 sources** dialog, which does not go anywhere.
 
-It also gets out of the way the moment you open a panel — Scene, Developer, Edit
-Mode, an agent's detail panel, the keycard dialog, the datasources picker or the
+It also gets out of the way the moment you open a panel — Developer, an agent's detail panel, the keycard dialog, the datasources picker or the
 shortcuts card. It sits
 in the same place as the strips along the bottom, and an invitation printed over the
 thing you just opened is no longer an invitation. If a panel is already open when the
@@ -91,27 +90,23 @@ office loads — because you left it open last time — the hint does not appear
 Dismissing it is for that visit only; open the office again with nothing showing and
 it says hello again.
 
-Each visit opens the demo in a **random building and season**, at your local time.
-Every browser runs its **own simulated agents**. Furniture, building, season and
-lighting experiments affect only your view. Refresh to start fresh with another
-random look. The shared starting rooms cannot be renamed, deleted or repointed at
+Every browser runs its **own simulated agents**, so what you see in the demo is yours
+alone. The shared starting rooms cannot be renamed, deleted or repointed at
 live agents.
 
 Choose **Open your own office** in the scene menu, or visit the
 [keycard page](https://therovingoffice.com/offices) for the offices this browser
-remembers. Use a personal office to connect real agents and save an arrangement.
+remembers. Use a personal office to connect real agents.
 When you open one with a new keycard, **Choose sources** appears automatically so
 you can select your agents' sources and follow the plugin connection instructions.
 It opens once for the new office; press `D` to bring it back later.
 
 ## Scenes: one office, several rooms
 
-An office is a set of **scenes**, and a scene is one room: a building, a season, and the
-sources filling it. A new office starts with exactly one, its look rolled at random and
-its agents simulated, so there is something to look at before you have decided anything.
+An office is a set of **scenes**, and a scene is one room and the
+sources filling it. A new office starts with exactly one, its agents simulated, so there is something to look at before you have decided anything.
 
-**New scene** at the foot of the dropdown adds another — again a random building and
-season, again full of invented agents. Press `D` or click the pill to point any scene at a
+**New scene** at the foot of the dropdown adds another — again full of invented agents. Press `D` or click the pill to point any scene at a
 live harness instead.
 
 Hover a scene and you get a pencil and a trash can:
@@ -127,8 +122,8 @@ Hover a scene and you get a pencil and a trash can:
 **Scenes are stored with the office, on the server.** Everyone holding the keycard sees
 the same rooms; the one *you* were last standing in is remembered by your browser.
 
-**One scene is active at a time.** Switching tears the current room down and builds the
-new one, then re-points the panels at the new feed. Your camera framing survives the swap.
+**One scene is active at a time.** Switching swaps the current room for
+the new one, then re-points the panels at the new feed.
 Offscreen scenes keep accumulating state, and a second browser window on the same keycard
 is how you watch two of them at once.
 
@@ -136,7 +131,7 @@ is how you watch two of them at once.
 
 Three Rovo CLI terminals open on the same repository are three characters in **one** room.
 A Claude Code session in that repository joins them. The harness an agent came from is a
-*costume* — a coat colour and a glyph on the name tag — not a building.
+*costume* — a colour and a glyph on the name tag — not a room.
 
 Worktrees and branches of one repository collapse into the same room too, because what
 identifies a room is the remote. Which branch somebody is on shows up as a detail on that

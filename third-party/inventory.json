@@ -32,9 +32,6 @@
       "rovo-mark",
       "claude-mark",
       "codex-mark",
-      "atlassian-ace",
-      "atlassian-rovo-standee",
-      "atlassian-jira-mark",
       "project-artwork",
       "node-container-runtime"
     ]
@@ -43,11 +40,11 @@
     "source": "Git source archive/checkout: vendored code, assets, development source and notices. npm packages are not bundled; package-lock.json identifies the separate development install.",
     "development-install": "npm ci: all locked npm packages are development tools, including transitive dependencies. Their complete recorded license documents are in inventory.json and their installed package directories.",
     "claude-marketplace": "bin/aop-claude-install.cjs adds the checkout as a marketplace, so Claude Code copies the source tree and its upstream notices into its plugin cache. This is the development route; the published route is claude-plugin-archive.",
-    "claude-plugin-archive": "bin/aop-plugin-pack.cjs RUNTIME allowlist, published as plugins/claude/roving-office-<version>.zip and pinned by SHA-256 in plugins/claude/marketplace.json: the hook wrapper, the Node launcher, the adapter, aop-core, the Claude mapper and its three shared modules, hooks.json and assets/logo-256.png. The build asserts that every module the payload loads is one of those files or a Node builtin, so no npm package, Three.js, colour table, font or brand mark is present and no third-party notice applies to it. Node is supplied by the user. Carries a generated NOTICE and FILES.json; ships no LICENSE, because the source tree has none.",
+    "claude-plugin-archive": "bin/aop-plugin-pack.cjs RUNTIME allowlist, published as plugins/claude/roving-office-<version>.zip and pinned by SHA-256 in plugins/claude/marketplace.json: the hook wrapper, the Node launcher, the adapter, aop-core, the Claude mapper and its three shared modules, hooks.json and assets/logo-256.png. The build asserts that every module the payload loads is one of those files or a Node builtin, so no npm package, colour table, font or brand mark is present and no third-party notice applies to it. Node is supplied by the user. Carries a generated NOTICE and FILES.json; ships no LICENSE, because the source tree has none.",
     "codex-plugin-marketplace": "The same allowlist with the Codex manifest and both mappers, emitted as a complete Codex marketplace tree (plugins/codex, gitignored) for publication to a public Git repository that does not yet exist. Same payload properties as claude-plugin-archive.",
-    "codex-local-marketplace": "bin/aop-codex-install.cjs stageMarketplace copies bin, hooks, plugin manifests, package.json, README and an optional project LICENSE. No npm packages, Three.js, colour table, fonts or brand assets are copied. Node is supplied by the user.",
+    "codex-local-marketplace": "bin/aop-codex-install.cjs stageMarketplace copies bin, hooks, plugin manifests, package.json, README and an optional project LICENSE. No npm packages, colour table, fonts or brand assets are copied. Node is supplied by the user.",
     "openclaw-tarball": "bin/aop-openclaw-pack.cjs allowlist: first-party plugin modules and two first-party adapter modules only; Node builtins, no bundled npm packages or visual assets. OpenClaw and Node are host prerequisites. No third-party notice applies to the current payload.",
-    "hosted-app": "Dockerfile.fly copies src, lib, assets, vendor, generated docs, images and examples. THIRD_PARTY_NOTICES.txt contains the bundled Three.js, colour-data and font licenses; vendor retains originals. npm development tools are not copied.",
+    "hosted-app": "Dockerfile.fly copies src, lib, assets, vendor, generated docs and images. THIRD_PARTY_NOTICES.txt contains the bundled colour-data and font licenses; vendor retains originals. npm development tools are not copied.",
     "docs-site": "Generated docs/site contains authored HTML/CSS/JS and copies of the two OFL fonts, their licences and the theme CSS, plus llms.txt — a first-party index written by bin/gen-llms-txt.mjs from docs/_nav.mjs and the pages' own opening lines — and a Markdown copy of every built page, written by bin/gen-docs-markdown.mjs from the same first-party sources with outward links redirected to the repository. Neither carries third-party content. Eleventy and its npm dependencies execute at build time and are not bundled as libraries. Screenshots can reproduce the app's brand assets.",
     "fly-container": "Application payload plus the dynamically resolved node:24-slim image. A release needs the actual image digest, Node version, OS/package inventory and retained base-image notices. This source inventory does not claim to be an image SBOM.",
     "ci": ".github/workflows/ci.yml runs verification only, on the GitHub-hosted ubuntu-latest runner with Node 24 and Node 26 supplied by actions/setup-node. It installs no deployment tooling and holds no credential. These build tools are not bundled in application artifacts, and exact runner image versions are not pinned here.",
@@ -56,11 +53,11 @@
   "distributionRecipes": [
     {
       "path": "Dockerfile.fly",
-      "sha256": "bb5a1b665cf387bbf9303549f03a89adcd798a5dab70b839a7564aadaba696ab"
+      "sha256": "cd5be8667597e45d2a734f715b11bd26e47a8cdc77ed6ba20e7fe559faadc00a"
     },
     {
       "path": ".dockerignore",
-      "sha256": "0b8387ccfc88560ce6f9e5a47d9f654331a8f6927725d110831eb57323badd5f"
+      "sha256": "103e3f44addeba598f0b36ee1244229a7b0053ab1d4891f59c05d4b3e4f0fd6c"
     },
     {
       "path": "bin/aop-codex-install.cjs",
@@ -72,7 +69,7 @@
     },
     {
       "path": "bin/aop-plugin-pack.cjs",
-      "sha256": "1b9f09ada83f70a46ea228b4bc5a5187b99387060a1e79089a57f7e90b7f39d9"
+      "sha256": "37784b56e0fefd1a33a4b621775a7a5cba6b59b10e6dde8c7b74e73bdbbcff10"
     },
     {
       "path": "bin/lib/zip.cjs",
@@ -80,11 +77,11 @@
     },
     {
       "path": "eleventy.config.mjs",
-      "sha256": "b15ad46f4193924e77bec26e1be3fc09691358c2eb9a93808f94d7554564b058"
+      "sha256": "f86f8999677f8576b262cf2ca936808bae801bd00e3e44ad29d6d375fdbcd604"
     },
     {
       "path": "bin/gen-llms-txt.mjs",
-      "sha256": "d47613f83f7c67f0ae45c51149b54272054a54192888cd272e83b6b4044d824f"
+      "sha256": "3f53b91fb8a22ec7527e282224846b62025789d6e60e4cd20442b94f94e3c5c2"
     },
     {
       "path": "bin/gen-docs-markdown.mjs",
@@ -92,11 +89,11 @@
     },
     {
       "path": "bin/lib/docs-links.mjs",
-      "sha256": "632fc2e8d680da030de5ac5e78b2ac727a3741ed2484a7aa80b845abeb42a6bf"
+      "sha256": "aa1dd1ad5f0e5b70e83bf9c029f15589613514ce3be1f2b2454fa3f1e9fad58a"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "8ef73b43dc41d510889062a09581f5fa9142bcaa5d8f976d223ac4c6c382677b"
+      "sha256": "20279590dd961e2403533169f4bfab76163aa8ac1b7097271d03ef41a90d7532"
     },
     {
       "path": ".github/workflows/deploy.yml",
@@ -108,49 +105,6 @@
     }
   ],
   "components": [
-    {
-      "id": "three",
-      "name": "three",
-      "version": "0.185.1",
-      "license": "MIT",
-      "source": "https://unpkg.com/three@0.185.1/",
-      "paths": [
-        "vendor/three/build/three.module.js",
-        "vendor/three/build/three.core.js",
-        "vendor/three/examples/jsm/controls/OrbitControls.js"
-      ],
-      "licenseFiles": [
-        "vendor/three/LICENSE"
-      ],
-      "distributions": [
-        "source",
-        "claude-marketplace",
-        "hosted-app"
-      ],
-      "runtimeNotice": true,
-      "review": "All three code files and LICENSE matched the exact upstream npm version byte for byte on the review date. OrbitControls is the sole vendored addon.",
-      "files": [
-        {
-          "path": "vendor/three/build/three.core.js",
-          "sha256": "3718df126d69c125362a03340913204470d8c50238605150e57f808840fb7759"
-        },
-        {
-          "path": "vendor/three/build/three.module.js",
-          "sha256": "bbf5ed13fe4373f5bd38b14ea8e62e9f157327da5638edc6d3863e08b167c9c7"
-        },
-        {
-          "path": "vendor/three/examples/jsm/controls/OrbitControls.js",
-          "sha256": "faabb4e8dfd9235ee4a9fd7c9a3d75f90f1689dbd4944bd6fd32117dacec5f93"
-        }
-      ],
-      "licenseEvidence": [
-        {
-          "path": "vendor/three/LICENSE",
-          "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
-          "text": "The MIT License\n\nCopyright © 2010-2026 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n"
-        }
-      ]
-    },
     {
       "id": "color-name-list",
       "name": "color-name-list",
@@ -201,7 +155,7 @@
       "paths": [],
       "licenseFiles": [],
       "distributions": [],
-      "review": "Retired: this artwork no longer ships in any distribution. It was byte-verified as copied from UXWing, whose published terms prohibit redistribution and sublicensing however the underlying marks are licensed, so vendor permission could not have rescued these files. src/ui/marks.js now carries each vendor's own official asset for Claude, Codex and OpenClaw; see the claude-mark, codex-mark and openclaw-artwork entries. The Rovo mark is the exception, and neither of its two forms is one of these retired files: both the standee extruded by src/scene/standees.js and the picker tile drawn by src/ui/marks.js are the same four polygons in src/rovo-mark.js, traced from UXWing's rendering of the four-facet Rovo mark, whose brand colours UXWing took from Atlassian rather than authored -- see the atlassian-rovo-standee and rovo-mark entries. Kept as a row rather than deleted so the inventory records what was removed and why.",
+      "review": "Retired: this artwork no longer ships in any distribution. It was byte-verified as copied from UXWing, whose published terms prohibit redistribution and sublicensing however the underlying marks are licensed, so vendor permission could not have rescued these files. src/ui/marks.js now carries each vendor's own official asset for Claude, Codex and OpenClaw; see the claude-mark, codex-mark and openclaw-artwork entries. The Rovo mark is the exception, and it is not one of these retired files: the picker tile drawn by src/ui/marks.js is the four polygons in src/rovo-mark.js, traced from UXWing's rendering of the four-facet Rovo mark, whose brand colours UXWing took from Atlassian rather than authored -- see the rovo-mark entry. Kept as a row rather than deleted so the inventory records what was removed and why.",
       "files": [],
       "licenseEvidence": []
     },
@@ -211,7 +165,7 @@
       "version": null,
       "license": "NOASSERTION",
       "source": "Atlassian's own Rovo mark -- the four-facet hexagon -- in four flat colours from the Atlassian brand palette: #1868db, #bf63f3, #fca700, #82b536. The polygon geometry is traced from UXWing's rendering of that same mark (https://uxwing.com/atlassian-rovo-icon/) rather than taken from an Atlassian kit SVG; brand guidance is at https://atlassian.design/foundations/logos.",
-      "modification": "the same ROVO_SHAPES polygons the standee is extruded from (src/rovo-mark.js), converted to 2D SVG paths in src/ui/marks.js -- one path per facet, in the facet's own colour, with no second copy of the geometry to drift.",
+      "modification": "the ROVO_SHAPES polygons in src/rovo-mark.js, converted to 2D SVG paths in src/ui/marks.js -- one path per facet, in the facet's own colour, with no second copy of the geometry to drift.",
       "paths": [
         "src/ui/marks.js",
         "src/rovo-mark.js"
@@ -223,15 +177,15 @@
         "hosted-app",
         "docs-site"
       ],
-      "review": "Atlassian trademark, used to identify a connectable source. The picker tile briefly carried the official app-kit asset instead -- a blue rounded-square tile with a white glyph -- which is the correct current app icon, but the project owner ruled that the four-facet mark is what this project shows, in the picker as well as on the sill, and overruled the app-kit tile. It is now the same artwork as the standee: one set of polygons, so the tile and the statue cannot disagree. Tracing a mark out of a rendering is a modification and a derivative work, as for the standee. Release basis: the project owner has approved it, on the basis that the mark and its four brand colours are Atlassian's own; Brand approval has been given. Excluded from the Apache-2.0 grant -- see NOTICE and docs/developer/visual-assets.md. This inventory grants no trademark or copyright rights.",
+      "review": "Atlassian trademark, used to identify a connectable source. The picker tile briefly carried the official app-kit asset instead -- a blue rounded-square tile with a white glyph -- which is the correct current app icon, but the project owner ruled that the four-facet mark is what this project shows and overruled the app-kit tile. Tracing a mark out of a rendering is a modification and a derivative work. Release basis: the project owner has approved it, on the basis that the mark and its four brand colours are Atlassian's own; Brand approval has been given. Excluded from the Apache-2.0 grant -- see NOTICE and docs/developer/visual-assets.md. This inventory grants no trademark or copyright rights.",
       "files": [
         {
           "path": "src/rovo-mark.js",
-          "sha256": "fb40c10af93a01adc420f66aad7e7ccd83c83755e37572d7ddbad8bf026297c0"
+          "sha256": "40265a5e4f145f96f7e791ae3dfe0dc39f4f0d3286a1addc89de1ee41ff3b353"
         },
         {
           "path": "src/ui/marks.js",
-          "sha256": "bdc6bd0c09060113e968c2a8178c5f4f1a14da82c27f78f2c69bbde147545999"
+          "sha256": "0392765fcba0ce228e62ce45696cd70800928fb1cddcf259cb34abc101e9093c"
         }
       ],
       "licenseEvidence": []
@@ -256,7 +210,7 @@
       "files": [
         {
           "path": "src/ui/marks.js",
-          "sha256": "bdc6bd0c09060113e968c2a8178c5f4f1a14da82c27f78f2c69bbde147545999"
+          "sha256": "0392765fcba0ce228e62ce45696cd70800928fb1cddcf259cb34abc101e9093c"
         }
       ],
       "licenseEvidence": []
@@ -281,105 +235,7 @@
       "files": [
         {
           "path": "src/ui/marks.js",
-          "sha256": "bdc6bd0c09060113e968c2a8178c5f4f1a14da82c27f78f2c69bbde147545999"
-        }
-      ],
-      "licenseEvidence": []
-    },
-    {
-      "id": "atlassian-ace",
-      "name": "Atlassian ace standee artwork",
-      "version": null,
-      "license": "NOASSERTION",
-      "source": "https://atlassian.design/assets/c117b4e25b80/logos/atlassian_logo.zip (Atlassian/Atlassian Mark/SVG/Atlassian mark brand RGB.svg)",
-      "modification": "the mark's curves flattened once, offline, into the point lists in src/scene/standees.js and extruded into a 3D solid a third of its height deep.",
-      "paths": [
-        "src/scene/standees.js",
-        "docs/images/objects/aceLogo.png"
-      ],
-      "licenseFiles": [],
-      "distributions": [
-        "source",
-        "claude-marketplace",
-        "hosted-app",
-        "docs-site"
-      ],
-      "review": "Atlassian trademark. Traced to the official logo archive by coordinate match at two decimal places, in the same viewBox and brand colour. Flattening and extruding it is a modification and a derivative work, which the Atlassian Design System licence and the Trademark Guidelines both address, so a generic logo approval does not answer it. Release basis: the project owner has approved the standee; Brand approval explicitly covering the 3D extrusion has been given. Excluded from the Apache-2.0 grant -- see NOTICE and docs/developer/visual-assets.md.",
-      "files": [
-        {
-          "path": "docs/images/objects/aceLogo.png",
-          "sha256": "3970edae13cd6c8e5d7bdcaefc1728de6f16a0c42e9c5956568c29f0c3007f85"
-        },
-        {
-          "path": "src/scene/standees.js",
-          "sha256": "bccb2ee7c7b804abf44601328bbfcde30c616fcfa014b5e765b6ea1e19b5d8e6"
-        }
-      ],
-      "licenseEvidence": []
-    },
-    {
-      "id": "atlassian-rovo-standee",
-      "name": "Rovo logomark standee artwork",
-      "version": null,
-      "license": "NOASSERTION",
-      "source": "Atlassian's own Rovo mark -- the four-facet hexagon -- in four flat colours from the Atlassian brand palette: #1868db, #bf63f3, #fca700, #82b536. The polygon geometry is traced from UXWing's rendering of that same mark (https://uxwing.com/atlassian-rovo-icon/) rather than taken from an Atlassian kit SVG; brand guidance is at https://atlassian.design/foundations/logos.",
-      "modification": "the mark flattened once, offline, into the four flat polygons in src/rovo-mark.js -- one per facet that reaches the surface, traced out of a rasterized rendering of the mark rather than lifted from a kit SVG -- and extruded by src/scene/standees.js into a 3D solid a third of its height deep.",
-      "paths": [
-        "src/rovo-mark.js",
-        "src/scene/standees.js",
-        "docs/images/objects/rovoLogo.png"
-      ],
-      "licenseFiles": [],
-      "distributions": [
-        "source",
-        "claude-marketplace",
-        "hosted-app",
-        "docs-site"
-      ],
-      "review": "Atlassian trademark. The standee is the four-facet Rovo mark, traced from UXWing's rendering of it into flat polygons in four Atlassian brand colours. It briefly carried the official app icon instead -- a blue rounded-square tile with a white glyph -- which is the correct current app icon but reads as a flat blue box once extruded, so the project owner restored the four-facet statue. Flattening and extruding a mark is a modification and a derivative work, as for the ace. Release basis: the project owner has approved the standee, on the basis that the mark and its four brand colours are Atlassian's own; Brand approval explicitly covering the 3D extrusion has been given. Excluded from the Apache-2.0 grant -- see NOTICE and docs/developer/visual-assets.md.",
-      "files": [
-        {
-          "path": "docs/images/objects/rovoLogo.png",
-          "sha256": "0382dab31fb31cd3d7bd0199e8f6831a431bf6004423989f39b94de7baabe8a7"
-        },
-        {
-          "path": "src/rovo-mark.js",
-          "sha256": "fb40c10af93a01adc420f66aad7e7ccd83c83755e37572d7ddbad8bf026297c0"
-        },
-        {
-          "path": "src/scene/standees.js",
-          "sha256": "bccb2ee7c7b804abf44601328bbfcde30c616fcfa014b5e765b6ea1e19b5d8e6"
-        }
-      ],
-      "licenseEvidence": []
-    },
-    {
-      "id": "atlassian-jira-mark",
-      "name": "Jira logomark on the kanban board texture",
-      "version": null,
-      "license": "NOASSERTION",
-      "source": "https://atlassian.design/assets/6fc1266a1e2d/logos/jira_attribution.zip (jira attribution/SVG/Jira_attribution_dark.svg, path index 14)",
-      "modification": "the logomark path taken out of the attribution lockup and drawn, with a #1868db rounded square behind it, onto the kanban board's canvas texture.",
-      "paths": [
-        "src/scene/kanban.js",
-        "docs/images/objects/kanbanBoard.png"
-      ],
-      "licenseFiles": [],
-      "distributions": [
-        "source",
-        "claude-marketplace",
-        "hosted-app",
-        "docs-site"
-      ],
-      "review": "Atlassian trademark, and a component this inventory did not previously record. Exact string match to path index 14 of the dark Jira attribution lockup, with KB_LOGO_BOX matching that file's viewBox height, so the mark was taken out of a lockup rather than sourced standalone. It sits on a board drawn to read as a Jira board. The project owner has decided to keep it, having twice been advised that the design guidance points the other way; recorded here so the decision is visible rather than implicit. Release basis: approved by Atlassian Brand. Excluded from the Apache-2.0 grant -- see NOTICE and docs/developer/visual-assets.md.",
-      "files": [
-        {
-          "path": "docs/images/objects/kanbanBoard.png",
-          "sha256": "5e26e6db67a91a6510220ccd8d9624089101d9f14bf4cb4b3fc9e541a09a3cfd"
-        },
-        {
-          "path": "src/scene/kanban.js",
-          "sha256": "910ca7d1bbc1a48f7840faf7a5b8ab427ba561665d372f50479113013da39746"
+          "sha256": "0392765fcba0ce228e62ce45696cd70800928fb1cddcf259cb34abc101e9093c"
         }
       ],
       "licenseEvidence": []
@@ -408,7 +264,7 @@
       "files": [
         {
           "path": "src/ui/marks.js",
-          "sha256": "bdc6bd0c09060113e968c2a8178c5f4f1a14da82c27f78f2c69bbde147545999"
+          "sha256": "0392765fcba0ce228e62ce45696cd70800928fb1cddcf259cb34abc101e9093c"
         }
       ],
       "licenseEvidence": [
@@ -527,7 +383,7 @@
         "hosted-app",
         "docs-site"
       ],
-      "review": "The logo and icon set were made by the project's owner in Aseprite and are under CC BY-NC 4.0: see LICENSING.md. Project assets are tracked here to avoid mistaking all assets for the two vendored MIT libraries. developing.md describes the original project illustration/logo direction and Atlassian-inspired theme. Ownership, project license and Brand verification are separate release gates, and assets/logo-256.png is the only tracked component inside the published plugin artifacts, so that gate applies to them too. Documentation screenshots and portraits under docs/images are rendered from the scene and can incorporate the third-party marks listed above; review and regenerate them with any asset replacement. The four that carry a mark are recorded against the components they belong to rather than here: docs/images/panels/source-picker.png (reproduces all five picker marks at once) is listed under project-artwork below, and docs/images/objects/{aceLogo,rovoLogo,kanbanBoard}.png under atlassian-ace, atlassian-rovo-standee and atlassian-jira-mark. Note these object portraits are also runtime app assets, not documentation only: src/editor/kit-menu.js fetches them live for the add-item menu.",
+      "review": "The logo and icon set were made by the project's owner in Aseprite and are under CC BY-NC 4.0: see LICENSING.md. Project assets are tracked here to avoid mistaking all assets for the vendored MIT libraries. developing.md describes the original project illustration/logo direction and Atlassian-inspired theme. Ownership, project license and Brand verification are separate release gates, and assets/logo-256.png is the only tracked component inside the published plugin artifacts, so that gate applies to them too. Documentation screenshots under docs/images are taken from the app and can incorporate the third-party marks listed above; review and regenerate them with any asset replacement. docs/images/panels/source-picker.png reproduces all five picker marks at once.",
       "files": [
         {
           "path": "assets/airmail.svg",
@@ -604,7 +460,7 @@
       "files": [
         {
           "path": ".github/workflows/ci.yml",
-          "sha256": "8ef73b43dc41d510889062a09581f5fa9142bcaa5d8f976d223ac4c6c382677b"
+          "sha256": "20279590dd961e2403533169f4bfab76163aa8ac1b7097271d03ef41a90d7532"
         },
         {
           "path": ".github/workflows/deploy.yml",
@@ -612,7 +468,7 @@
         },
         {
           "path": "Dockerfile.fly",
-          "sha256": "bb5a1b665cf387bbf9303549f03a89adcd798a5dab70b839a7564aadaba696ab"
+          "sha256": "cd5be8667597e45d2a734f715b11bd26e47a8cdc77ed6ba20e7fe559faadc00a"
         }
       ],
       "licenseEvidence": []

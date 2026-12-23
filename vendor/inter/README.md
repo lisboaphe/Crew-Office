@@ -3,7 +3,7 @@
 Inter is the UI sans, declared in `assets/ui-theme.css` and loaded from
 `assets/Inter-latin.woff2`. The font file lives in `assets/` rather than here because
 `ui-theme.css` reaches it with a relative URL and Eleventy copies the pair into
-`docs/site/assets/`; only the licence is vendored here, next to three.js's, so the
+`docs/site/assets/`; only the licence is vendored here, so the
 upstream original is kept verbatim in one place.
 
 - **Version:** 4.1 (latest upstream release as of 2026-09-10; the build string inside the

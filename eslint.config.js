@@ -9,7 +9,7 @@ export default [
   {
     ignores: [
       'node_modules/',
-      'vendor/',        // three.js, vendored verbatim
+      'vendor/',        // third-party code, vendored verbatim
       'dist/',
       // Generated distribution artifacts, for the same reason as dist/: every file in
       // them is a byte-identical copy of one that is linted where it lives, and the
@@ -68,15 +68,6 @@ export default [
       ecmaVersion: 'latest',
       sourceType: 'module',
       globals: { ...globals.node },
-    },
-  },
-
-  // The headless tools run scene modules in Node with a stubbed document, and the
-  // two harness pages are browser scripts loaded straight into bin/*.html.
-  {
-    files: ['bin/lib/headless-scene.js', 'bin/prop-portrait.js', 'bin/scene-map.js', 'bin/coplanar-probe.js'],
-    languageOptions: {
-      globals: { ...globals.node, ...globals.browser },
     },
   },
 

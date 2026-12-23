@@ -16,10 +16,7 @@
 .output
 node_modules
 docs
-# ...except the docs that are pages: they are served by the app, not read in the
-# repository. See Dockerfile.fly, which copies them.
-!docs/*.html
-# ...the built documentation site, which is served at /docs. Only the site: the markdown
+# ...except the built documentation site, which is served at /docs. Only the site: the markdown
 # it was generated from stays out, since nothing reads it at runtime.
 #
 # Both the directory and its contents are re-included, and the single-level forms are
@@ -36,10 +33,6 @@ docs
 !docs/images
 !docs/images/*
 !docs/images/**
-# ...and the downloadable examples the docs link at.
-!docs/examples
-!docs/examples/*
-!docs/examples/**
 # The Codex half of the plugin distribution. `plugins/claude` is served and ships; this
 # is a Git repository's worth of files waiting for a Git repository, it is gitignored, and
 # nothing serves a clone.
@@ -74,8 +67,8 @@ third-party
 # agreements, the policies, the asset and licence records.
 #
 # `THIRD_PARTY_NOTICES.txt` is the one attribution file the image does carry, and
-# `Dockerfile.fly` copies it deliberately, because the browser downloads the three.js it
-# covers and that licence has to travel with the copy. `LICENSE` and `NOTICE` cover this
+# `Dockerfile.fly` copies it deliberately, because the browser downloads the fonts and
+# colour data it covers and those licences have to travel with the copy. `LICENSE` and `NOTICE` cover this
 # repository's own code and artwork, which a deployment does not hand out — if that ever
 # stops being true they belong in a `COPY` in both recipes, not in a line removed here.
 AGENTS.md
