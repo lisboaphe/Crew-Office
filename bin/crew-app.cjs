@@ -7,7 +7,8 @@
 //
 // The window is Edge or Chrome in app mode: no tabs or address bar, and a separate profile
 // kept under the user's app data. The office runs behind it with no console, its output in
-// app.log, and stops when the last window closes. Without either browser it falls back to
+// app.log. Where a tray icon can be shown it keeps running when the window closes, and Quit is
+// in the tray; elsewhere it stops when the last window closes. Without either browser it falls back to
 // the old way: a console that holds the office open and a tab in the default browser.
 //
 // If a host is already running on the port, this just opens another window, so
@@ -108,16 +109,50 @@ function keepLinkHandler() {
     .unref();
 }
 
+function stop() {
+  process.emit('SIGTERM');
+  setTimeout(() => process.exit(0), 3000).unref();
+}
+
 /** Stop the office once the app's windows are gone. Two looks, in case one lands mid-restart. */
 function stopWithWindow() {
   let misses = 0;
   setInterval(() => {
     misses = windowIsOpen() ? 0 : misses + 1;
-    if (misses >= 2) {
-      process.emit('SIGTERM');
-      setTimeout(() => process.exit(0), 3000).unref();
-    }
+    if (misses >= 2) stop();
   }, 3000);
+}
+
+/**
+ * The tray icon (bin/crew-tray.py on Linux, bin/crew-tray.ps1 on Windows): true once it is up,
+ * false where there is none. It prints one word a line, and Open and Quit come through here. If
+ * it dies later, the office goes back to stopping with its window rather than running unseen.
+ */
+function startTray(browser) {
+  const root = path.join(__dirname, '..');
+  const [cmd, args] = process.env.CREW_APP_NO_TRAY ? []
+    : process.platform === 'win32' ? ['powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'crew-tray.ps1'), '-Icon', path.join(root, 'assets', 'tray.ico')]]
+      : process.platform === 'linux' && fs.existsSync('/usr/bin/python3') ? ['/usr/bin/python3', [path.join(__dirname, 'crew-tray.py'), path.join(root, 'assets', 'tray-64.png')]]
+        : [];
+  if (!cmd) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    let up = false;
+    let quitting = false;
+    const timer = setTimeout(() => resolve(false), 8000);
+    const child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, env: { ...process.env, CREW_TRAY_PARENT: String(process.pid) } });
+    child.on('error', () => { clearTimeout(timer); resolve(false); });
+    child.on('exit', () => { clearTimeout(timer); if (!up) resolve(false); else if (!quitting) stopWithWindow(); });
+    let buf = '';
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (chunk) => {
+      buf += chunk;
+      for (let i; (i = buf.indexOf('\n')) >= 0; buf = buf.slice(i + 1)) {
+        const word = buf.slice(0, i).trim();
+        if (word === 'ready') { up = true; clearTimeout(timer); resolve(true); } else if (word === 'open') openWindow(browser);
+        else if (word === 'quit') { quitting = true; stop(); }
+      }
+    });
+  });
 }
 
 (async () => {
@@ -144,5 +179,7 @@ function stopWithWindow() {
   if (!await waitUntilRunning()) { process.exit(1); }
   // After an update the old window is still open, and reloads itself when the office returns.
   if (!windowIsOpen()) openWindow(browser);
-  setTimeout(stopWithWindow, 10_000);
+  // With a tray icon the office keeps running when its window closes, as chat apps do, and Quit
+  // is in the tray. With none, closing the window is the only way to stop it, so it still does.
+  if (!await startTray(browser)) setTimeout(stopWithWindow, 10_000);
 })();

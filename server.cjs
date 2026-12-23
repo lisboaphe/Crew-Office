@@ -2083,7 +2083,10 @@ const server = http.createServer(async (req, res) => {
         // reads the same office through the same header, but draws the event stream
         // as text and so loads no scene and no three.js at all. Serving the app
         // shell here would defeat the entire point of it (see src/debug/debuglog.js).
-        return sendFile(res, path.join(ROOT, rest === DEBUG_LOG_PATH ? 'src/debug/debuglog.html' : 'index.html'));
+        // A hosted crew room is a chat app, not a scene: projects on the left, the chat in the
+        // middle, the dashboard on the right (crew/app.html). It loads no three.js and no office.
+        const shell = rest === DEBUG_LOG_PATH ? 'src/debug/debuglog.html' : crew?.rooms.byCode(at.keycard) ? 'crew/app.html' : 'index.html';
+        return sendFile(res, path.join(ROOT, shell));
       }
       return json(res, 405, { error: 'GET only' });
     }

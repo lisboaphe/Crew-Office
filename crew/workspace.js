@@ -1,7 +1,7 @@
 // The dashboard tabs for shared work: Git / Sync, Office files, and Rules. They read and write
 // the host's real state; nothing here is decorative.
 
-import { h, api, toast, modal, ago } from './common.js';
+import { h, api, toast, modal, ago, modeHelp } from './common.js';
 
 // --- Git / Sync --------------------------------------------------------------------------
 
@@ -300,7 +300,7 @@ export function rulesTab(body, ctx) {
     if (def.type === 'bool') input = h('input', { type: 'checkbox', checked: Boolean(value), onchange: (e) => { draft[k] = e.target.checked; } });
     else if (def.type === 'enum') input = h('select', { onchange: (e) => { draft[k] = e.target.value; } }, ...def.values.map((v) => h('option', { value: v, selected: v === value }, v)));
     else input = h('input', { value: value ?? '', placeholder: 'none', onchange: (e) => { draft[k] = e.target.value; } });
-    return h('div.cr-item.row', { style: { padding: '6px 10px' } }, input, h('span.grow', r.label), def.optional ? h('span.pill', 'optional') : null,
+    return h('div.cr-item.row', { style: { padding: '6px 10px' } }, input, h('span.grow', r.label, ['caveman', 'ponytail', 'autoRoute'].includes(k) ? [' ', modeHelp(k)] : null), def.optional ? h('span.pill', 'optional') : null,
       h('span.pill', { class: r.enforced ? 'ok' : '', title: r.enforced ? 'The host checks this' : 'An instruction to the agent' }, r.enforced ? 'enforced' : 'instruction'), h('span.hint', `from ${r.source}`));
   };
   body.append(h('div.cr-list', { style: { marginTop: '8px' } }, ...Object.entries(eff).map(([k, r]) => row(k, r))));

@@ -7,7 +7,7 @@
 // The panel keeps its form while the office updates around it. Live events refresh only the
 // header and the Activity tab, so nobody loses what they are typing to a heartbeat.
 
-import { h, api, toast, avatar, ago, helpTip } from './common.js';
+import { h, api, toast, avatar, ago, helpTip, modeHelp, mascotColor } from './common.js';
 import { usageBar } from './connections.js';
 
 const TABS = [['overview', 'Overview'], ['instructions', 'Instructions'], ['tools', 'Skills & Tools'], ['orchestration', 'Orchestration'], ['workspace', 'Workspace'], ['memory', 'Memory & Docs'], ['activity', 'Activity']];
@@ -19,7 +19,7 @@ const TOOL_GROUPS = [
   ['Execution', ['exec', 'web']],
 ];
 
-const saved = (fn, ok = 'Saved') => async () => { try { await fn(); toast(ok); } catch (e) { toast(e.message, 6000); } };
+const saved = (fn, ok = 'Saved') => async (...args) => { try { await fn(...args); toast(ok); } catch (e) { toast(e.message, 6000); } };
 const field = (label, el, hint) => h('div.cr-field', h('label', label), el, hint ? h('div.hint', hint) : null);
 const check = (checked, label, hint) => { const c = h('input', { type: 'checkbox', checked: Boolean(checked) }); const row = h('label.cr-check', c, h('span', label, hint ? h('span.hint', ` ${hint}`) : null)); row.box = c; return row; };
 
@@ -76,7 +76,7 @@ export function createAgentEditor(ctx) {
     const a = agent();
     if (!a) return;
     head.replaceChildren(
-      avatar(a.name, a.color, { ai: true, online: a.available }),
+      avatar(a.name, a.color, { agent: a, ai: true, online: a.available }),
       h('div.grow', h('h2', a.name), h('div.hint', ctx.healthLight(a), ` ${a.role} · ${a.ownerName}${mine() ? ' (you)' : '’s agent'}`)),
       ctx.statusPill(a.status),
       h('button.btn.small', { onclick: () => { expanded = !expanded; el.classList.toggle('expanded', expanded); }, title: 'Make the panel larger or smaller', 'aria-label': 'Expand the panel' }, expanded ? '⤡' : '⤢'),
@@ -133,7 +133,19 @@ export function createAgentEditor(ctx) {
 
     const name = h('input', { value: a.name, maxLength: 40 });
     const role = h('input', { value: a.role });
-    const color = h('input', { type: 'color', value: a.color });
+    // The colour picker is the mascot's: it saves as it changes and shows on the orb at once.
+    // Automatic gives the orb back its AI's colour, so a new AI gets one with nobody choosing.
+    const color = h('input', { type: 'color', value: mascotColor(a), 'aria-label': 'Mascot colour' });
+    const orb = h('span.cr-mascot-preview', avatar(a.name, a.color, { agent: a, ai: true }));
+    const redraw = () => { orb.replaceChildren(avatar(a.name, a.color, { agent: a, ai: true })); color.value = mascotColor(a); auto.disabled = !a.mascotColor; };
+    const setMascot = saved(async (value) => {
+      await saveAgent({ mascotColor: value, ...(value ? { color: value } : {}) });
+      a.mascotColor = value;
+      redraw();
+    }, 'Colour saved');
+    const auto = h('button.btn.small', { type: 'button', disabled: !a.mascotColor, title: 'Use the colour of the AI behind this agent', onclick: () => setMascot(null) }, 'Automatic');
+    color.addEventListener('input', () => orb.replaceChildren(avatar(a.name, a.color, { agent: { ...a, mascotColor: color.value }, ai: true })));
+    color.addEventListener('change', () => setMascot(color.value));
     const provider = h('select', ...Object.entries(S.providers).map(([k, p]) => h('option', { value: k, selected: k === a.provider }, p.label)));
     const model = h('input', { value: a.model });
     const models = h('div.hint');
@@ -160,6 +172,7 @@ export function createAgentEditor(ctx) {
     const saveAi = saved(async () => {
       await saveAgent({ provider: provider.value, model: model.value });
       Object.assign(a, { provider: provider.value, model: model.value });
+      redraw();
       const fresh = backups(a);
       backupList.replaceWith(fresh);
       backupList = fresh;
@@ -168,13 +181,13 @@ export function createAgentEditor(ctx) {
     model.addEventListener('change', saveAi);
     showModels();
     return h('div', facts, sees, actions,
-      h('div.row.cr-two', field('Name', name), field('Colour', color)),
+      h('div.row.cr-two', field('Name', name), field('Mascot colour', h('span.cr-mascot-pick', orb, color, auto))),
       field('Role', role),
       h('div.row.cr-two', field('AI behind this agent', provider), field('Model', model)), known, models,
       freedomField(a),
       backupList,
       capacity(a),
-      h('div.actions', h('button.btn.primary', { onclick: saved(() => saveAgent({ name: name.value, role: role.value, color: color.value, provider: provider.value, model: model.value })) }, 'Save name, role and colour')));
+      h('div.actions', h('button.btn.primary', { onclick: saved(() => saveAgent({ name: name.value, role: role.value, provider: provider.value, model: model.value })) }, 'Save name and role')));
   }
 
   /**
@@ -306,6 +319,8 @@ export function createAgentEditor(ctx) {
       field('Approval policy', approval),
       ruleCheck('requireReview', 'Require another agent’s review before merging', 'enforced'),
       ruleCheck('testsBeforeDone', 'Run suitable tests before marking done', 'enforced'),
+      h('div.cr-mode-row', ruleCheck('caveman', 'Caveman: terse messages, trimmed history', 'saves tokens'), modeHelp('caveman')),
+      h('div.cr-mode-row', ruleCheck('ponytail', 'Ponytail: least code and explanation', 'saves tokens'), modeHelp('ponytail')),
       field('Team coordination rules', coord),
       h('div.cr-field', h('label', 'Worker'), h('p.hint', online.length ? `Runs on: ${online.map((w) => w.name).join(', ')}` : 'None of your workers is connected to this office.')),
       h('div.cr-field', h('label', 'Open tasks and what they wait for'), ...(tasks.length ? tasks.map((t) => h('div.hint', `${t.title}: ${t.status.replace(/_/g, ' ')}${t.deps.length ? `, after ${t.deps.map((d) => S.tasks.find((x) => x.id === d)?.title ?? 'another task').join(', ')}` : ''}`)) : [h('p.hint', 'None.')])),

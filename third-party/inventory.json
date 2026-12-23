@@ -512,6 +512,13 @@
         "assets/icon-192.png",
         "assets/apple-touch-icon.png",
         "favicon.ico",
+        "assets/icon.svg",
+        "assets/tray.svg",
+        "assets/tray-16.png",
+        "assets/tray-22.png",
+        "assets/tray-32.png",
+        "assets/tray-64.png",
+        "assets/tray.ico",
         "assets/airmail.svg",
         "assets/arrivals.svg",
         "assets/breather.svg",
@@ -535,7 +542,7 @@
         },
         {
           "path": "assets/apple-touch-icon.png",
-          "sha256": "c9a04471be779c2d78c08a771dc2b6ed86b3495e4a74369834ce9a18c777b164"
+          "sha256": "f9e19cc582ce0292e457a37ceb62a7323724ca49222f8823aea0a8af0e0dcd77"
         },
         {
           "path": "assets/arrivals.svg",
@@ -551,23 +558,51 @@
         },
         {
           "path": "assets/icon-192.png",
-          "sha256": "829fc64d187fc9ca9ea9dadc4d43c576a99a2eaf00daf6db574a20bbee8383fe"
+          "sha256": "3107543eb127105d070168dbf5f41be4b930742ae757f3d5c963d2fd93fa9361"
         },
         {
           "path": "assets/icon-512.png",
-          "sha256": "2d1f496a7037b7e044d109df0f2069e3a34c588c6dec0026e5ccd7b6b496ee65"
+          "sha256": "266e936f55107f9643f74ab6807a13f1ae0b9edc515f21b509d8c69087474576"
+        },
+        {
+          "path": "assets/icon.svg",
+          "sha256": "1a5cbad15d731a50e6d2829ea19d2241d62432889f2e85effeebd92ad6f06900"
         },
         {
           "path": "assets/logo-256.png",
-          "sha256": "9b9e23706605ae60aca876a00bcb1cfb781f949ece2f0f20e063ffd23e6cbb63"
+          "sha256": "8aa4fcc9fc5740c461422bd7c03ffde765269a9344ea7e8a3e46c5bbf47bd2c8"
         },
         {
           "path": "assets/logo-64.png",
-          "sha256": "ece81516565f9aae15bbd9c32997435125a88a7024189d59f3e71c7150b1ca9c"
+          "sha256": "575da7ec30bbac96e534727d8983206242f8dacde53d9dd26158dfe71fdcc469"
         },
         {
           "path": "assets/logo.png",
-          "sha256": "804cf3d31e2fa62425fdddffbaea8a89081f9e2d6c6ba5d31bf2657967f61775"
+          "sha256": "60338e4c4866202cfd245613af2536472a1956157289455f90895b8bd396e2ac"
+        },
+        {
+          "path": "assets/tray-16.png",
+          "sha256": "155eeef3572eaef98cbea65c0ae447a08463f66a688f835f3d192e78a824aeb2"
+        },
+        {
+          "path": "assets/tray-22.png",
+          "sha256": "570c9250ba0372a77709e00adf56d36b5c2db2fdc05bdc7efb4dcd6e5493a198"
+        },
+        {
+          "path": "assets/tray-32.png",
+          "sha256": "12ce659481f74023ba85abef735b126ed6c5a188f934ab3c385c979765c31916"
+        },
+        {
+          "path": "assets/tray-64.png",
+          "sha256": "3c06765d89c241a7984fec2f15b39baa679c55b09613c90fe0e44bae7c3d358c"
+        },
+        {
+          "path": "assets/tray.ico",
+          "sha256": "c33b54ef3585b910990cc64fe7a5664da5d81414427e4c3d33aff55dcac5e753"
+        },
+        {
+          "path": "assets/tray.svg",
+          "sha256": "cf4ad41df99af6fba767cf04c8a3dec8d780532a4ce09e6edb9738958574590b"
         },
         {
           "path": "assets/ui-theme.css",
@@ -575,7 +610,7 @@
         },
         {
           "path": "favicon.ico",
-          "sha256": "487eccf93cb416a83e4a961c51f3fc7cab42a75b35f3cc503dc500c6178ef175"
+          "sha256": "bbe9345b5739794a14698d50a7daa0b26018ad87b6c36bdd311d20ed167672bf"
         }
       ],
       "licenseEvidence": []

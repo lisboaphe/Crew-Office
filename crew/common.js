@@ -96,6 +96,39 @@ export function colourPicker(initial) {
  * and a “?” near a panel's edge opened its box off screen. It is placed from where the “?” is,
  * below it or else above, and kept inside the window.
  */
+/** What each mode is for, shown wherever someone can switch one. */
+const MODE_HELP = {
+  caveman: ['Caveman mode', [
+    'Compresses the conversation: agents write terse messages, and older tool results are trimmed harder before each step.',
+    'Good for long chats and for tasks that call many tools, where the history is what costs most.',
+    'Code and files are never shortened. An agent that needs an old result again simply asks for it again.',
+    'Turn it off when you want fuller, friendlier explanations.',
+  ]],
+  ponytail: ['Ponytail mode', [
+    'Asks agents for the least code and explanation that does the job: the smallest change, no extras, no comments restating the code.',
+    'Good for code work where you want small diffs that are quick to review.',
+    'Leave it off for new designs or exploratory work, where some extra room helps.',
+    'Both modes can be on at once: Caveman trims what is said, Ponytail trims what is made.',
+  ]],
+  autoRoute: ['Best-agent routing', [
+    'When your message names nobody, the one of your agents whose role and skills best fit it answers, as if you had typed it into that agent’s own chat.',
+    'In a project chat it chooses among your agents on the project, and falls back to the project lead. Elsewhere it answers only when the message clearly suits someone, so chatting with people starts nothing.',
+    'A short, simple question goes to a lighter model when two agents fit equally; bigger work goes to the stronger one.',
+    'Turn it off to have only the agents you @name answer (and, in a project, its lead). Set it for a single project on the Working Rules page.',
+  ]],
+  fallback: ['Fallback agents', [
+    'When best-agent routing finds nobody who fits a message, your first fallback takes it instead, ahead of a project’s lead.',
+    'Fallbacks go in the order you click them. One that is paused, offline or not on the project is skipped for the next.',
+    'A fallback answers anywhere, so with one set a message that names nobody always starts a run. Leave the list empty to keep chatting with people free.',
+  ]],
+};
+
+/** The "?" for one of the modes. */
+export function modeHelp(key) {
+  const [title, lines] = MODE_HELP[key];
+  return helpTip(title, lines);
+}
+
 export function helpTip(title, lines) {
   const tip = h('div.cr.cr-help-tip', { role: 'tooltip' }, h('b', title), h('ol', ...lines.map((l) => h('li', l))));
   const q = h('span.cr-help', { tabIndex: 0, role: 'button', 'aria-label': `Help: ${title}` }, '?');
@@ -164,6 +197,19 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
   graph: '<circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8.5 7h7M7.5 9l8 7.5M6 9.5v5M8.5 17h6"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  // The chat app's own chrome (crew/app-shell.js).
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  hash: '<path d="M9 4 7 20M17 4l-2 16M4 9h16M3.5 15h16"/>',
+  home: '<path d="M3 11 12 4l9 7M5 10v10h14V10"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>',
+  panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M14.5 4.5v15"/>',
+  expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+  collapse: '<path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  back: '<path d="m15 6-6 6 6 6"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
 };
 
 export function icon(name) {
@@ -331,8 +377,78 @@ export function initials(name) {
   return String(name ?? '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
 }
 
-export function avatar(name, color, { ai = false, online = false, title } = {}) {
-  return h('span.avatar', { class: ai ? 'ai' : '', style: { background: color || '#8d99ae' }, title: title ?? name }, initials(name), online ? h('span.on') : null);
+// Every AI agent is drawn as the same little mascot, coloured by the AI behind it, so the
+// colour says which AI it is and the name beside it says which agent. One family per maker:
+// a Claude plan and an Anthropic key are both Claude.
+const AI_FAMILIES = [
+  [/^(claude|anthropic)/, 'Claude', '#d97757'],
+  [/^(chatgpt|codex|openai)/, 'ChatGPT', '#10a37f'],
+  [/^gemini/, 'Gemini', '#4285f4'],
+  [/^mistral/, 'Mistral', '#f2b705'],
+  [/^(local|ollama)/, 'Local model', '#38bdf8'],
+  [/^kiro/, 'Kiro', '#8b5cf6'],
+  [/^nvidia/, 'NVIDIA', '#76b900'],
+  [/^zai/, 'Z.ai', '#2dd4bf'],
+  [/^cloudflare/, 'Cloudflare', '#f472b6'],
+  [/^opencode/, 'OpenCode', '#e2e8f0'],
+  [/^scripted/, 'Scripted', '#8d99ae'],
+];
+
+/** Which AI a provider key belongs to: `{ label, color }`, or null for one this page does not know. */
+export function aiFamily(provider) {
+  const hit = provider ? AI_FAMILIES.find(([re]) => re.test(provider)) : null;
+  return hit ? { label: hit[1], color: hit[2] } : null;
+}
+
+/**
+ * A colour for an AI this page has no entry for, made from its name: every agent on the same new
+ * AI gets the same orb with nobody choosing one. Bright enough for the white eyes either way.
+ */
+export function autoColor(key) {
+  let seed = 7;
+  for (const c of String(key ?? '')) seed = (seed * 33 + c.charCodeAt(0)) % 360;
+  const l = 0.52, sat = 0.62, a = sat * Math.min(l, 1 - l);
+  const ch = (n) => { const k = (n + seed / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  return `#${ch(0)}${ch(8)}${ch(4)}`;
+}
+
+/** An agent's orb colour: the one its owner picked, else its AI's, else one made for a new AI. */
+export const mascotColor = (agent) => agent?.mascotColor || aiFamily(agent?.provider)?.color || autoColor(agent?.provider);
+
+/**
+ * The mascot: a flat orb with two eyes that blink now and then and glance about. Only the orb takes the
+ * colour. The page redraws often and every redraw makes a new orb, so the blink is timed from
+ * the clock (a negative delay) rather than from when this one was made: an orb keeps its rhythm
+ * across redraws, and the name staggers the rhythm so a list does not blink in unison. The glance
+ * runs on its own, longer period, so the two do not fall into step.
+ */
+const BLINK_S = 6;
+const LOOK_S = 11;
+export function mascot(color, name = '') {
+  const fill = /^#[0-9a-f]{3,8}$/i.test(color ?? '') ? color : '#8d99ae';
+  let seed = 0;
+  for (const c of String(name)) seed = (seed * 31 + c.charCodeAt(0)) % 997;
+  const now = Date.now() / 1000;
+  const delay = (period) => `-${((now + seed) % period).toFixed(2)}s`;
+  const box = h('span.cr-mascot', { 'aria-hidden': 'true', style: { '--cr-blink-delay': delay(BLINK_S), '--cr-look-delay': delay(LOOK_S) } });
+  box.innerHTML = `<svg viewBox="0 0 32 32" width="100%" height="100%">
+<circle cx="16" cy="16" r="15" fill="${fill}"/>
+<g class="cr-mascot-look"><g class="cr-mascot-eyes" fill="#fff"><rect x="10.2" y="11.5" width="3.6" height="7.5" rx="1.8"/><rect x="18.2" y="11.5" width="3.6" height="7.5" rx="1.8"/></g></g>
+</svg>`;
+  return box;
+}
+
+/**
+ * A person's avatar is their initials on their colour. An AI agent's is the mascot, in the
+ * colour of its AI when `provider` is given, else in the agent's own colour.
+ */
+export function avatar(name, color, { ai = false, online = false, title, provider, agent } = {}) {
+  if (ai) {
+    const who = agent ?? { provider };
+    const fam = aiFamily(who.provider);
+    return h('span.avatar.ai.mascot', { title: title ?? (fam ? `${name} · ${fam.label}` : name) }, mascot(who.provider || who.mascotColor ? mascotColor(who) : color, name), online ? h('span.on') : null);
+  }
+  return h('span.avatar', { style: { background: color || '#8d99ae' }, title: title ?? name }, initials(name), online ? h('span.on') : null);
 }
 
 export function ago(ts) {

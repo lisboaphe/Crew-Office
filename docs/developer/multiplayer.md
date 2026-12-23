@@ -10,8 +10,8 @@ task engine, and the bridge that makes the 3D office show what the agents are do
  ────────────────            ─────────────────────────────────            ──────────────────────────────
  /crew lobby  ── HTTP ──▶    accounts, rooms, invites, roles              lib/crew-worker/main.cjs
  /office/<code>              SQLite: everything durable                   vault: the player's API keys
-   3D office ◀── AOP SSE ─   office bridge → per-room AOP bus             provider adapters (Anthropic SDK,
-   overlay   ◀── crew SSE ─  realtime hub: presence + events                OpenAI-compatible, scripted)
+   (crew/app.html)           office bridge → per-room AOP bus             provider adapters (Anthropic SDK,
+   chat app  ◀── crew SSE ─  realtime hub: presence + events                OpenAI-compatible, scripted)
              ── HTTP ──▶     message bus · projects · tasks · approvals   runner: model ⇄ tools loop
                              durable job queue (leases) ◀── claim ───────  local tools: sandbox, fetch,
                              host tools (permission-checked) ◀── RPC ────    private agent memory
@@ -35,12 +35,21 @@ behind NAT need no open port. Only the host must be reachable.
   reconnects by itself with `Last-Event-ID`, passes through proxies, and every write is an
   ordinary authenticated request. The hub keeps a 500-event replay buffer per room and tells
   a client that fell further behind to `resync` (refetch the snapshot).
-- **Host-driven visuals through AOP.** `lib/crew/office.cjs` speaks the Agent Office
-  Protocol into each room's existing bus under harness `crew`. The 3D engine, reducer and
-  character behaviours are unchanged: `turn.start` puts work on a desk, a `search`/`knowledge`
-  tool sends a character to the bookshelf, `permission.request` turns them amber, `turn.end`
-  delivers. Speech bubbles and conversation lines have no AOP vocabulary, so they travel on
-  the crew hub and the overlay pins them to characters via `window.officeView`.
+- **A crew room is a chat app, not a scene.** `server.cjs` serves `crew/app.html` for
+  `/office/<code>` when the code is a crew room, and plain `index.html` (the 3D office)
+  otherwise. The page loads `crew/overlay.js` and no three.js: `crew/app-shell.js` draws the
+  three columns (projects, channels and agents on the left; the chat in the middle; dashboard
+  and menu on the right), and the existing dashboards render into the right panel. Each
+  agent's live status line comes from the crew hub's `activity` events.
+  `lib/crew/office.cjs` still speaks the Agent Office Protocol into each room's bus under
+  harness `crew`, but nothing in a crew room draws it any more; removing it, and the scene
+  code only crew rooms used, is a follow-up.
+- **A message that names nobody is routed.** The channel message route in `lib/crew/api.cjs`
+  asks `lib/crew/pick-agent.cjs` for the sender's best-suited agent, when the sender's
+  `autoRoute` working rule is on. With no fit it takes the first of the sender's
+  `fallbackAgents` (a comma-separated id list, a team-level rule set from the Menu) that is in
+  the pool, then a project's lead. Scoring is word overlap, with no model call, so routing
+  costs no tokens.
 
 ## Files
 
@@ -55,6 +64,7 @@ lib/crew/
   agents.cjs       agent CRUD; owner-only control; availability; usage
   workers.cjs      worker tokens, liveness, attended vs always-on, nudges
   bus.cjs          channels, DMs, structured messages, correlation, loop guards
+  pick-agent.cjs   best-agent routing: scores a message against agents' roles and skills
   jobs.cjs         durable queue: idempotent enqueue, leases, retries, cancel
   work.cjs         projects, grants, tasks, planning, approvals, files, notes, scheduler
   host-tools.cjs   shared-state tools executed for workers, after permission checks
@@ -85,7 +95,7 @@ lib/crew-worker/
   project-folders.cjs  one folder per project on the owner's machine, for clones and hand-offs
   sandbox.cjs      process (Node permission model) or Docker isolation
   vault.cjs        encrypted credential store
-crew/              lobby and in-office overlay (no build step)
+crew/              lobby and the office chat app: app.html, app-shell.js, overlay.js (no build step)
 bin/crew-host.cjs  `npm run host` / `npm run dedicated`
 bin/crew-worker.cjs, bin/crew-demo.cjs
 bin/crew-relay.cjs the connectivity service. See [Deploying the connectivity service](connectivity-service.md)
@@ -402,6 +412,14 @@ office. It watches the lock rather than the child process because a second launc
 the first and exits at once. With neither browser installed it falls back to a console and the
 default browser. Set `CREW_APP_NO_WINDOW=1` to force that fallback, or `=headless` to also skip
 opening a browser.
+
+The `--serve` copy also starts a tray icon, `bin/crew-tray.py` on Linux (system Python, GObject and
+Ayatana AppIndicator, so it shows in StatusNotifierItem panels on Wayland too) or
+`bin/crew-tray.ps1` on Windows (Windows Forms). The helper prints one word a line: `ready`,
+`open` or `quit`. Once it has said `ready` the office no longer stops with its window; `open`
+opens a window and `quit` stops the office. If the helper cannot start, says nothing within
+eight seconds, or dies later, the office goes back to watching the window lock, so it never runs
+with no way to stop it. macOS has no helper yet. `CREW_APP_NO_TRAY=1` turns the tray off.
 
 ## Releases and updates
 

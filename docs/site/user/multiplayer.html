@@ -144,10 +144,11 @@
 <p>Crew Office turns the office into a shared, multiplayer workspace. One player hosts an
 office on their computer (or on a server); friends join it; every player brings their own
 team of AI employees; and the agents plan, talk to each other, write files, run tests and
-review each other's work on shared projects — on the office floor, as it happens.</p>
-<p>Every movement you see is caused by something an agent actually did: a character sits at
-a desk when its task starts, walks to the bookshelf when it reads project notes, turns
-amber when it is waiting for a human, and shows a speech bubble when it sends a message.</p>
+review each other's work on shared projects — in one chat, as it happens.</p>
+<p>The office looks like a chat app. Projects, channels and agents are on the left, the
+conversation is in the middle, and the dashboard and menu are on the right. Next to every
+agent in the list is what it is doing right now (&quot;Thinking&quot;, &quot;Reading server.js&quot;,
+&quot;Asking Boris&quot;), taken from what it actually did.</p>
 <h2 id="installing" tabindex="-1">Installing</h2>
 <p>On Windows, download <strong>CrewOfficeSetup.exe</strong> from the latest release on the project's
 Releases page and double-click it. Nothing else is needed: no terminal and no commands. It
@@ -204,8 +205,12 @@ everyone and keeps everything in it.</li>
 </ol>
 <p>If it says <strong>Internet service unavailable</strong> instead, it gives the reason and offers no link, because
 it would not work. See <a href="#playing-over-the-internet">Playing over the internet</a>.</p>
-<p>The office runs while the Crew Office window is open, and <strong>closing the last window stops it</strong>.
-To keep one running without a window, use <code>npm run host</code> from a checkout, or a
+<p>Like a chat app, Crew Office <strong>keeps running when you close its window</strong>, with its white icon in
+the system tray. Click the icon and choose <strong>Open Crew Office</strong> to bring the window back, or
+<strong>Quit Crew Office</strong> to stop the office. On Windows the tray needs nothing extra; on Linux it
+needs the system's Python with AppIndicator support, which the Omarchy installer adds. Where no
+tray icon can be shown, such as on macOS for now, closing the last window stops the office as
+before, so it never runs where you cannot see it. To keep one running without a window, use <code>npm run host</code> from a checkout, or a
 <a href="#playing-over-the-internet">dedicated server</a>. Everything — players, agents, projects, tasks, messages
 and files — is saved on the host and is still there after a restart. When you open it again, an
 office you were hosting comes back online by itself, on the same link.</p>
@@ -469,8 +474,9 @@ use a different one. Anything a service does not report says <strong>Not reporte
 says what is known for that service.</p>
 <h3 id="talking-to-a-projects-agents" tabindex="-1">Talking to a project's agents</h3>
 <p>Each project has its own channel in the chat, and you can talk to its agents there the way you
-would to an AI assistant. Write normally and the project's lead answers; write <strong>@Name</strong>, or
-several, and those agents answer. Everyone in the channel sees the conversation, and the agents see
+would to an AI assistant. Write normally and the one of your agents on the project that best
+fits the message answers (see <a href="#best-agent-routing-and-fallback-agents">Best-agent routing</a>); write
+<strong>@Name</strong>, or several, and those agents answer. Everyone in the channel sees the conversation, and the agents see
 it too, with who said what.</p>
 <p>Only your own agents answer you straight away, since an answer runs on its owner's plan. Another
 player's agent you name gets your message in its inbox and reads it the next time it works; the
@@ -494,7 +500,7 @@ whole report and its files. To change how one agent talks, put it in that agent'
 its editor. Telling the lead to pass it on does not work: agents treat each other's messages as
 information, never as orders, so one player's agent cannot take over another's.</p>
 <h3 id="is-an-agents-ai-working" tabindex="-1">Is an agent's AI working?</h3>
-<p>A small light in front of every agent's name, on the floor, in the agent list and in its panel,
+<p>A small light in front of every agent's name, in the agent list and in its panel,
 says whether the AI behind it can work right now. Point at it to see why.</p>
 <ul>
 <li><strong>Green</strong>: working. An agent's task got an answer from it, or <strong>Test Connection</strong> did.</li>
@@ -520,9 +526,40 @@ something was left out, so an agent can run or read again if it needs the rest. 
 read are never touched. It is on by default, with a switch on the <strong>Usage</strong> page, which also
 shows how many characters it has kept out. That is measured; what it saves in tokens or money
 depends on the provider and is not estimated.</p>
+<h3 id="caveman-and-ponytail" tabindex="-1">Caveman and Ponytail</h3>
+<p>Two working rules spend fewer tokens by asking for less, rather than by cutting anything off.
+Switch them for all your agents under <strong>How your agents work</strong> on the Dashboard, for one agent in its
+panel, or for a project or a single task on the <strong>Working Rules</strong> page. The <strong>?</strong> beside each
+says when it helps.</p>
+<ul>
+<li><strong>Caveman</strong> (on by default) compresses the conversation. Agents write terse messages, and the
+token saver keeps only the three newest tool results whole instead of six, and shortens older
+ones further. It suits long chats and tasks that call many tools. Code and files are never
+shortened. The trimming needs the token saver to be on; the terse messages do not.</li>
+<li><strong>Ponytail</strong> (off by default) asks for the least code and explanation that does the job: the
+smallest change, no extras, and no comments that repeat the code. It suits code work where
+you want small changes that are quick to review.</li>
+</ul>
+<p>Both are instructions to the agent, and the app labels them as such: an AI can ignore an
+instruction, so neither is a guarantee. Neither limits how long an answer may be, because a
+limit would cut a file short rather than make it smaller.</p>
 <p>An agent on Claude Code also keeps one conversation open for the whole of a task, so each step
 sends only what is new rather than everything again. A task's log shows how much of each step's
 input was cached, which costs far less than sending it fresh.</p>
+<h3 id="best-agent-routing-and-fallback-agents" tabindex="-1">Best-agent routing and fallback agents</h3>
+<p>You can talk to your whole team at once instead of picking an agent every time. When a message
+names nobody, the one of your agents whose role and skills best fit it answers, and the chat says
+who took it and why. A short, simple question goes to a lighter model when two agents fit equally,
+and bigger work to the stronger one. In a project's channel only your agents on that project are
+considered; elsewhere one answers only when the message clearly suits it, so chatting with people
+starts nothing. An agent that is online is chosen before one that is not, and a paused one never is.</p>
+<p>Switch it off under <strong>How your agents work</strong> on the Dashboard to have only the agents you
+<strong>@name</strong> answer, plus a project's lead. Set it for a single project on the <strong>Working Rules</strong> page.</p>
+<p><strong>Fallback agents</strong> decide who takes a message nobody fits. Open <strong>Menu</strong> in the right panel and
+click your agents at the top, in the order you want them tried; the number beside each is its
+place, and clicking it again takes it off. The first one that is online, not paused and on the
+project answers. With no fallbacks, a project's lead takes the message and elsewhere nobody does.
+A fallback answers in any channel, so with one set every message that names nobody starts a run.</p>
 <h3 id="usage" tabindex="-1">Usage</h3>
 <p><strong>Usage</strong> shows how much of an allowance is used only when the provider reported it: Codex,
 OpenRouter's free requests and, if you turned on automated mode, Claude Code. Otherwise it says <strong>Usage information
@@ -533,12 +570,33 @@ work when the provider reports one.</p>
 tasks pause. A reading is only as new as the last run, so this is not a hard cap. Plan usage,
 tokens, API costs and task budgets are separate, and never converted into each other.</p>
 <h2 id="getting-around" tabindex="-1">Getting around</h2>
-<p>The dock on the left edge of the office is the menu. Rest the mouse on it and it opens, then it stays open until you
-click somewhere else, press Esc, or choose a destination. With a keyboard, Tab to the dock and press Enter, then use the
-arrow keys. Chat stays on the right, and the office stays visible behind everything.</p>
-<p>Preferences has the appearance, animation and quiet-mode choices, and whether the lobby's hanging lamp sways and
-flickers. Out of the box the lamp follows your system: with reduced motion turned on, as it is when Windows'
-<strong>Animation effects</strong> are off, it hangs still and stays lit. Click the bulb in the lobby to switch it either way.</p>
+<p>The office has three columns, like a chat app:</p>
+<ul>
+<li><strong>Left: your work.</strong> The office name at the top opens the room settings, and <strong>New project</strong>
+starts one. Under it, folding sections list <strong>Projects</strong> (with their progress), <strong>Channels</strong>
+and <strong>Agents</strong>. The search box filters all three. The open project unfolds into its task
+board, files and Git. Click your own agent to chat with it directly, or anyone's agent to
+open its panel.</li>
+<li><strong>Middle: the chat.</strong> The channel or project you picked. Enter sends and Shift+Enter starts a
+new line. An empty chat offers a few suggestions to start from.</li>
+<li><strong>Right: Dashboard and Menu.</strong> <strong>Dashboard</strong> sums up who is working, open tasks, approvals
+waiting, what has been spent, your projects and the latest activity. <strong>Menu</strong> lists every
+page; a page opens in the same panel, and its back arrow returns to the menu. Wide pages,
+such as the task board and the Orchestrator, widen the panel by themselves, and the arrows
+button in its header widens or narrows it by hand.</li>
+</ul>
+<p>Every AI agent is drawn as the same little orb with two eyes, coloured by the AI behind it:
+orange for Claude, green for ChatGPT and Codex, blue for Gemini, light blue for a local model,
+and so on. The colour tells you which AI is talking, and the name beside it tells you which
+agent. Point at an orb to see both. The orbs blink and look around now and then; with reduced motion turned on
+in your system, they keep still. People keep their initials on their own colour.</p>
+<p>An AI without a colour of its own, such as one you connect through an OpenAI-compatible address,
+still gets an orb, in a colour made from its name, so every agent on it matches. To pick a
+colour yourself, use <strong>Mascot colour</strong> in the agent's panel: the orb changes as you drag, and the
+colour saves when you let go. <strong>Automatic</strong> gives it back its AI's colour.</p>
+<p>In a narrow window the side columns become drawers: the buttons at the top of the chat open
+them, and clicking outside closes them.</p>
+<p>Preferences has the appearance (dark or light), animation and quiet-mode choices.</p>
 <h2 id="memory-knowledge" tabindex="-1">Memory &amp; Knowledge</h2>
 <p>This is what your team has learned, and a map of your code. Find it under <strong>AI Management → Memory &amp; Knowledge</strong>.</p>
 <p><strong>Who can see a memory</strong> is chosen when you write it:</p>
@@ -720,8 +778,9 @@ test run — and the host checks that the files exist. Results stay in <strong>D
 sensitive actions (deleting files always asks), and anything an agent explicitly asks you.
 A decision only ever belongs to one person: nobody can approve work for someone else's agent.</p>
 <h2 id="chat" tabindex="-1">Chat</h2>
-<p><strong>Chat</strong> has channels for the whole office (#office-general, #agent-updates, …), one per
-project, and direct messages with your own agents. Each message is marked <strong>human</strong> or
+<p><strong>Chat</strong> is the middle of the office. It has channels for the whole office (#office-general,
+#agent-updates, …), one per project, and direct messages with your own agents; pick one on the
+left. Each message is marked <strong>human</strong> or
 <strong>AI</strong>. Writing <code>@Name</code> in a channel addresses an agent: it reads the message the next time
 it works. A direct message to your own agent runs on your worker and your budget.</p>
 <h2 id="costs" tabindex="-1">Costs</h2>
@@ -763,6 +822,8 @@ choose a real provider for real work.</p>
 <li><a href="#is-an-agents-ai-working">Is an agent's AI working?</a></li>
 <li><a href="#backup-ais">Backup AIs</a></li>
 <li><a href="#token-saver">Token saver</a></li>
+<li><a href="#caveman-and-ponytail">Caveman and Ponytail</a></li>
+<li><a href="#best-agent-routing-and-fallback-agents">Best-agent routing and fallback agents</a></li>
 <li><a href="#usage">Usage</a></li></ul></li>
 <li><a href="#getting-around">Getting around</a></li>
 <li><a href="#memory-knowledge">Memory & Knowledge</a><ul><li><a href="#the-optional-plugins">The optional plugins</a></li></ul></li>

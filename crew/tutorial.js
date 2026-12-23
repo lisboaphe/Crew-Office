@@ -12,8 +12,8 @@ const STEPS = [
     icon: '🏢', title: 'Welcome to Crew Office',
     lines: [
       'This is a shared office. Every player brings their own team of AI employees.',
-      'You give the office a project; the agents plan it, talk to each other, write the files, test and review them — and you watch it happen on the floor.',
-      'Nothing on the floor is pretend: every character movement is something an agent actually did.',
+      'You give the office a project; the agents plan it, talk to each other, write the files, test and review them — and you follow it all in one chat.',
+      'Projects, channels and agents are on the left, the conversation is in the middle, and the dashboard and menu are on the right.',
     ],
   },
   {
@@ -28,7 +28,7 @@ const STEPS = [
   {
     icon: '🤖', title: 'Build your AI team',
     lines: [
-      'Open the menu on the left, then AI Management → Agents → Add an agent. Give it a name, a role (Backend Developer, QA Engineer…), skills and instructions.',
+      'Open Menu on the right, then AI Management → Agents → Add an agent. Give it a name, a role (Backend Developer, QA Engineer…), skills and instructions.',
       'Pick the AI behind each agent: your ChatGPT plan (Sign in with ChatGPT, or the Codex app), your Claude plan (you run each task in your own Claude Code), a local model, or an API key. Mix them freely.',
       'Only you can change, pause or remove your agents — not even the office owner can.',
     ],
@@ -71,17 +71,17 @@ const STEPS = [
     show: 'approvals',
   },
   {
-    icon: '👀', title: 'Watch the office',
+    icon: '👀', title: 'See who is working',
     lines: [
-      'Agents sit at their desk and type while they work, and stroll about their room or go to the break area when they have nothing on.',
-      'The tag above each head says what it is doing right now: Thinking, Reading server.js, Asking Boris, Idle.',
-      'Speech bubbles are real messages between agents. Click any character to open its control panel.',
+      'The Agents list on the left shows what each agent is doing right now: Thinking, Reading server.js, Asking Boris, Idle.',
+      'Dashboard on the right sums it up: who is working, open tasks, approvals waiting and what has been spent.',
+      'Click your own agent to chat with it directly. Click anyone else’s to open its control panel.',
     ],
   },
   {
     icon: '🧭', title: 'Getting around',
     lines: [
-      'The dock on the left edge is the menu. Rest the mouse on it and it opens, and it stays open until you click somewhere else or press Esc.',
+      'The right panel switches between Dashboard and Menu. Every page opens there, and the back arrow returns to the menu. Wide pages widen the panel; the arrows button toggles it.',
       'The Orchestrator has its own guided tour, for drawing who does what and in what order. Find it on the Orchestrator page.',
       'Memory & Knowledge keeps what your team has learned and a map of your code, each switched on per project.',
     ],
@@ -90,9 +90,10 @@ const STEPS = [
   {
     icon: '💬', title: 'Chat, results and costs',
     lines: [
-      'Chat has a channel per project. Messages are marked human or AI. Write @Name to address an agent.',
+      'Every project has its own chat; pick it on the left. Messages are marked human or AI. Write @Name to address an agent; otherwise the project manager answers.',
       'Deliverables holds every file the agents produced, including the final SUMMARY.md.',
-      'Costs shows each agent’s spending against its budget. That’s it — have fun!',
+      'Costs shows each agent’s spending against its budget.',
+      'Two switches save tokens: Caveman keeps the conversation short, Ponytail keeps the code small. Find them on the Dashboard and in each agent’s panel; the ? beside each says when to use it. That’s it — have fun!',
     ],
     show: 'deliverables',
   },

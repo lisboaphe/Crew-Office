@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crew Office</title>
+  <!-- Absolute: this page is served for every path under /office/<code>. -->
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/png" href="/assets/icon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/crew/crew.css" />
+</head>
+<!-- A hosted office: projects on the left, the chat in the middle, the dashboard and menus on the
+     right. crew/overlay.js builds all of it from the office's state. -->
+<body class="cr cr-app-body">
+  <div id="cr-app-loading" class="cr-app-loading">Opening the office…</div>
+  <script type="module" src="/crew/overlay.js"></script>
+</body>
+</html>
