@@ -170,14 +170,6 @@ in a room.</p>
 <p>To see what a checkout resolves to:</p>
 <pre><code class="language-bash">node bin/aop-send.cjs --print-project    # office id, branch, redaction mode
 </code></pre>
-<h2 id="reception-loads-the-door-before-the-room" tabindex="-1">Reception loads the door before the room</h2>
-<p><code>src/wizard.js</code> imports nothing that draws, so the keycard field is live before three.js
-has been asked for. The scene is imported <strong>dynamically</strong> and faded in over a drawn office
-the page ships with, so if the scene fails to load the drawing stays and the door still
-works. See <code>src/scene/vignette.js</code>.</p>
-<p>That ordering is also the thing to remember when screenshotting reception: the vignette is
-a dynamic import, so it is not in a shutter-at-load screenshot. Same trap as
-<a href="prop-portraits.html">photographing a prop</a>.</p>
 <h2 id="read-next" tabindex="-1">Read next</h2>
 <ul>
 <li><a href="extending.html#add-a-source">Extending the office</a> — adding one</li>
@@ -194,7 +186,6 @@ a dynamic import, so it is not in a shutter-at-load screenshot. Same trap as
 <li><a href="#capabilities-are-feature-detected-never-named">Capabilities are feature-detected, never named</a></li>
 <li><a href="#a-mark-is-a-texture-so-currentcolor-cannot-help">A mark is a texture, so currentColor cannot help</a></li>
 <li><a href="#the-office-does-not-route-on-project-id-yet">The office does not route on project id yet</a></li>
-<li><a href="#reception-loads-the-door-before-the-room">Reception loads the door before the room</a></li>
 <li><a href="#read-next">Read next</a></li></ul></nav>
     </aside>
   </div>

@@ -35,7 +35,7 @@
 // excluded from the Apache-2.0 grant, per NOTICE.
 
 // src/rovo-mark.js and nothing heavier: this module is reachable from
-// debuglog.html, which never loads three.js. Its header has the whole reason.
+// debuglog.html, which loads nothing that draws the office. Its header has the whole reason.
 import { ROVO_SHAPES } from '../rovo-mark.js';
 import { node } from './dom.js';
 

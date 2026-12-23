@@ -1,7 +1,7 @@
 # The multiplayer layer
 
 How the shared office works: rooms, players, owner-side workers, the message bus, the
-task engine, and the bridge that makes the 3D office show what the agents are doing.
+task engine, and the bridge that makes the office show what the agents are doing.
 
 ## Shape
 
@@ -10,7 +10,7 @@ task engine, and the bridge that makes the 3D office show what the agents are do
  ────────────────            ─────────────────────────────────            ──────────────────────────────
  /crew lobby  ── HTTP ──▶    accounts, rooms, invites, roles              lib/crew-worker/main.cjs
  /office/<code>              SQLite: everything durable                   vault: the player's API keys
-   3D office ◀── AOP SSE ─   office bridge → per-room AOP bus             provider adapters (Anthropic SDK,
+   2D office ◀── AOP SSE ─   office bridge → per-room AOP bus             provider adapters (Anthropic SDK,
    overlay   ◀── crew SSE ─  realtime hub: presence + events                OpenAI-compatible, scripted)
              ── HTTP ──▶     message bus · projects · tasks · approvals   runner: model ⇄ tools loop
                              durable job queue (leases) ◀── claim ───────  local tools: sandbox, fetch,
@@ -36,7 +36,7 @@ behind NAT need no open port. Only the host must be reachable.
   ordinary authenticated request. The hub keeps a 500-event replay buffer per room and tells
   a client that fell further behind to `resync` (refetch the snapshot).
 - **Host-driven visuals through AOP.** `lib/crew/office.cjs` speaks the Agent Office
-  Protocol into each room's existing bus under harness `crew`. The 3D engine, reducer and
+  Protocol into each room's existing bus under harness `crew`. The reducer and the
   character behaviours are unchanged: `turn.start` puts work on a desk, a `search`/`knowledge`
   tool sends a character to the bookshelf, `permission.request` turns them amber, `turn.end`
   delivers. Speech bubbles and conversation lines have no AOP vocabulary, so they travel on
@@ -58,7 +58,7 @@ lib/crew/
   jobs.cjs         durable queue: idempotent enqueue, leases, retries, cancel
   work.cjs         projects, grants, tasks, planning, approvals, files, notes, scheduler
   host-tools.cjs   shared-state tools executed for workers, after permission checks
-  office.cjs       backend events → AOP → the 3D office
+  office.cjs       backend events → AOP → the 2D office
   api.cjs          HTTP routes (browser and worker)
   catalog.cjs      permissions, tools, states, prices — shared with workers
   crash.cjs        crash logs (redacted)

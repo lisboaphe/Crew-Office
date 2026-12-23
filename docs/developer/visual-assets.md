@@ -31,10 +31,9 @@ and published under Apache-2.0 like the rest of the tree.
 |---|---|---|
 | Spot illustrations | `assets/airmail.svg`, `assets/arrivals.svg`, `assets/breather.svg`, `assets/curiosity.svg` | Hand-authored flat illustrations: a paper plane, a reception scene, a mug, a telescope |
 | UI theme | `assets/ui-theme.css` | Hand-authored CSS custom properties, with the project's own colour values |
-| In-house source glyphs | `src/ui/marks.js` — `cursorMark`, `testDataMark`, `museMark`, `plusMark` | Original geometry: a cursor chevron, a die, a laptop wearing headphones, a plus. Not any vendor's logo. Cursor's tile is deliberately an original glyph rather than Cursor's mark. The Muse glyph survives for the 3D name-tag and the debug log; the 2D chrome shows the portrait below |
+| In-house source glyphs | `src/ui/marks.js` — `cursorMark`, `testDataMark`, `museMark`, `plusMark` | Original geometry: a cursor chevron, a die, a laptop wearing headphones, a plus. Not any vendor's logo. Cursor's tile is deliberately an original glyph rather than Cursor's mark. The Muse glyph survives for the debug log; the 2D chrome shows the portrait below |
 | Muse source portrait | `assets/muse-avatar.jpg` | The contributor's assistant avatar portrait, supplied to identify the Muse source. A source record's `image` field swaps it in for the vector mark in 2D chrome — picker, badge, switcher and rows — via `sourceVisual` in `src/ui/marks.js` |
-| The room, and every prop in it | `src/scene/`, `src/plan/` | Original geometry, apart from the two brand-mark standees in §3 |
-| Scene renders and screenshots | `docs/images/**` | Own renders and own screenshots — except the four in §5, which reproduce a mark |
+| Renders and screenshots | `docs/images/**` | Own renders and own screenshots — except the four in §5, which reproduce a mark |
 
 ## 2. Third-party artwork under a licence that permits redistribution
 
@@ -68,9 +67,9 @@ Jira logomark is a mark lifted out of an attribution lockup.
 | Asset | Where | Source | Release basis |
 |---|---|---|---|
 | **Rovo logomark** (picker tile) | `src/ui/marks.js` — `rovoMark`, built from `ROVO_SHAPES` in `src/rovo-mark.js` | Atlassian's own Rovo mark: the four-facet hexagon in four Atlassian brand colours (`#1868db`, `#bf63f3`, `#fca700`, `#82b536`). The polygon geometry is the very points the standee below is extruded from, turned into 2D SVG paths, so the tile and the statue are one artwork and cannot drift apart | Approved by Atlassian Brand for use in this repository. Excluded from the grant |
-| **Four-facet diamond standee** (was the Rovo logomark) | `src/rovo-mark.js` — `ROVO_SHAPES`, extruded by `src/scene/standees.js`; portrait at `docs/images/objects/rovoLogo.png` | Original to this fork; replaces the Atlassian mark, which NOTICE excludes from the grant | Apache-2.0, as the rest of this repository |
-| **Hexagon badge standee** (was the Atlassian logo) | `src/scene/standees.js` — `ACE_SHAPES`; portrait at `docs/images/objects/aceLogo.png` | Original to this fork | Apache-2.0 |
-| **Three-bar board glyph** (was the Jira logomark) on the kanban board texture | `src/scene/kanban.js` — `KB_LOGO_GLYPH_D`; portrait at `docs/images/objects/kanbanBoard.png` | Original to this fork | Apache-2.0 |
+| **Four-facet diamond standee** (was the Rovo logomark) | Portrait at `docs/images/objects/rovoLogo.png`. The 3D standee it was rendered from has been removed | Original to this fork; replaces the Atlassian mark, which NOTICE excludes from the grant | Apache-2.0, as the rest of this repository |
+| **Hexagon badge standee** (was the Atlassian logo) | Portrait at `docs/images/objects/aceLogo.png`. The 3D standee has been removed | Original to this fork | Apache-2.0 |
+| **Three-bar board glyph** (was the Jira logomark) on the kanban board texture | Portrait at `docs/images/objects/kanbanBoard.png`. The 3D board has been removed | Original to this fork | Apache-2.0 |
 | **Claude Spark** (picker tile) | `src/ui/marks.js` — `claudeMark` | Anthropic press kit, `Claude logos/3 Claude Spark/SVG/Claude Spark - Clay.svg`, from <https://www.anthropic.com/press-kit> | **No permission from Anthropic is held.** Retained on the project owner's decision, accepting that a take-down request would be complied with. Excluded from the grant |
 | **OpenAI Blossom** (picker tile, standing in for Codex) | `src/ui/marks.js` — `codexMark` | OpenAI logo kit, `OpenAI-logos/SVGs/OAI_OpenAI-Blossom_Black.svg`, from <https://openai.com/brand> | **No permission from OpenAI is held.** Retained on the same basis as the Spark. Excluded from the grant |
 
@@ -101,23 +100,16 @@ UI and the documentation to say which agent an office can listen to, and nothing
 ## 5. Images that reproduce a mark
 
 Renders and screenshots inherit the basis of whatever they depict, so these four are
-tracked against the assets in §3 rather than as first-party artwork. **Regenerate them
-whenever a mark or a standee changes**, and note the object portraits are runtime app
-assets as well as documentation: `src/editor/kit-menu.js` fetches them live for the
-editor's add-item menu.
+tracked against the assets in §3 rather than as first-party artwork. The three object
+portraits were rendered from the 3D office, which has been removed, so they can no longer
+be regenerated; they stay because NOTICE names them.
 
-| Image | What it reproduces | How to regenerate |
-|---|---|---|
-| `docs/images/objects/rovoLogo.png` | The Rovo standee | `npm run portrait -- --id=rovoLogo` |
-| `docs/images/objects/aceLogo.png` | The Atlassian logo standee | `npm run portrait -- --id=aceLogo` |
-| `docs/images/objects/kanbanBoard.png` | The Jira logomark | `npm run portrait -- --id=kanbanBoard` |
+| Image | What it reproduces |
+|---|---|
+| `docs/images/objects/rovoLogo.png` | The Rovo standee |
+| `docs/images/objects/aceLogo.png` | The Atlassian logo standee |
+| `docs/images/objects/kanbanBoard.png` | The Jira logomark |
 
-The scene renders under `docs/images/{looks,looks2,looks3,variety,maps,buildings,generated}/`
-are a separate question, because `src/scene/props.js` puts both standees on a window sill
-and so an interior render can contain one. Screening them all for the standees' own facet
-colours finds them at a handful of pixels each, behind sill planting, never legible as a
-mark — so they are treated as first-party renders. Re-screen after any standee change
-rather than assuming that holds.
 
 ## 6. Not shipped
 
@@ -127,7 +119,7 @@ Recorded so the question does not have to be re-asked.
   `.dockerignore`, and tracked in no distribution.
 - **User-uploaded avatars** — supplied by an operator at runtime and served back to their
   own office. Not a project asset; covered by the hosted service's own terms.
-- **`vendor/three/`, `vendor/color-name-list/`** — code, not artwork. See
+- **`vendor/color-name-list/`** — code, not artwork. See
   `third-party/inventory.json`.
 
 ## 7. Crew Office's own art

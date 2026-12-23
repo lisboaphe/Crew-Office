@@ -9,7 +9,7 @@ export default [
   {
     ignores: [
       'node_modules/',
-      'vendor/',        // three.js, vendored verbatim
+      'vendor/',        // third-party code, vendored verbatim
       'dist/',
       // Generated distribution artifacts, for the same reason as dist/: every file in
       // them is a byte-identical copy of one that is linted where it lives, and the

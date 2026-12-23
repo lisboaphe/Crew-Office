@@ -84,9 +84,8 @@ Nothing serves a clone, so it is gitignored and rebuilt on every push. Publishin
 
 `RUNTIME` in the packer is the list, and it is a small fraction of `bin/`: the hook
 entry point, the Node launcher, the adapter, `aop-core.cjs`, the mappers the host
-actually needs, `hooks/hooks.json` and the logo. The office generators, the probe and the
-screenshot tools are a contributor's toolkit and several of them import the vendored
-three.js — none of that belongs on a stranger's machine.
+actually needs, `hooks/hooks.json` and the logo. The rest is a contributor's toolkit, and
+none of it belongs on a stranger's machine.
 
 Each artifact also carries three generated files:
 
@@ -106,7 +105,7 @@ static check and dies on its first hook.
 ### The notices it does *not* carry
 
 `THIRD_PARTY_NOTICES.txt` is not in either artifact, and that is deliberate. It is the
-*browser application's* notices — the vendored 3D library and the colour table — and its
+*browser application's* notices — the colour table — and its
 own first paragraph says as much: "These notices apply to those components only and do not
 license this project, its fonts, logos or artwork." None of that software is in a plugin
 artifact, so shipping a file of notices for it would be misleading rather than thorough.

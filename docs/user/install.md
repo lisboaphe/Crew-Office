@@ -10,7 +10,7 @@ sharing a URL with anybody.
 ## What you need
 
 - **Node 24 or newer.** That is the whole list. There is no build step, no bundler, and
-  the app itself has no dependencies — three.js ships inside the download.
+  the app itself has no dependencies — everything it needs ships inside the download.
 - **The files.** Grab the repository from
   [GitHub](https://github.com/atlassian-labs/roving-office) — clone it, or
   download it as an archive and unpack it. Either is fine; nothing here needs `git` to
@@ -73,5 +73,5 @@ node server.cjs 8081
   sessions in there instead of invented ones.
 
 Want to change how the office works? That is the
-[developer documentation](../developer/getting-the-code.md), which covers the tests, the
-scene probe and the traps.
+[developer documentation](../developer/getting-the-code.md), which covers the tests and the
+traps.

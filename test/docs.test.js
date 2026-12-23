@@ -264,7 +264,7 @@ test('llms.txt links the Markdown, and every link resolves', () => {
   // pattern decides what counts reports green over the case it exists for.
   const links = [...index.matchAll(/\]\((https:\/\/therovingoffice\.com[^)]*)\)/g)]
     .map(([, url]) => url.replace('https://therovingoffice.com', ''))
-  assert.ok(links.length > 50, `expected the whole documentation set, got ${links.length}`)
+  assert.ok(links.length > 40, `expected the whole documentation set, got ${links.length}`)
 
   // The standalone HTML viewers, taken from the sidebar rather than listed again here.
   const standalone = new Set(
@@ -407,9 +407,13 @@ test('llms.txt is shaped the way the convention expects', () => {
     lines.slice(0, 6).some((line) => line.startsWith('> ')),
     'carries a blockquote summary near the top',
   )
-  assert.ok(
-    lines.some((line) => line === '## Optional'),
-    'uses the Optional heading the convention reserves for what can be skipped',
+  // `## Optional` is written only when the sidebar lists standalone HTML pages, and it
+  // lists none since the 3D galleries were removed. If one comes back, it goes there.
+  const hasStandalone = Object.values(NAV).flatMap((groups) => groups.flatMap((g) => g.pages))
+    .some((page) => page.external && !page.site && page.url !== '/agent-setup/')
+  assert.equal(
+    lines.some((line) => line === '## Optional'), hasStandalone,
+    'uses the Optional heading the convention reserves for what can be skipped, and only then',
   )
   // Every link absolute: a model handed this file has no base to resolve against.
   const relative_ = lines.filter((line) => /^- \[[^\]]*\]\((?!https:\/\/)/.test(line))

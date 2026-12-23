@@ -98,9 +98,8 @@ const DEFAULT_BASE_URL = 'https://therovingoffice.com';
  *
  * Listed rather than globbed for the same reason the OpenClaw packer lists its files: a
  * stray scratch file in `bin/` must not be able to end up inside something we publish.
- * This is deliberately a fraction of `bin/` — the office generators, the probe and the
- * screenshot tools are a contributor's toolkit and have no business on a stranger's
- * machine, and several of them import the vendored three.js.
+ * This is deliberately a fraction of `bin/` — the rest is a contributor's toolkit and has
+ * no business on a stranger's machine.
  *
  * The paths are the checkout's own, so every file in an artifact is byte-identical to
  * the file it came from and an artifact can be reviewed by diffing it against `bin/`.
@@ -127,7 +126,7 @@ const RUNTIME = [
  * instead, and picks the file up the moment it lands.
  *
  * `THIRD_PARTY_NOTICES.txt` is deliberately **not** on this list, even though it exists.
- * It is the *browser application's* notices — three.js and the colour table — and its own
+ * It is the *browser application's* notices — the colour table — and its own
  * first paragraph says so: "These notices apply to those components only and do not
  * license this project, its fonts, logos or artwork." None of those components is in
  * either artifact, which `auditDependencies` below asserts rather than assumes. A file

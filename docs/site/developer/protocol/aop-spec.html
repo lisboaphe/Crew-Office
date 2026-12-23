@@ -130,9 +130,9 @@
     <main id="doc" class="doc">
       <h1 id="agent-office-protocol-aop-v0" tabindex="-1">Agent Office Protocol (AOP) v0</h1>
 <p><strong>Status:</strong> draft · <strong>Version string:</strong> <code>&quot;0.1&quot;</code> · <strong>Audience:</strong> anyone writing an adapter that feeds live agent activity into Crew Office.</p>
-<p>AOP is the wire format between an <strong>agentic harness</strong> (Claude Code, Rovo CLI, Codex CLI, OpenClaw, anything else) and the <strong>office</strong> — the 3D diorama that turns that activity into characters walking to desks, hitting the bookshelf, and dropping work in the outbox.</p>
-<p>The office already has an internal event vocabulary (<code>spawn</code>, <code>status</code>, <code>job</code>, <code>research</code>, <code>activity</code>, <code>dispatch</code>, <code>exit</code> — see <code>src/agents/AgentManager.js</code>). Those are <em>stage directions</em>, deliberately shaped for the scene. AOP is the layer above: <strong>what actually happened in the harness</strong>, described in harness-neutral terms. The office reduces AOP events into stage directions. Adapters never emit stage directions directly, so an adapter never has to know what a bookshelf is.</p>
-<pre><code>harness ──hook/stream──▶ adapter ──AOP──▶ ingest ──SSE──▶ browser ──▶ AgentManager
+<p>AOP is the wire format between an <strong>agentic harness</strong> (Claude Code, Rovo CLI, Codex CLI, OpenClaw, anything else) and the <strong>office</strong> — the 2D office that turns that activity into characters at desks, at the bookshelf, and posting finished work.</p>
+<p>The office already has an internal event vocabulary (<code>spawn</code>, <code>status</code>, <code>job</code>, <code>research</code>, <code>activity</code>, <code>dispatch</code>, <code>exit</code> — see <code>src/agents/office-state.js</code>). Those are <em>stage directions</em>, deliberately shaped for the office. AOP is the layer above: <strong>what actually happened in the harness</strong>, described in harness-neutral terms. The office reduces AOP events into stage directions. Adapters never emit stage directions directly, so an adapter never has to know what a bookshelf is.</p>
+<pre><code>harness ──hook/stream──▶ adapter ──AOP──▶ ingest ──SSE──▶ browser ──▶ OfficeState
    (Claude Code)          (thin)          (server.cjs)     (AopSource)   (stage directions)
 </code></pre>
 <h2 id="1-design-rules" tabindex="-1">1. Design rules</h2>
@@ -487,7 +487,7 @@ spec may send a URL, and dropping its events would be worse than reading them.</
 <li><strong>&quot;One room for everything&quot;</strong> — set <code>ROVING_OFFICE_SCENE=all</code> in the environment and the adapter stamps <code>scene: &quot;all&quot;</code> on every event, collapsing every repo into a single office.</li>
 </ul>
 <h3 id="344-capacity" tabindex="-1">3.4.4 Capacity</h3>
-<p>The room is authored with <strong>5 desks</strong> (<code>DESKS</code> in <code>src/layout.js</code>), and can be given more in the furniture editor. Real usage overruns whatever it has, so seating degrades in a fixed order:</p>
+<p>A receiver that seats agents has some fixed number of places — the reference office was drawn with <strong>5 desks</strong>. Real usage overruns whatever it has, so seating should degrade in a fixed order:</p>
 <table>
 <thead>
 <tr>
@@ -1145,7 +1145,7 @@ the sniffed type and <code>X-Content-Type-Options: nosniff</code>.</p>
 1 s budget of §5.6 and does not need to: send events immediately, upload alongside, and name
 the picture on the next event that goes out.</p>
 <h2 id="6-reduction-aop-stage-directions" tabindex="-1">6. Reduction: AOP → stage directions</h2>
-<p>Normative mapping from AOP to the internal <code>AgentManager</code> events, so every adapter behaves identically on screen.</p>
+<p>Normative mapping from AOP to the internal <code>OfficeState</code> events, so every adapter behaves identically on screen.</p>
 <table>
 <thead>
 <tr>

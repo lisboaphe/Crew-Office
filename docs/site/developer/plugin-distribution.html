@@ -220,9 +220,8 @@ reason it is wrong above.</p>
 <h2 id="what-is-in-an-artifact-and-what-is-not" tabindex="-1">What is in an artifact, and what is not</h2>
 <p><code>RUNTIME</code> in the packer is the list, and it is a small fraction of <code>bin/</code>: the hook
 entry point, the Node launcher, the adapter, <code>aop-core.cjs</code>, the mappers the host
-actually needs, <code>hooks/hooks.json</code> and the logo. The office generators, the probe and the
-screenshot tools are a contributor's toolkit and several of them import the vendored
-three.js — none of that belongs on a stranger's machine.</p>
+actually needs, <code>hooks/hooks.json</code> and the logo. The rest is a contributor's toolkit, and
+none of it belongs on a stranger's machine.</p>
 <p>Each artifact also carries three generated files:</p>
 <ul>
 <li><strong><code>FILES.json</code></strong> — every other file with its size, mode and SHA-256. This is the
@@ -239,7 +238,7 @@ mistake <code>--verify</code> exists to catch: an artifact missing a required mo
 static check and dies on its first hook.</p>
 <h3 id="the-notices-it-does-not-carry" tabindex="-1">The notices it does <em>not</em> carry</h3>
 <p><code>THIRD_PARTY_NOTICES.txt</code> is not in either artifact, and that is deliberate. It is the
-<em>browser application's</em> notices — the vendored 3D library and the colour table — and its
+<em>browser application's</em> notices — the colour table — and its
 own first paragraph says as much: &quot;These notices apply to those components only and do not
 license this project, its fonts, logos or artwork.&quot; None of that software is in a plugin
 artifact, so shipping a file of notices for it would be misleading rather than thorough.</p>

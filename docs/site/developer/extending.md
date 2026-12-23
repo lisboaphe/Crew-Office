@@ -1,60 +1,15 @@
 # Extending the office
 
-Four recipes, each ending in a working thing. They share one shape, because the
+Two recipes, each ending in a working thing. They share one shape, because the
 codebase does: **a data file owns what exists, a registry owns how it is built,
 and import-time checks weld the two together** — forget one half and the first
 run tells you, loudly, instead of a click failing quietly. `src/data/sources.js`
-is the original of the pattern; the props and the outlooks follow it.
+is the original of the pattern.
 
-Every recipe ends the same way: `npm test`, the probe, and a look at the scene
+Every recipe ends the same way: `npm test`, and a look at the office
 ([developing.md](developing.md) has the loop). Docs update in the same PR as the
 change — this repo's documentation is accurate because that is a rule, not a
 hope.
-
-## Add a prop
-
-A prop is one file carrying its geometry and, where the common mounting pattern
-is not enough, its own way of being put into the room.
-
-1. **Build it** — `src/scene/props/<kind>.js`, exporting `build<Kind>()`. Raise
-   it at its own origin, facing +z, feet on the floor, using the helpers in
-   `scene/build.js` (`box`, `cyl`, `group`, `put`, `mat`, `footY`). Look at
-   `bin.js` for the minimal shape and `mailbox.js` for a prop with behaviour.
-   If agents interact with it, return `{ obj, handle }` and give the handle the
-   methods the agent layer will drive.
-2. **Register it** — one line in `src/scene/props/index.js`. Add a `mount` only
-   if the common pattern (build, face the approach point, register the handle
-   under the kind's name) is not enough.
-3. **Declare it to the layout** — one entry in the kind table in
-   `src/layout.js` (`STATION_KINDS` or `FURNITURE_KINDS`): its label, how many
-   the room may hold, and the floor it blocks as half-extents in its own axes.
-   That entry is what the editor's Add menu, the nav grid and the sync
-   machinery read.
-4. **Photograph it** — an entry in `scene/catalogue.js`, so it appears in
-   the [Item Library](../item-movements.html) (`npm run portrait` rewrites the stills).
-
-Forget 1, 2 or 3 and the registry throws at first import; forget 4 and
-`test/scene-catalogue.test.js` fails. That is the whole safety story: you
-cannot add half a prop.
-
-## Add a building or an outlook
-
-A **building** is a `BUILDINGS` entry in `src/projects.js` — storeys below,
-walls, roof, which outlook is outside — and most new buildings are only that:
-data, no code. The pieces it composes live in `scene/building.js`.
-
-An **outlook** — a new world outside the windows — is the registry one level up:
-
-1. **Build it** — a module in `src/scene/outlooks/`, exporting its definition:
-   `{ id, label, aerial, ground(season), build(g, ctx) }`. The shared kit
-   (trees, lamps, cars, the seeded RNG that keeps rebuilds still) is
-   `outlooks/streetscape.js`; `street.js` is the worked example.
-2. **Register it** — one line in `outlooks/index.js`.
-3. **Name its mode** — one string in `OUTSIDE_MODES` in `projects.js`, which is
-   what a theme or a `BUILDINGS` entry points at.
-
-The registry validates both ways at import, and `npm run map` renders every
-theme's whole city so you can see what you built from above.
 
 ## Add a source
 
@@ -63,10 +18,8 @@ A source fills an office with agents. The six that exist are declared in
 list — none of them know the roster.
 
 1. **Declare it** — a record in `SOURCES`: `id`, `label`, `blurb`, `accent`,
-   a `mark` (inline SVG in `ui/marks.js`), `kind`, and a `create(ctx)` factory.
-   An `image` field (a static-asset path) optionally swaps a portrait in for the
-   mark in 2D chrome — picker, badge, switcher and rows — while the 3D name-tag
-   keeps the vector mark.
+   a `mark` (inline SVG in `ui/marks.js`), `kind`, and a `create(ctx)` factory. An `image` field (a static-asset path) optionally swaps a portrait in for the
+   mark in the chrome — picker, badge, switcher and rows.
 2. **Implement it** — a class with the `AgentSource` shape (`start(onEvent)`,
    `stop()`, optional capabilities like `sendJob`). For a live harness that
    speaks AOP, `AopSource` already is the implementation — a new AOP harness is
@@ -77,7 +30,7 @@ list — none of them know the roster.
 
 The events a source emits are the office's own vocabulary — `spawn`, `status`,
 `job`, `research`, `dispatch`, `exit` — documented at the top of
-`agents/AgentManager.js`. Capabilities are feature-detected, never named: a
+`agents/office-state.js`. Capabilities are feature-detected, never named: a
 source that implements `sendJob` gets the **T** key, and nothing downstream
 ever asks what kind of source it is talking to.
 

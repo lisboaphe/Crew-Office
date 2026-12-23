@@ -44,7 +44,7 @@
     "codex-plugin-marketplace": "The same allowlist with the Codex manifest and both mappers, emitted as a complete Codex marketplace tree (plugins/codex, gitignored) for publication to a public Git repository that does not yet exist. Same payload properties as claude-plugin-archive.",
     "codex-local-marketplace": "bin/aop-codex-install.cjs stageMarketplace copies bin, hooks, plugin manifests, package.json, README and an optional project LICENSE. No npm packages, colour table, fonts or brand assets are copied. Node is supplied by the user.",
     "openclaw-tarball": "bin/aop-openclaw-pack.cjs allowlist: first-party plugin modules and two first-party adapter modules only; Node builtins, no bundled npm packages or visual assets. OpenClaw and Node are host prerequisites. No third-party notice applies to the current payload.",
-    "hosted-app": "Dockerfile.fly copies src, lib, assets, vendor, generated docs, images and examples. THIRD_PARTY_NOTICES.txt contains the bundled colour-data and font licenses; vendor retains originals. npm development tools are not copied.",
+    "hosted-app": "Dockerfile.fly copies src, lib, assets, vendor, generated docs and images. THIRD_PARTY_NOTICES.txt contains the bundled colour-data and font licenses; vendor retains originals. npm development tools are not copied.",
     "docs-site": "Generated docs/site contains authored HTML/CSS/JS and copies of the two OFL fonts, their licences and the theme CSS, plus llms.txt — a first-party index written by bin/gen-llms-txt.mjs from docs/_nav.mjs and the pages' own opening lines — and a Markdown copy of every built page, written by bin/gen-docs-markdown.mjs from the same first-party sources with outward links redirected to the repository. Neither carries third-party content. Eleventy and its npm dependencies execute at build time and are not bundled as libraries. Screenshots can reproduce the app's brand assets.",
     "fly-container": "Application payload plus the dynamically resolved node:24-slim image. A release needs the actual image digest, Node version, OS/package inventory and retained base-image notices. This source inventory does not claim to be an image SBOM.",
     "ci": ".github/workflows/ci.yml runs verification only, on the GitHub-hosted ubuntu-latest runner with Node 24 and Node 26 supplied by actions/setup-node. It installs no deployment tooling and holds no credential. These build tools are not bundled in application artifacts, and exact runner image versions are not pinned here.",
@@ -53,11 +53,11 @@
   "distributionRecipes": [
     {
       "path": "Dockerfile.fly",
-      "sha256": "15fb9675658e48d76ff10dbe92255e99065346da3b8a84aa68949ed6f6353dc1"
+      "sha256": "cd5be8667597e45d2a734f715b11bd26e47a8cdc77ed6ba20e7fe559faadc00a"
     },
     {
       "path": ".dockerignore",
-      "sha256": "ff3860caedc16d9d6c8acce4653b00af5a946abbf1b1bc04f05b05e1a9b5e796"
+      "sha256": "103e3f44addeba598f0b36ee1244229a7b0053ab1d4891f59c05d4b3e4f0fd6c"
     },
     {
       "path": "bin/aop-codex-install.cjs",
@@ -69,7 +69,7 @@
     },
     {
       "path": "bin/aop-plugin-pack.cjs",
-      "sha256": "1b9f09ada83f70a46ea228b4bc5a5187b99387060a1e79089a57f7e90b7f39d9"
+      "sha256": "37784b56e0fefd1a33a4b621775a7a5cba6b59b10e6dde8c7b74e73bdbbcff10"
     },
     {
       "path": "bin/lib/zip.cjs",
@@ -77,7 +77,7 @@
     },
     {
       "path": "eleventy.config.mjs",
-      "sha256": "8aa0725df8f8a8432fa8f1933ae7ca09cf2a3dabc8769fcf79b561c3aa509cb5"
+      "sha256": "f86f8999677f8576b262cf2ca936808bae801bd00e3e44ad29d6d375fdbcd604"
     },
     {
       "path": "bin/gen-llms-txt.mjs",
@@ -93,7 +93,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "7f14f971a684aefbf9e84fa8bf31df8a89265801fa60101c7de92b6b84f51fd6"
+      "sha256": "20279590dd961e2403533169f4bfab76163aa8ac1b7097271d03ef41a90d7532"
     },
     {
       "path": ".github/workflows/deploy.yml",
@@ -155,7 +155,7 @@
       "paths": [],
       "licenseFiles": [],
       "distributions": [],
-      "review": "Retired: this artwork no longer ships in any distribution. It was byte-verified as copied from UXWing, whose published terms prohibit redistribution and sublicensing however the underlying marks are licensed, so vendor permission could not have rescued these files. src/ui/marks.js now carries each vendor's own official asset for Claude, Codex and OpenClaw; see the claude-mark, codex-mark and openclaw-artwork entries. The Rovo mark is the exception, and neither of its two forms is one of these retired files: both the standee extruded by src/scene/standees.js and the picker tile drawn by src/ui/marks.js are the same four polygons in src/rovo-mark.js, traced from UXWing's rendering of the four-facet Rovo mark, whose brand colours UXWing took from Atlassian rather than authored -- see the atlassian-rovo-standee and rovo-mark entries. Kept as a row rather than deleted so the inventory records what was removed and why.",
+      "review": "Retired: this artwork no longer ships in any distribution. It was byte-verified as copied from UXWing, whose published terms prohibit redistribution and sublicensing however the underlying marks are licensed, so vendor permission could not have rescued these files. src/ui/marks.js now carries each vendor's own official asset for Claude, Codex and OpenClaw; see the claude-mark, codex-mark and openclaw-artwork entries. The Rovo mark is the exception, and it is not one of these retired files: the picker tile drawn by src/ui/marks.js is the four polygons in src/rovo-mark.js, traced from UXWing's rendering of the four-facet Rovo mark, whose brand colours UXWing took from Atlassian rather than authored -- see the rovo-mark entry. Kept as a row rather than deleted so the inventory records what was removed and why.",
       "files": [],
       "licenseEvidence": []
     },
@@ -185,7 +185,7 @@
         },
         {
           "path": "src/ui/marks.js",
-          "sha256": "bdc6bd0c09060113e968c2a8178c5f4f1a14da82c27f78f2c69bbde147545999"
+          "sha256": "0392765fcba0ce228e62ce45696cd70800928fb1cddcf259cb34abc101e9093c"
         }
       ],
       "licenseEvidence": []
@@ -210,7 +210,7 @@
       "files": [
         {
           "path": "src/ui/marks.js",
-          "sha256": "bdc6bd0c09060113e968c2a8178c5f4f1a14da82c27f78f2c69bbde147545999"
+          "sha256": "0392765fcba0ce228e62ce45696cd70800928fb1cddcf259cb34abc101e9093c"
         }
       ],
       "licenseEvidence": []
@@ -235,7 +235,7 @@
       "files": [
         {
           "path": "src/ui/marks.js",
-          "sha256": "bdc6bd0c09060113e968c2a8178c5f4f1a14da82c27f78f2c69bbde147545999"
+          "sha256": "0392765fcba0ce228e62ce45696cd70800928fb1cddcf259cb34abc101e9093c"
         }
       ],
       "licenseEvidence": []
@@ -264,7 +264,7 @@
       "files": [
         {
           "path": "src/ui/marks.js",
-          "sha256": "bdc6bd0c09060113e968c2a8178c5f4f1a14da82c27f78f2c69bbde147545999"
+          "sha256": "0392765fcba0ce228e62ce45696cd70800928fb1cddcf259cb34abc101e9093c"
         }
       ],
       "licenseEvidence": [
@@ -460,7 +460,7 @@
       "files": [
         {
           "path": ".github/workflows/ci.yml",
-          "sha256": "7f14f971a684aefbf9e84fa8bf31df8a89265801fa60101c7de92b6b84f51fd6"
+          "sha256": "20279590dd961e2403533169f4bfab76163aa8ac1b7097271d03ef41a90d7532"
         },
         {
           "path": ".github/workflows/deploy.yml",
@@ -468,7 +468,7 @@
         },
         {
           "path": "Dockerfile.fly",
-          "sha256": "15fb9675658e48d76ff10dbe92255e99065346da3b8a84aa68949ed6f6353dc1"
+          "sha256": "cd5be8667597e45d2a734f715b11bd26e47a8cdc77ed6ba20e7fe559faadc00a"
         }
       ],
       "licenseEvidence": []

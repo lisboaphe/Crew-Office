@@ -44,7 +44,7 @@ it across:
 node bin/aop-connect.cjs <url> --office ABCD-1234 --token <write-token>
 ```
 
-Now open the office URL and give an agent something to do. People should walk in within a
+Now open the office URL and give an agent something to do. People should turn up within a
 second or two. An office made this way starts out watching the live harnesses rather than
 Test Data, because connecting a machine and then finding invented agents in the room is a
 half-finished job.
@@ -128,7 +128,7 @@ Take it off with **Remove** in the same dialog.
 ## Close an office when the link has gone too far
 
 **Close this office** is the one action that revokes everything at once: the link, every
-person currently watching, the rooms and their furniture, the event history, and every
+person currently watching, the rooms, the event history, and every
 machine posting into it. The button asks once, and the second click does it.
 
 One thing is genuinely surprising and worth reading twice. **A closed office does not
@@ -176,5 +176,5 @@ costs, plainly:
 > redaction.
 
 **A hosted office is a demonstration, not a filing cabinet.** It does not reliably
-remember offices, scenes or furniture across a redeploy. If you want a room that keeps
+remember offices, scenes across a redeploy. If you want a room that keeps
 what you gave it, run one [on your own machine](install.md).

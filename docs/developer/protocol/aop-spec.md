@@ -2,12 +2,12 @@
 
 **Status:** draft · **Version string:** `"0.1"` · **Audience:** anyone writing an adapter that feeds live agent activity into Crew Office.
 
-AOP is the wire format between an **agentic harness** (Claude Code, Rovo CLI, Codex CLI, OpenClaw, anything else) and the **office** — the 3D diorama that turns that activity into characters walking to desks, hitting the bookshelf, and dropping work in the outbox.
+AOP is the wire format between an **agentic harness** (Claude Code, Rovo CLI, Codex CLI, OpenClaw, anything else) and the **office** — the 2D office that turns that activity into characters at desks, at the bookshelf, and posting finished work.
 
-The office already has an internal event vocabulary (`spawn`, `status`, `job`, `research`, `activity`, `dispatch`, `exit` — see `src/agents/AgentManager.js`). Those are *stage directions*, deliberately shaped for the scene. AOP is the layer above: **what actually happened in the harness**, described in harness-neutral terms. The office reduces AOP events into stage directions. Adapters never emit stage directions directly, so an adapter never has to know what a bookshelf is.
+The office already has an internal event vocabulary (`spawn`, `status`, `job`, `research`, `activity`, `dispatch`, `exit` — see `src/agents/office-state.js`). Those are *stage directions*, deliberately shaped for the office. AOP is the layer above: **what actually happened in the harness**, described in harness-neutral terms. The office reduces AOP events into stage directions. Adapters never emit stage directions directly, so an adapter never has to know what a bookshelf is.
 
 ```
-harness ──hook/stream──▶ adapter ──AOP──▶ ingest ──SSE──▶ browser ──▶ AgentManager
+harness ──hook/stream──▶ adapter ──AOP──▶ ingest ──SSE──▶ browser ──▶ OfficeState
    (Claude Code)          (thin)          (server.cjs)     (AopSource)   (stage directions)
 ```
 
@@ -188,7 +188,7 @@ The receiver keeps reduced state for **every** project it has seen. The browser 
 
 ### 3.4.4 Capacity
 
-The room is authored with **5 desks** (`DESKS` in `src/layout.js`), and can be given more in the furniture editor. Real usage overruns whatever it has, so seating degrades in a fixed order:
+A receiver that seats agents has some fixed number of places — the reference office was drawn with **5 desks**. Real usage overruns whatever it has, so seating should degrade in a fixed order:
 
 | Population | Seating |
 | --- | --- |
@@ -529,7 +529,7 @@ the picture on the next event that goes out.
 
 ## 6. Reduction: AOP → stage directions
 
-Normative mapping from AOP to the internal `AgentManager` events, so every adapter behaves identically on screen.
+Normative mapping from AOP to the internal `OfficeState` events, so every adapter behaves identically on screen.
 
 | AOP | Stage direction |
 | --- | --- |
