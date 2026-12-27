@@ -1,5 +1,9 @@
 # Watching the office
 
+> **A room for every agent.** Add `?layout=comb` to the end of the office's address to lay it out as a comb instead: your own room in the middle, the break area beside it, and a room of its own for every agent who joins, the rooms packed together wall to wall in one block, like a real office floor. The comb grows a room when an agent arrives and closes up when one leaves, with the rooms gliding into their new places. An agent alone in its room works at a desk in the middle of it, on a rug; a subagent, when one is shown, sits at a desk in the room of the agent who started it. Leave the address as it was for the usual layout of four desks to a room.
+
+<img src="../images/comb/comb-7.png" width="1000" alt="The office laid out as a comb with seven agents: the player's room in the middle, the break area to its right, and seven rooms with one desk in use each packed around them in a three-by-three block, joined by doors.">
+
 *For anyone looking at the room. Two minutes, no code.*
 
 ---

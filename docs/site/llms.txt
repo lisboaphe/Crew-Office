@@ -34,7 +34,7 @@ which is the working agreement for an agent session in this codebase.
 You have the app and a browser.
 
 - [What this is](https://therovingoffice.com/docs/user/index.md): An office full of characters, and the characters are your AI agents.
-- [Watching the office](https://therovingoffice.com/docs/user/watching.md): For anyone looking at the room.
+- [Watching the office](https://therovingoffice.com/docs/user/watching.md): A room for every agent.
 - [Install and run it](https://therovingoffice.com/docs/user/install.md): Five minutes, and the room fills itself with people.
 - [Keys and panels](https://therovingoffice.com/docs/user/keys.md): Everything the keyboard does.
 - [Offices, keycards and scenes](https://therovingoffice.com/docs/user/offices-and-keycards.md): How an office is named, shared, and — if you are careless — lost.
