@@ -76,15 +76,12 @@ export async function mintOffice() {
  * URL is the whole of it (src/keycard.js). Nothing is worth keeping from the room
  * being left, so there is no cleanup to do first.
  *
- * @param {{seed?: ?string}} [opts]  a seed to furnish the new room from, for
- *   somebody who has seen a layout they want (see docs/office-seeds.html). It is
- *   carried into the office URL and used once, when the room is first opened.
  * @returns {Promise<string>} the keycard being opened — for a caller that wants to
  *   say so, though the page is already on its way out
  */
-export async function openNewOffice({ seed = null } = {}) {
+export async function openNewOffice() {
   const card = await mintOffice();
-  const destination = new URL(officeUrl(card, { seed }), window.location.href);
+  const destination = new URL(officeUrl(card), window.location.href);
   destination.searchParams.set('setup', 'sources');
   window.location.href = `${destination.pathname}${destination.search}`;
   return card;

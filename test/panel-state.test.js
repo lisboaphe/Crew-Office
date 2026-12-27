@@ -51,13 +51,13 @@ beforeEach(() => {
 
 test('a panel is remembered open or closed, and the two do not disturb each other', () => {
   assert.equal(rememberPanel('dev-panel', true, storage), true);
-  assert.equal(rememberPanel('scene-panel', false, storage), true);
+  assert.equal(rememberPanel('shortcuts-panel', false, storage), true);
 
   assert.equal(recallPanel('dev-panel', false, storage), true);
-  assert.equal(recallPanel('scene-panel', true, storage), false);
+  assert.equal(recallPanel('shortcuts-panel', true, storage), false);
 
   // One entry for the whole arrangement, not one per panel.
-  assert.deepEqual(JSON.parse(store.get(KEY)), { 'dev-panel': true, 'scene-panel': false });
+  assert.deepEqual(JSON.parse(store.get(KEY)), { 'dev-panel': true, 'shortcuts-panel': false });
 });
 
 test('a panel nobody has stored opens the way the app ships', () => {

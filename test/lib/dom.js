@@ -1,10 +1,9 @@
 //
 // A page, for the chrome that is built against `document`.
 //
-// The panels, the switcher, the Add-item menu and the editor's own row are all built
-// imperatively out of `document.createElement`, and there is no DOM library here — the
-// scene modules stub what they need (see `bin/lib/headless-scene.js`) and the chrome
-// stubbed what it needed too, four times over, once per test file. Each copy grew the
+// The panels and the switcher are built imperatively out of
+// `document.createElement`, and there is no DOM library here — so the chrome stubbed
+// what it needed, four times over, once per test file. Each copy grew the
 // handful of properties its own control happened to touch, so the four had drifted into
 // four different partial browsers: one detached a removed node and one did not, one
 // answered `contains` truthfully and one always said no, one looked children up by tag

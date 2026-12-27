@@ -486,9 +486,7 @@ export const THEMES = {
  * @property {string} floorName flavour text for the switcher
  * @property {string} theme     key into THEMES
  * @property {{startCount: number}} agents  how many file in when the office opens. How
- *   many it can hold is not written here: it is the number of desks in the room (see
- *   `agentCapacity()` in config.js), which used to be repeated as a `maxAgents` beside
- *   this and agreed with the desk list only by coincidence.
+ *   many Test Data can hold is `TEST_DATA_CAPACITY` in src/data/sources.js.
  * @property {?string} source    which feed fills this scene (src/data/sources.js);
  *   the authored three are Test Data, so the app is watchable with nothing installed
  * @property {{season: string, building: string}} [look]  the season and building it

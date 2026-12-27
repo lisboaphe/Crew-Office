@@ -53,12 +53,6 @@
           <a href="/docs/user/connect-your-agents.html">Connect your agents</a>
         </li>
         <li>
-          <a href="/docs/user/rearranging-furniture.html">Rearranging the furniture</a>
-        </li>
-        <li>
-          <a href="/docs/user/layouts.html">Layouts</a>
-        </li>
-        <li>
           <a href="/docs/user/sharing-an-office.html">Sharing an office</a>
         </li>
         <li>
@@ -74,19 +68,7 @@
           <a href="/docs/user/work-and-post.html">Post, parcels and the bin</a>
         </li>
         <li>
-          <a href="/docs/user/the-room.html">The room, prop by prop</a>
-        </li>
-        <li>
           <a href="/docs/user/agent-names.html">Agent names</a>
-        </li>
-        <li>
-          <a href="/docs/user/buildings.html">Buildings and themes</a>
-        </li>
-        <li>
-          <a href="/docs/user/solar-geometry.html">Solar geometry</a>
-        </li>
-        <li>
-          <a href="/docs/user/generated-offices.html">Generated offices</a>
         </li>
       </ul>
       <h2>Connecting a harness</h2>
@@ -122,28 +104,10 @@
           <a href="/docs/user/sources/openclaw-identity.html">OpenClaw: names and faces</a>
         </li>
       </ul>
-      <h2>Libraries</h2>
-      <ul>
-        <li>
-          <a href="/docs/character-movements.html">Every character movement <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/item-movements.html">Every object, turning <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-seeds.html">Two dozen generated offices <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-variety.html">Thirty offices, thirty seeds <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-      </ul>
     </nav>
 
     <main id="doc" class="doc">
       <h1 id="watching-the-office" tabindex="-1">Watching the office</h1>
-<blockquote>
-<p><strong>The office is now 2D, seen from one fixed angle.</strong> Scroll, use the <strong>+</strong> and <strong>−</strong> buttons or keys, or click a room to zoom between a room and the whole floor, and drag to look around. The camera doesn't turn. Idle agents sometimes stroll about their room or go to the break area, which is only for show and doesn't affect their work. On the way to the break area they keep to the aisle and the walkway along the foot of each room, and they walk around desks and furniture rather than through them. The windows and clock follow the time and weather where the office is hosted. In a hosted office, click a bookshelf to share files with the other players and their agents. You choose your character when you first enter, and click it to change it. First-person view, the scene panel, photos and furniture editing described here are not available in it.</p>
-</blockquote>
 <p><em>For anyone looking at the room. Two minutes, no code.</em></p>
 <hr>
 <h2 id="what-you-are-looking-at" tabindex="-1">What you are looking at</h2>
@@ -151,7 +115,7 @@
 Cursor — one character per conversation. When an agent starts a piece of work, somebody
 sits down at a desk. When it finishes, they get up and post it.</p>
 <p>Nothing here is a metaphor you have to decode. The room <em>is</em> the status board.</p>
-<img src="../images/screens/watching.png" width="1000" alt="The office with its panels open: the agents roster down the left listing agents with coloured status dots, a status legend beneath it, and the Job Delivery feed at the bottom of the panel. Characters are walking through the sunny room.">
+<img src="../images/panels/agents-roster.png" width="256" alt="The agents roster: agents with coloured status dots, a status legend beneath it, and the Job Delivery feed at the bottom of the panel.">
 <p><em>The room and the panels say the same things. The panels are there for when you want a
 name or a timestamp; the room is there for when you just want to glance.</em></p>
 <h2 id="whats-a-job" tabindex="-1">What's a job?</h2>
@@ -162,23 +126,14 @@ summary someone invented afterwards.</p>
 <p>One job at a time, per person. If an agent is doing six things, that's still one job
 with six parts to it.</p>
 <h2 id="how-work-arrives" tabindex="-1">How work arrives</h2>
-<p>Two ways, and <strong>the difference means nothing</strong> — it's just for variety:</p>
-<ul>
-<li>A <strong><a href="../item-movements.html#paperPlane">paper plane</a></strong> flies in through the window.</li>
-<li>A <strong><a href="../item-movements.html#courier">courier</a></strong> pulls up outside and lobs a parcel in through the door.</li>
-</ul>
-<p>Either way it lands in the <a href="../item-movements.html#mailbox">mailbox</a> by the wall. If the <a href="../item-movements.html#mailbox">mailbox</a> flag is up, there's work
-waiting. The window gets twice the share of the other ways in, so most work comes in
-over the desks — and about a third of <em>those</em> arrive by bird rather than paper plane
-(see <a href="work-and-post.html#sometimes-the-letter-comes-by-bird">Post, parcels and the bin</a>).</p>
-<p>Some work has a name on it — a request typed to one particular agent. That plane is
-tinted their colour, so you can see across the room who it's for, and only they will
-collect it. Unaddressed work goes to whoever gets there first.</p>
+<p>Work lands in the <strong>mailbox</strong>. If its flag is up, there's work waiting. Some work has a
+name on it — a request typed to one particular agent — and only they will collect it.
+Unaddressed work goes to whoever gets there first. The <strong>Job Delivery</strong> feed in the agents
+panel lists what arrived and who took it
+(see <a href="work-and-post.html">Post, parcels and the bin</a>).</p>
 <h2 id="how-an-agent-shows-what-its-doing" tabindex="-1">How an agent shows what it's doing</h2>
-<p>By where it is and what it's holding.</p>
-<p>The <strong>Status</strong> legend in the Agents panel groups related activities together.
-<strong>Moving</strong> contains <strong>Walking</strong> and <strong>Dancing</strong>, with a count for each. A dancing
-agent returns to Idle when the celebration finishes.</p>
+<p>By the status beside its name and by what it is doing at its desk. Each status is held
+for a short beat, so you can see it before the next one replaces it.</p>
 <table>
 <thead>
 <tr>
@@ -188,76 +143,48 @@ agent returns to Idle when the celebration finishes.</p>
 </thead>
 <tbody>
 <tr>
-<td>Walking to the mailbox</td>
-<td>Fetching new work</td>
-</tr>
-<tr>
-<td>Sitting at a desk, screens lit</td>
+<td>Typing at a desk, screens lit</td>
 <td>Working</td>
 </tr>
 <tr>
-<td>At the bookshelf, book in hand</td>
 <td>Looking something up</td>
+<td>Reading or searching, for a few seconds</td>
 </tr>
 <tr>
-<td>Stooped over the telescope at the window</td>
-<td>Looking something up <em>outside</em> — the web</td>
+<td>Posting work</td>
+<td>Finished — the job closes as done</td>
 </tr>
 <tr>
-<td>The globe on the shelf turning</td>
-<td>The same thing, in a room with no telescope</td>
-</tr>
-<tr>
-<td>Standing at the coffee machine or cooler</td>
-<td>Idling between jobs</td>
-</tr>
-<tr>
-<td>Carrying a parcel or an envelope</td>
-<td>Has work in hand, coming or going</td>
-</tr>
-<tr>
-<td>Walking to the mailbox holding work</td>
-<td>Finished — posting it</td>
-</tr>
-<tr>
-<td>Feeding a page into the printer</td>
-<td>Finished — faxing it out instead, if the machine is nearer</td>
-</tr>
-<tr>
-<td>Paper stacking up in the printer's output tray</td>
-<td>Copies of work the office sent, waiting to be picked up</td>
-</tr>
-<tr>
-<td>A sheet on the floor by the printer</td>
-<td>It overshot the tray. Somebody will get it</td>
-</tr>
-<tr>
-<td>Crumpling paper into the bin</td>
+<td>A failure beat</td>
 <td>That job failed</td>
+</tr>
+<tr>
+<td>Sitting back</td>
+<td>Idle between jobs</td>
+</tr>
+<tr>
+<td>A drink, a sit on the couch, a little dance</td>
+<td>A short break, only for show</td>
 </tr>
 </tbody>
 </table>
-<p>Coats on the stand by the door are a headcount: one per agent currently in. When
-everyone clocks off, the stand is bare.</p>
 <h2 id="how-a-job-ends" tabindex="-1">How a job ends</h2>
-<p><strong>Always somewhere you can see.</strong> Finished work is carried to whichever way out is nearer — the mailbox, or the printer as a fax — and sent.
-Failed work gets crumpled up and dropped in the bin.</p>
-<p>That's deliberate. If something fails at three in the morning, the crumpled paper is
-still in the bin when you look in the morning — and the panel keeps the record. Success
-and failure never look the same.</p>
+<p><strong>Always somewhere you can see.</strong> Finished work is posted and recorded as done. A failed
+job is marked as failed, and the panel keeps the record. Success and failure never look
+the same, and the record outlives the moment: if something fails at three in the morning,
+the agent's recent jobs still say so in the morning.</p>
 <h2 id="reading-the-room-at-a-glance" tabindex="-1">Reading the room at a glance</h2>
 <p>A few things worth noticing, because they tell you something a list of rows wouldn't:</p>
 <ul>
 <li><strong>Work piling up in the mailbox</strong> — jobs are arriving faster than anyone is picking
 them up.</li>
-<li><strong>Empty desks with the coat stand full</strong> — everyone's in, nobody's working.</li>
-<li><strong>Somebody who has been sitting there a very long time</strong> — a job that's been open a
-very long time. You notice it without looking for it.</li>
-<li><strong>A mug on a desk</strong> — they got up mid-job to fetch it. Its colour is the drink.</li>
+<li><strong>Everyone in, nobody working</strong> — plenty of desks taken, none of them typing.</li>
+<li><strong>Somebody who has been working a very long time</strong> — a job that's been open a
+very long time.</li>
 </ul>
 <h2 id="things-you-can-do" tabindex="-1">Things you can do</h2>
-<p>Scroll to zoom from the whole office into the details of an individual desk or chair.
-Hold <strong>Ctrl</strong>, <strong>⌘</strong> or <strong>Shift</strong> while dragging to bring the object you want into view.</p>
+<p>Scroll, or use the <strong>+</strong> and <strong>−</strong> keys or buttons, to zoom between a room and the whole
+floor, and drag to look around. The camera never turns.</p>
 <table>
 <thead>
 <tr>
@@ -271,16 +198,8 @@ Hold <strong>Ctrl</strong>, <strong>⌘</strong> or <strong>Shift</strong> while
 <td>See their details at the top of the panel, followed by current work and recent jobs</td>
 </tr>
 <tr>
-<td><strong>Follow Along</strong> or <strong>F</strong></td>
-<td>Follow Along on the selected agent's shoulder</td>
-</tr>
-<tr>
-<td><strong>E</strong></td>
-<td><a href="rearranging-furniture.html">Rearrange the furniture</a>. The paths re-route as you drag</td>
-</tr>
-<tr>
-<td><strong>P</strong></td>
-<td>Show the routes people are walking</td>
+<td><strong>A</strong></td>
+<td>Show or hide the agents roster</td>
 </tr>
 <tr>
 <td><strong>?</strong></td>

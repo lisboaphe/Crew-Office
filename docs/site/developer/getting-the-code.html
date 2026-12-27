@@ -68,22 +68,7 @@
           <a href="/docs/developer/9router-assessment.html">9Router: compatibility and licensing</a>
         </li>
         <li>
-          <a href="/docs/developer/physics.html">The physics of the office</a>
-        </li>
-        <li>
-          <a href="/docs/developer/scene-internals.html">Scene internals</a>
-        </li>
-        <li>
           <a href="/docs/developer/job-delivery.html">Job delivery</a>
-        </li>
-        <li>
-          <a href="/docs/developer/editor.html">The furniture editor</a>
-        </li>
-        <li>
-          <a href="/docs/developer/layout-algorithm.html">The layout algorithm</a>
-        </li>
-        <li>
-          <a href="/docs/developer/tuning-the-layouts.html">Tuning the layout generator</a>
         </li>
         <li>
           <a href="/docs/developer/sources.html">The source model</a>
@@ -98,13 +83,7 @@
           <a href="/docs/developer/extending.html">Extending the office</a>
         </li>
         <li>
-          <a href="/docs/developer/prop-portraits.html">Photographing a prop</a>
-        </li>
-        <li>
           <a href="/docs/developer/visual-assets.html">Visual assets and their rights</a>
-        </li>
-        <li>
-          <a href="/docs/developer/coplanar-probe.html">The coplanar-face probe</a>
         </li>
         <li>
           <a href="/docs/developer/plugin-distribution.html">Publishing the plugins</a>
@@ -146,21 +125,6 @@
           <a href="/docs/developer/adapters/muse.html">Muse</a>
         </li>
       </ul>
-      <h2>Libraries</h2>
-      <ul>
-        <li>
-          <a href="/docs/character-movements.html">Every character movement <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/item-movements.html">Every object, turning <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-seeds.html">Two dozen generated offices <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-variety.html">Thirty offices, thirty seeds <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-      </ul>
     </nav>
 
     <main id="doc" class="doc">
@@ -180,8 +144,8 @@ Anything newer than 24 is fine.</p>
 cd roving-office
 node server.cjs 8081     # no build step; 8080 is usually taken
 </code></pre>
-<p>Edit a file, reload the tab. Three.js is vendored under <code>vendor/three</code>, modules load
-straight off disk, and there is nothing to compile.</p>
+<p>Edit a file, reload the tab. Modules load straight off disk, and there is nothing to
+compile.</p>
 <p>Open <code>http://localhost:8081/office/TEST-0000/</code> for a <strong>Test Data</strong> office. It simulates
 agents locally and needs no agent account and no installed adapter. Once you have the
 source, everything on this page runs with no credential and no access to any hosted
@@ -197,24 +161,17 @@ work in gets fed.</p>
 <pre><code class="language-bash">npm ci          # development tooling from the public npm registry
 npm test
 npm run lint
-npm run probe -- --sweep --assert=test/coplanar-baseline.json
 npm run pack:openclaw
 npm run pack:plugins
 </code></pre>
-<p>These six are the whole of local verification, and they are exactly the commands
+<p>These five are the whole of local verification, and they are exactly the commands
 <code>.github/workflows/ci.yml</code> runs, by the same names. They need no credentials and no
 running external service, so a green run here is a green run there.</p>
-<p><strong>CI is these six and nothing else</strong> — no deployment step, no secret, no credential. See
+<p><strong>CI is these five and nothing else</strong> — no deployment step, no secret, no credential. See
 <a href="developing.html#what-ci-runs">What CI runs</a> for why that is a boundary rather than a
 simplification, and for the one guard that lives in the repository settings instead of in
 the workflow file.</p>
-<p>Three of them are worth understanding rather than just running:</p>
-<p><strong>The probe</strong> builds every building and season headlessly and asserts that no two surfaces
-contest a plane worse than the recorded baseline. Almost every graphical glitch in this
-scene has turned out to be that same bug. It is <strong>deterministic</strong> — the scene dresses itself
-at random, so the probe seeds it — which means a red probe is a <em>real</em> red probe. Do not
-re-run it hoping, and do not widen the baseline to make it green. See
-<a href="coplanar-probe.html">the coplanar-face probe</a>.</p>
+<p>Two of them are worth understanding rather than just running:</p>
 <p><strong><code>pack:openclaw</code></strong> packs the plugin and runs the artifact from a temp directory, so a
 change that breaks the vendored seam cannot land silently. It is the one people forget.</p>
 <p><strong><code>pack:plugins</code></strong> does the same for the Claude Code and Codex plugins, which are the two
@@ -275,8 +232,8 @@ Take vendor artwork from the vendor, unaltered, and record where you got it — 
 comment is not provenance.</p>
 <h2 id="what-has-no-dependencies-and-what-does" tabindex="-1">What has no dependencies, and what does</h2>
 <p>The <strong>server needs no npm runtime install</strong>: it uses Node's built-in modules. The
-browser app includes vendored Three.js and derived <code>color-name-list</code> data. These are
-third-party dependencies even though they are committed to the repository and need no
+browser app includes derived <code>color-name-list</code> data. That is a
+third-party dependency even though it is committed to the repository and needs no
 runtime download. <code>npm ci</code> installs development tooling only: ESLint, Eleventy and
 their supporting packages.</p>
 <p>That distinction is why <code>Dockerfile.fly</code> runs no <code>npm install</code> at all, and why
@@ -325,11 +282,11 @@ surely as building the HTML would have.</li>
 <li>Every link the index carries is an absolute URL. A model handed the file has no base to
 resolve a relative path against, and a test asserts it.</li>
 </ul>
-<h2 id="for-anything-visual-look-at-the-scene" tabindex="-1">For anything visual, look at the scene</h2>
-<p>The scene is the product, so a unit test cannot tell you it looks right. A headless
+<h2 id="for-anything-visual-look-at-the-office" tabindex="-1">For anything visual, look at the office</h2>
+<p>The office is the product, so a unit test cannot tell you it looks right. A headless
 screenshot takes seconds and catches what no assertion can —
-<a href="developing.html#look-at-the-scene">developing on it</a> has the recipe and, more importantly,
-its traps. <code>npm run map</code> and <code>npm run portrait</code> re-render the documentation imagery.</p>
+<a href="developing.html#look-at-the-office">developing on it</a> has the recipe and, more importantly,
+its traps.</p>
 <h2 id="before-you-open-a-pull-request" tabindex="-1">Before you open a pull request</h2>
 <p>Work is tracked one issue at a time — one issue per piece of work, moved to In Progress
 when you start and Done when it lands. Branch from <code>main</code>, open a pull request, let the
@@ -360,7 +317,7 @@ explains the mechanism.</p>
 <li><a href="#maintaining-third-party-evidence">Maintaining third-party evidence</a></li>
 <li><a href="#what-has-no-dependencies-and-what-does">What has no dependencies, and what does</a></li>
 <li><a href="#the-documentation-has-an-index-for-language-models">The documentation has an index for language models</a></li>
-<li><a href="#for-anything-visual-look-at-the-scene">For anything visual, look at the scene</a></li>
+<li><a href="#for-anything-visual-look-at-the-office">For anything visual, look at the office</a></li>
 <li><a href="#before-you-open-a-pull-request">Before you open a pull request</a></li>
 <li><a href="#read-next">Read next</a></li></ul></nav>
     </aside>

@@ -137,9 +137,9 @@ const sourceOf = (url) => path.join('docs', `${url.replace(/^\//, '').replace(/\
  *     before anything else happens to it.
  *   - **It is not always italic.** Some pages open with ordinary prose, some with
  *     `**Status:** draft`. The markers are stripped rather than required.
- *   - **It is occasionally a code fence.** `coplanar-probe.md` opens with a shell
- *     example. There is no sentence to find, so the page gets its title and no
- *     description, which the convention allows.
+ *   - **It is occasionally a code fence.** A page that opens with a shell example
+ *     has no sentence to find, so it gets its title and no description, which the
+ *     convention allows.
  */
 function describe(relPath) {
   const full = path.join(ROOT, relPath);

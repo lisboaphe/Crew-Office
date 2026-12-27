@@ -51,8 +51,7 @@ Ship a new tarball, run the script again, restart the Gateway.
 was defensible while an office was disposable — a deploy lost them all anyway, so a new
 keycard cost nothing that was not already gone.
 
-It is not defensible now. An office survives a deploy holding its scene layout, its
-furniture and its history, and it holds several named tokens rather than one that
+It is not defensible now. An office survives a deploy holding its scenes and its history, and it holds several named tokens rather than one that
 re-minting would revoke. A second run is almost always somebody shipping a new build to a
 box that is already wired up, and minting there would move that Gateway into an empty room
 **while the room people had bookmarked went quiet.**

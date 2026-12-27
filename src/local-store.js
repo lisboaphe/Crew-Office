@@ -10,19 +10,16 @@
 // The rule is that storage is allowed to refuse. Private browsing, a locked-down
 // embed and a full quota all present as a throw from `getItem`/`setItem`, and in
 // every case the answer is the same: carry on without the memory. A missing
-// history shows an empty wizard, a missing camera uses the configured lens, a
-// missing layout shelf is an empty dropdown — never a failed boot.
+// history shows an empty wizard, a missing panel memory opens the defaults —
+// never a failed boot.
 //
-// Five modules used to state that rule for themselves, each with its own
-// try/catch and its own comment about private mode: src/office/office.js,
-// src/office/recent.js, src/editor/layouts.js, src/scene/camera-view.js and
-// src/debug/debuglog.js. Stating it once is what makes it a rule instead of five
-// habits, and it means a refusal cannot be handled correctly in four places and
-// forgotten in the fifth.
+// Several modules used to state that rule for themselves, each with its own
+// try/catch and its own comment about private mode. Stating it once is what makes
+// it a rule instead of habits, and it means a refusal cannot be handled correctly
+// in most places and forgotten in one.
 //
 // `storage` is an optional override on every reader and writer, for tests that
-// hand in a shim (test/camera-view.test.js passes one that throws, which is the
-// only way to exercise a refusal in Node). Omitted, it means this browser's own
+// hand in a shim (one that throws is the only way to exercise a refusal in Node). Omitted, it means this browser's own
 // `localStorage`; reaching for that is itself inside the try, because a page in a
 // sandboxed frame throws on the *property* rather than on the call.
 

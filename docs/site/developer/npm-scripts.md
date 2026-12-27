@@ -4,7 +4,7 @@
 
 There is no build step here, so `package.json` is as close as this project gets to a
 Makefile: the scripts below are the whole interface to it. Most days you need four of
-them — `dev`, `test`, `lint`, `probe` — and the rest are there for the day you need
+them — `dev`, `test`, `lint` — and the rest are there for the day you need
 exactly one of them.
 
 > **This page is generated.** `bin/gen-npm-scripts.mjs` writes it from `package.json`,
@@ -30,14 +30,13 @@ Local checks and generation checks, using the same commands as the CI verificati
 
 | Script | Runs | What for |
 | --- | --- | --- |
-| `npm run probe` | `node bin/coplanar-probe.js` | Hunt coplanar faces — two surfaces at identical depth, which is what almost every graphical glitch here turns out to be. `-- --sweep --assert=test/coplanar-baseline.json` is the CI form. |
 | `npm run colours:check` | `node bin/gen-colour-names.mjs --check` | Fail if the vendored colour table has drifted from what the generator would write. |
 | `npm run pack:openclaw` | `node bin/aop-openclaw-pack.cjs --verify` | Pack the OpenClaw plugin into dist/ and run the artifact from a temp dir. `--verify` is the point: it proves the vendored seam still works outside the repo. |
 | `npm run pack:plugins:check` | `node bin/aop-plugin-pack.cjs --check` | Fail if the committed Claude marketplace and archive have drifted from this checkout, or if the three manifests disagree about the version. Part of `npm test`. |
 | `npm run docs:scripts:check` | `node bin/gen-npm-scripts.mjs --check` | Fail if this page has drifted from package.json. Part of `npm test`, so it cannot be forgotten. |
 | `npm run docs:markdown:check` | `node bin/gen-docs-markdown.mjs --check` | Fail if a copy is missing, stale, or orphaned by a page that stopped being published. Part of `npm test`. |
 | `npm run docs:llms:check` | `node bin/gen-llms-txt.mjs --check` | Fail if that index has drifted from the sidebar, so a new page that never reached it is a red build. Part of `npm test`. |
-| `npm run test` | `node --test` | The whole suite — unit, reducer, scene, server, docs. Plain node:test, no browser, no services, seconds. |
+| `npm run test` | `node --test` | The whole suite — unit, reducer, server, docs. Plain node:test, no browser, no services, seconds. |
 | `npm run lint` | `eslint .` | ESLint over everything it can read. Note it cannot read JavaScript inside HTML, so the standalone `docs/*.html` pages are checked by loading them and nothing else. |
 
 ## Connect a harness
@@ -84,8 +83,6 @@ A handful of things in this repo are written by a script rather than by hand, be
 
 | Script | Runs | What for |
 | --- | --- | --- |
-| `npm run portrait` | `node bin/prop-portrait.js` | Photograph every catalogue object on its own, into docs/images/objects — the gallery in the kit. `-- --id=chair` for one, `-- --list` to see what there is. |
-| `npm run map` | `node bin/scene-map.js` | Photograph each theme's whole exterior from straight above, into docs/images/maps. `-- --theme=tower` for one. |
 | `npm run colours` | `node bin/gen-colour-names.mjs` | Rewrite src/agents/colour-names.js, the table that turns `burnt sienna` into a colour. Fetches a pinned list; run it about once a year. |
 | `npm run docs` | `node bin/gen-npm-scripts.mjs && eleventy && node bin/gen-docs-markdown.mjs && node bin/gen-llms-txt.mjs` | Regenerate this page, then build docs/site — the HTML served at /docs. Run it after editing any Markdown under docs/user or docs/developer. |
 | `npm run docs:serve` | `eleventy --serve --port 8091` | Build the docs and watch them on 8091, so a Markdown edit reloads the page. |
@@ -115,17 +112,6 @@ Not yet filed under a heading above.
 | `npm run app` | `node bin/crew-app.cjs` | What the desktop shortcut runs: start the host (or find the one already running) and open the lobby in your browser. `-- --private` for this computer only. |
 | `npm run installer` | `node installer/build.cjs` | Build dist/CrewOffice-<version>.zip and, on Windows, dist/CrewOfficeSetup.exe (IExpress, built into Windows). See installer/. |
 | `npm run test:crew` | `node --test test/crew-*.test.cjs` | Only the multiplayer tests: accounts, rooms, permissions, the message bus, workers, reconnects and the end-to-end demo. |
-| `npm run shot` | `node bin/office-shot.js` | Photograph a **running** office for the docs — it waits for people to walk in first, which a load-time screenshot cannot. Needs an office already up. `-- --out=x.png --hide-ui --wait=70000`. |
-| `npm run plan` | `node bin/office-plan.js` | Generate a whole office from a seed and print it as a plan you can read. `-- misty-quay-3100` for one, `-- --from=some.json` to draw a layout somebody made. |
-| `npm run plan:sweep` | `node bin/office-plan.js --sweep=2000 --quiet` | Generate two thousand offices and check every one against the gate and the scorecard. This is the test that the generator cannot make a room that does not work. |
-| `npm run plan:gallery` | `node bin/office-plan.js --gallery=24 --out=docs/office-seeds.html` | Draw two dozen seeds as a contact sheet, into docs/office-seeds.html — names, reasons, scorecards, and an *Open this office* link each. |
-| `npm run plan:variety` | `node bin/office-variety.js` | Rewrite docs/office-variety.html: thirty consecutive seeds to scroll past, each with its own name, reasons and scores. Take the pictures first with `npm run map -- --seed=variety-1 …` — this only writes the page. |
-| `npm run sim` | `node bin/sim-office.js` | Run one office headless and print what happened in it: errand times, detours, clipped frames, stuck walkers. The tool to reach for when a fitness number moves and nobody knows why. |
-| `npm run fitness` | `node bin/office-fitness.js --seeds=96 --minutes=3` | One number for the whole layout generator, over the tune seeds: the plan's scorecard, the office actually running, and a taste model fitted to human judgements. See docs/developer/tuning-the-layouts.md. |
-| `npm run fitness:hold` | `node bin/office-fitness.js --hold --seeds=96 --minutes=3` | The same number over the held-out seeds the tuning never optimises against. A gain that appears here is a gain; one that does not is a sample being learnt. |
-| `npm run fitness:guard` | `node bin/office-fitness.js --seeds=96 --minutes=3 --guard` | Exit non-zero if any floored component has fallen — the check that stops a room being made quicker to walk about by making it less like an office. |
-| `npm run fitness:record` | `node bin/office-fitness.js --seeds=96 --minutes=3 --record` | Rewrite test/fitness-floors.json from the current generator. Raises the ratchet, so run it deliberately and say why. |
-| `npm run fitness:noise` | `node bin/office-fitness.js --seeds=96 --minutes=3 --noise=6` | Measure the sampling error between disjoint seed sets of the same size. The smallest improvement worth believing. |
 | `npm run pack:plugins` | `node bin/aop-plugin-pack.cjs --verify` | Build the Claude and Codex plugins as distribution artifacts, then install and fire a hook from a temp directory with no checkout above it. Writes the hosted marketplace the site serves; `pack:plugins:check` is what asserts you committed it. |
 | `npm run worktree:remove` | `node bin/worktree-remove.cjs` | Remove a finished worktree safely: `-- .worktrees/issue-N`. Refuses a dirty tree, unlinks the node_modules link (never following it), then removes the worktree and deletes its branch if merged. |
 | `npm run docs:markdown` | `node bin/gen-docs-markdown.mjs` | Publish a Markdown copy of every built page beside its HTML, so `/docs/user/install.md` serves prose rather than a page wrapped in a sidebar. The set comes from what Eleventy built, so an unpublished page is never copied. `npm run docs` does it for you. |
@@ -134,4 +120,4 @@ Not yet filed under a heading above.
 ## Read next
 
 - [Getting the code](getting-the-code.md) — the five commands that make up a full local check
-- [Developing on it](developing.md) — the loop, the probe, and the traps
+- [Developing on it](developing.md) — the loop and the traps

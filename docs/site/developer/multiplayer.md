@@ -1,7 +1,7 @@
 # The multiplayer layer
 
 How the shared office works: rooms, players, owner-side workers, the message bus, the
-task engine, and the bridge that makes the 3D office show what the agents are doing.
+task engine, and the bridge that makes the office show what the agents are doing.
 
 ## Shape
 
@@ -36,14 +36,13 @@ behind NAT need no open port. Only the host must be reachable.
   ordinary authenticated request. The hub keeps a 500-event replay buffer per room and tells
   a client that fell further behind to `resync` (refetch the snapshot).
 - **A crew room is a chat app, not a scene.** `server.cjs` serves `crew/app.html` for
-  `/office/<code>` when the code is a crew room, and plain `index.html` (the 3D office)
-  otherwise. The page loads `crew/overlay.js` and no three.js: `crew/app-shell.js` draws the
+  `/office/<code>` when the code is a crew room, and plain `index.html` (the 2D office)
+  otherwise. The page loads `crew/overlay.js`: `crew/app-shell.js` draws the
   three columns (projects, channels and agents on the left; the chat in the middle; dashboard
   and menu on the right), and the existing dashboards render into the right panel. Each
   agent's live status line comes from the crew hub's `activity` events.
   `lib/crew/office.cjs` still speaks the Agent Office Protocol into each room's bus under
-  harness `crew`, but nothing in a crew room draws it any more; removing it, and the scene
-  code only crew rooms used, is a follow-up.
+  harness `crew`, but nothing in a crew room draws it any more; removing it is a follow-up.
 - **A message that names nobody is routed.** The channel message route in `lib/crew/api.cjs`
   asks `lib/crew/pick-agent.cjs` for the sender's best-suited agent, when the sender's
   `autoRoute` working rule is on. With no fit it takes the first of the sender's
@@ -68,7 +67,7 @@ lib/crew/
   jobs.cjs         durable queue: idempotent enqueue, leases, retries, cancel
   work.cjs         projects, grants, tasks, planning, approvals, files, notes, scheduler
   host-tools.cjs   shared-state tools executed for workers, after permission checks
-  office.cjs       backend events → AOP → the 3D office
+  office.cjs       backend events → AOP → the 2D office
   api.cjs          HTTP routes (browser and worker)
   catalog.cjs      permissions, tools, states, prices — shared with workers
   crash.cjs        crash logs (redacted)

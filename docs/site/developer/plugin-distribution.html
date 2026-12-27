@@ -68,22 +68,7 @@
           <a href="/docs/developer/9router-assessment.html">9Router: compatibility and licensing</a>
         </li>
         <li>
-          <a href="/docs/developer/physics.html">The physics of the office</a>
-        </li>
-        <li>
-          <a href="/docs/developer/scene-internals.html">Scene internals</a>
-        </li>
-        <li>
           <a href="/docs/developer/job-delivery.html">Job delivery</a>
-        </li>
-        <li>
-          <a href="/docs/developer/editor.html">The furniture editor</a>
-        </li>
-        <li>
-          <a href="/docs/developer/layout-algorithm.html">The layout algorithm</a>
-        </li>
-        <li>
-          <a href="/docs/developer/tuning-the-layouts.html">Tuning the layout generator</a>
         </li>
         <li>
           <a href="/docs/developer/sources.html">The source model</a>
@@ -98,13 +83,7 @@
           <a href="/docs/developer/extending.html">Extending the office</a>
         </li>
         <li>
-          <a href="/docs/developer/prop-portraits.html">Photographing a prop</a>
-        </li>
-        <li>
           <a href="/docs/developer/visual-assets.html">Visual assets and their rights</a>
-        </li>
-        <li>
-          <a href="/docs/developer/coplanar-probe.html">The coplanar-face probe</a>
         </li>
         <li>
           <a href="/docs/developer/plugin-distribution.html" aria-current="page">Publishing the plugins</a>
@@ -144,21 +123,6 @@
         </li>
         <li>
           <a href="/docs/developer/adapters/muse.html">Muse</a>
-        </li>
-      </ul>
-      <h2>Libraries</h2>
-      <ul>
-        <li>
-          <a href="/docs/character-movements.html">Every character movement <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/item-movements.html">Every object, turning <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-seeds.html">Two dozen generated offices <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-variety.html">Thirty offices, thirty seeds <span class="ext" aria-label="standalone page">↗</span></a>
         </li>
       </ul>
     </nav>
@@ -256,9 +220,8 @@ reason it is wrong above.</p>
 <h2 id="what-is-in-an-artifact-and-what-is-not" tabindex="-1">What is in an artifact, and what is not</h2>
 <p><code>RUNTIME</code> in the packer is the list, and it is a small fraction of <code>bin/</code>: the hook
 entry point, the Node launcher, the adapter, <code>aop-core.cjs</code>, the mappers the host
-actually needs, <code>hooks/hooks.json</code> and the logo. The office generators, the probe and the
-screenshot tools are a contributor's toolkit and several of them import the vendored
-three.js — none of that belongs on a stranger's machine.</p>
+actually needs, <code>hooks/hooks.json</code> and the logo. The rest is a contributor's toolkit, and
+none of it belongs on a stranger's machine.</p>
 <p>Each artifact also carries three generated files:</p>
 <ul>
 <li><strong><code>FILES.json</code></strong> — every other file with its size, mode and SHA-256. This is the
@@ -275,7 +238,7 @@ mistake <code>--verify</code> exists to catch: an artifact missing a required mo
 static check and dies on its first hook.</p>
 <h3 id="the-notices-it-does-not-carry" tabindex="-1">The notices it does <em>not</em> carry</h3>
 <p><code>THIRD_PARTY_NOTICES.txt</code> is not in either artifact, and that is deliberate. It is the
-<em>browser application's</em> notices — the vendored 3D library and the colour table — and its
+<em>browser application's</em> notices — the colour table — and its
 own first paragraph says as much: &quot;These notices apply to those components only and do not
 license this project, its fonts, logos or artwork.&quot; None of that software is in a plugin
 artifact, so shipping a file of notices for it would be misleading rather than thorough.</p>

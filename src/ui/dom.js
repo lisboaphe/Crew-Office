@@ -36,7 +36,7 @@ export function node(tag, className = '', ...text) {
 /**
  * A palette colour as a CSS string.
  *
- * The status palette in config.js is numeric because three.js wants it that way;
+ * The status palette in config.js is numeric (`0xrrggbb`);
  * every panel that paints a status dot needs the same number as `#rrggbb`.
  */
 export function hex(n) {

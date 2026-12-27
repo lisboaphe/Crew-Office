@@ -34,22 +34,16 @@ which is the working agreement for an agent session in this codebase.
 You have the app and a browser.
 
 - [What this is](https://therovingoffice.com/docs/user/index.md): An office full of characters, and the characters are your AI agents.
-- [Watching the office](https://therovingoffice.com/docs/user/watching.md): The office is now 2D, seen from one fixed angle.
+- [Watching the office](https://therovingoffice.com/docs/user/watching.md): For anyone looking at the room.
 - [Install and run it](https://therovingoffice.com/docs/user/install.md): Five minutes, and the room fills itself with people.
-- [Keys and panels](https://therovingoffice.com/docs/user/keys.md): The office is now 2D, seen from one fixed angle.
+- [Keys and panels](https://therovingoffice.com/docs/user/keys.md): Everything the keyboard does.
 - [Offices, keycards and scenes](https://therovingoffice.com/docs/user/offices-and-keycards.md): How an office is named, shared, and — if you are careless — lost.
-- [Connect your agents](https://therovingoffice.com/docs/user/connect-your-agents.md): One command per harness, then your real sessions walk in through the door.
-- [Rearranging the furniture](https://therovingoffice.com/docs/user/rearranging-furniture.md): Not available right now.
-- [Layouts](https://therovingoffice.com/docs/user/layouts.md): An arrangement of furniture is a thing in its own right: it is kept, it can be named, and it can be handed to somebody else as a file.
+- [Connect your agents](https://therovingoffice.com/docs/user/connect-your-agents.md): One command per harness, then your real sessions turn up at their desks.
 - [Sharing an office](https://therovingoffice.com/docs/user/sharing-an-office.md): Put the sessions running on your laptop into a room somebody else can open.
 - [Multiplayer: host, join, bring your AI team](https://therovingoffice.com/docs/user/multiplayer.md): Crew Office turns the office into a shared, multiplayer workspace.
 - [Jobs: the one idea](https://therovingoffice.com/docs/user/concepts.md): What the office thinks work is, and why it needed its own word for it.
-- [Post, parcels and the bin](https://therovingoffice.com/docs/user/work-and-post.md): How work gets into the room, and how it leaves.
-- [The room, prop by prop](https://therovingoffice.com/docs/user/the-room.md): Every prop is somewhere an agent goes.
+- [Post, parcels and the bin](https://therovingoffice.com/docs/user/work-and-post.md): How work gets into the office, and how it leaves.
 - [Agent names](https://therovingoffice.com/docs/user/agent-names.md): Why somebody is called Chen Palette-Tidier, and why their surname keeps changing.
-- [Buildings and themes](https://therovingoffice.com/docs/user/buildings.md): Eight buildings.
-- [Solar geometry](https://therovingoffice.com/docs/user/solar-geometry.md): Where the sun is, what season it is, and which way the room faces.
-- [Generated offices](https://therovingoffice.com/docs/user/generated-offices.md): A seed is a room.
 - [Test Data](https://therovingoffice.com/docs/user/sources/test-data.md): The simulation, and the default.
 - [Rovo CLI](https://therovingoffice.com/docs/user/sources/rovo-cli.md): Atlassian's terminal agent.
 - [Claude Code](https://therovingoffice.com/docs/user/sources/claude-code.md): The richest feed there is: explicit turn boundaries and real subagents.
@@ -68,25 +62,18 @@ You have a checkout and something to change.
 - [Getting the code](https://therovingoffice.com/docs/developer/getting-the-code.md): Run a checkout, install public development tooling, and check your changes.
 - [Developing on it](https://therovingoffice.com/docs/developer/developing.md): There is no app build step or npm runtime install.
 - [Every npm script](https://therovingoffice.com/docs/developer/npm-scripts.md): What each command in package.json does, and which of them you actually need.
-- [Architecture](https://therovingoffice.com/docs/developer/architecture.md): The office is drawn by src/office2d/view.js, in 2D from one fixed angle, using the art in assets/pixel-art/office/established/, with no WebGL.
-- [The multiplayer layer](https://therovingoffice.com/docs/developer/multiplayer.md): How the shared office works: rooms, players, owner-side workers, the message bus, the task engine, and the bridge that makes the 3D office show what the agents are doing.
+- [Architecture](https://therovingoffice.com/docs/developer/architecture.md): The office is drawn in 2D by src/office2d/view.js, from one fixed angle, using the art in assets/pixel-art/office/established/, with no WebGL.
+- [The multiplayer layer](https://therovingoffice.com/docs/developer/multiplayer.md): How the shared office works: rooms, players, owner-side workers, the message bus, the task engine, and the bridge that makes the office show what the agents are doing.
 - [Deploying the connectivity service](https://therovingoffice.com/docs/developer/connectivity-service.md): How to run the service that makes Host Office work over the internet, and how a build of the app finds it.
 - [Memory and knowledge](https://therovingoffice.com/docs/developer/memory-and-knowledge.md): How Crew Office keeps what its teams have learned and a map of their code, with the optional Mem0 and Graphify engines.
 - [Upgrade report: Git, rules, budgets](https://therovingoffice.com/docs/developer/upgrade-report.md): The state of the upgrade described in the upgrade prompt and change register: what works, what was tested and how, what is not built, and what provider rules block.
 - [AI providers: billing rules and test status](https://therovingoffice.com/docs/developer/ai-providers.md): How an agent reaches a model on its owner's computer, what each service documents, and how far each integration has really been proven.
 - [9Router: compatibility and licensing](https://therovingoffice.com/docs/developer/9router-assessment.md): Whether 9Router should be part of Crew Office, what it would risk, and what was built instead.
-- [The physics of the office](https://therovingoffice.com/docs/developer/physics.md): How people move, stand, wait and sit, and the rules we keep rediscovering the hard way.
-- [Scene internals](https://therovingoffice.com/docs/developer/scene-internals.md): The code side of the room and the buildings round it: where the constants live, which rules keep the facades still, and the measurements behind the things that look arbitrary.
 - [Job delivery](https://therovingoffice.com/docs/developer/job-delivery.md): The mailbox machinery: how a request gets from a harness into an agent's hands, how finished work leaves again, and what happens to work that fails or is never collected.
-- [The furniture editor](https://therovingoffice.com/docs/developer/editor.md): The seams, the algorithms and the file format.
-- [The layout algorithm](https://therovingoffice.com/docs/developer/layout-algorithm.md): A seed in, a whole layout out.
-- [Tuning the layout generator](https://therovingoffice.com/docs/developer/tuning-the-layouts.md): The layout algorithm explains how a seed becomes an office.
 - [The source model](https://therovingoffice.com/docs/developer/sources.md): How several feeds share one room, and the two places a source's identity is not a string.
 - [The Test Data source](https://therovingoffice.com/docs/developer/test-data.md): The simulation, and the test rig.
-- [Extending the office](https://therovingoffice.com/docs/developer/extending.md): Four recipes, each ending in a working thing.
-- [Photographing a prop](https://therovingoffice.com/docs/developer/prop-portraits.md): How the object portraits are generated, and the measurements that came out of it.
+- [Extending the office](https://therovingoffice.com/docs/developer/extending.md): Two recipes, each ending in a working thing.
 - [Visual assets and their rights](https://therovingoffice.com/docs/developer/visual-assets.md): Every visual asset that ships with Crew Office, where it came from, and on what basis it is published.
-- [The coplanar-face probe](https://therovingoffice.com/docs/developer/coplanar-probe.md)
 - [Publishing the plugins](https://therovingoffice.com/docs/developer/plugin-distribution.md): How the Claude Code and Codex plugins reach somebody who has never cloned this repository — and what is still missing before they do.
 - [The admin console](https://therovingoffice.com/docs/developer/admin-console.md): A password-gated page of summary statistics about one deployment: how many offices have been opened and closed, how many harnesses have successfully connected, how much work has been delivered and finished, and what people set their rooms…
 - [The AOP spec](https://therovingoffice.com/docs/developer/protocol/aop-spec.md): Status: draft · Version string: "0.1" · Audience: anyone writing an adapter that feeds live agent activity into Crew Office.
@@ -97,12 +84,3 @@ You have a checkout and something to change.
 - [Codex](https://therovingoffice.com/docs/developer/adapters/codex.md): Installing it is Codex.
 - [OpenClaw](https://therovingoffice.com/docs/developer/adapters/openclaw.md): Installing it is OpenClaw; the identity fields are names, colours and faces.
 - [Muse](https://therovingoffice.com/docs/developer/adapters/muse.md): This is the emitter, not a mapper.
-
-## Optional
-
-Interactive galleries rather than prose — scripted HTML, best opened in a browser by a person. There is little here for a reader made of text.
-
-- [Every character movement](https://therovingoffice.com/docs/character-movements.html)
-- [Every object, turning](https://therovingoffice.com/docs/item-movements.html)
-- [Two dozen generated offices](https://therovingoffice.com/docs/office-seeds.html)
-- [Thirty offices, thirty seeds](https://therovingoffice.com/docs/office-variety.html)

@@ -2081,7 +2081,7 @@ const server = http.createServer(async (req, res) => {
         }
         // `/debuglog` is a different page rather than a route inside the app: it
         // reads the same office through the same header, but draws the event stream
-        // as text and so loads no scene and no three.js at all. Serving the app
+        // as text and so loads nothing that draws the office. Serving the app
         // shell here would defeat the entire point of it (see src/debug/debuglog.js).
         // A hosted crew room is a chat app, not a scene: projects on the left, the chat in the
         // middle, the dashboard on the right (crew/app.html). It loads no three.js and no office.

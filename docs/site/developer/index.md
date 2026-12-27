@@ -7,8 +7,7 @@ that is [the user documentation](../user/index.md), and it assumes nothing but a
 
 ## The one constraint worth knowing first
 
-**There is no build step, and that is load-bearing.** `index.html` carries an import map,
-three.js is vendored, and every module loads as an ES module straight off disk. The whole
+**There is no build step, and that is load-bearing.** every module loads as an ES module straight off disk. The whole
 loop is *edit a file, reload the tab*.
 
 Please do not introduce one. The single exception is the documentation site you are reading,
@@ -28,28 +27,20 @@ Roughly in the order a change travels:
 
 | | |
 | --- | --- |
-| [Architecture](architecture.md) | How a keystroke becomes somebody walking across the room, and where every file lives |
+| [Architecture](architecture.md) | How an event becomes somebody at a desk, and where every file lives |
 | [The AOP spec](protocol/aop-spec.md) | The wire format an adapter speaks |
 | [Adapter notes](protocol/aop-harness-adapters.md) | What each harness can actually see, measured |
 | [The source model](sources.md) | How several feeds share one room |
-| [The physics of the office](physics.md) | The movement rules, and the holes in them |
-| [Scene internals](scene-internals.md) | Where the constants live, and the rules that keep a facade still |
 | [Job delivery](job-delivery.md) | The mailbox, which is the most stateful corner of the system |
-| [The furniture editor](editor.md) | The seams, and the file format |
-| [The layout algorithm](layout-algorithm.md) | A seed in, a whole layout out |
-| [Tuning the layout generator](tuning-the-layouts.md) | How we found out whether the rooms it makes are any good: one number, a headless simulation, a taste model fitted to human judgement, and an autonomous loop |
 
 ## Changing it
 
 | | |
 | --- | --- |
-| [Extending the office](extending.md) | Add a prop, a building, a source or an adapter — each is one recipe |
-| [Photographing a prop](prop-portraits.md) | Getting your new thing into the gallery |
-| [The coplanar-face probe](coplanar-probe.md) | Finding the two surfaces you just put on one plane |
+| [Extending the office](extending.md) | Add a source or an adapter — each is one recipe |
 
-Every recipe in **Extending** ends the same way: `npm test`, the probe, and a look at the
-scene. The registries fail loudly if you forget a step, which is the whole safety story —
-you cannot add half a prop.
+Every recipe in **Extending** ends the same way: `npm test`, and a look at the
+office. The registries fail loudly if you forget a step, which is the whole safety story.
 
 ## What is not here
 

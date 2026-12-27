@@ -1,10 +1,8 @@
 // Driving one agent by hand: the room's own behaviours, on buttons.
 //
-// A test agent runs a loop of its own. The `_idle` roll in AgentManager decides what
-// happens next, so the movement you want to look at arrives when the dice say so
-// rather than when you ask — and the room is mostly checked by *watching* it. Waiting
-// for somebody to choose the couch, or for a checklist to tick along at a desk, is
-// how a five-second look at a piece of choreography becomes a five-minute one.
+// A test agent runs a loop of its own, so the state you want to look at arrives when
+// the dice say so rather than when you ask. Waiting for somebody to choose the couch,
+// or for a checklist to tick along, is how a five-second look becomes a five-minute one.
 //
 // So: the same office, asked directly. Every entry here is **the event a feed would
 // have sent**, not a behaviour of its own, and that is the whole point of the file.
@@ -12,7 +10,7 @@
 // what you check by hand is what a session gets — and a behaviour that only existed
 // for the buttons would be a second office, checked instead of the first.
 //
-// `AgentManager.pilot` runs one: it closes whatever was in hand, applies the event,
+// `OfficeState.pilot` runs one: it closes whatever was in hand, applies the event,
 // and holds the agent still for a moment afterwards before the loop takes them back.
 
 /**
@@ -67,7 +65,7 @@ const CHECKLIST = [
  *
  * `beam` is the second, and it carries no `event` at all: being beamed up is the room
  * giving up on a departure rather than anything a harness could ask for. See the entry
- * itself, and `AgentManager.pilot`, which sends it somewhere else entirely.
+ * itself, and `OfficeState.pilot`, which removes the agent outright.
  *
  * The order is the order the room does things in — a job arrives, is fetched, worked
  * on, looked up, delivered — with the breaks after it, going home last, and being
@@ -199,7 +197,7 @@ export const PILOT_ACTIONS = [
     // The second exception, and the only entry here that stands in for no event at
     // all. Nothing a harness can send asks to be beamed up: the cone of light is the
     // *room* giving up on a departure that has not finished, thirty seconds after it
-    // was asked for (see `LEAVE_GRACE` in AgentManager). So what this button stands in
+    // was asked for. So what this button stands in
     // for is the thirty seconds, which is the one thing about the feature nobody would
     // sit through to look at — and the alternative to a button is backgrounding the
     // tab for half a minute and hoping you catch the tail of it.

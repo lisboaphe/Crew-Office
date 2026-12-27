@@ -28,7 +28,7 @@ const { createWelcomeHint } = await import('../src/ui/welcome-hint.js');
 
 /** The panels the hint watches, plus the overlay it is appended to. */
 const PANELS = [
-  'scene-panel', 'dev-panel', 'editor-panel', 'inspector',
+  'dev-panel', 'inspector',
   'source-picker', 'shortcuts-panel', 'keycard-dialog',
 ];
 
@@ -104,10 +104,10 @@ test('a reload into a remembered-open panel never shows it', () => {
 test('a panel closing again does not bring it back', () => {
   const p = page();
   const hint = createWelcomeHint();
-  p.open('scene-panel');
+  p.open('dev-panel');
   assert.equal(hint.isShowing, false);
 
-  byId.get('scene-panel').classList.add('hidden');
+  byId.get('dev-panel').classList.add('hidden');
   somethingChanged();
   assert.equal(hint.isShowing, false, 'dismissed is dismissed');
   assert.equal(onScreen(p.ui), false);

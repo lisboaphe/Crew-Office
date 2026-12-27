@@ -1,8 +1,8 @@
 # Architecture
 
-> **The office is drawn by `src/office2d/view.js`**, in 2D from one fixed angle, using the art in `assets/pixel-art/office/established/`, with no WebGL. A camera in that file zooms between one room and a whole floor, and `src/office2d/ambient.js` sends idle agents to a shared break area, which is only a picture and changes nothing about them. `src/office2d/allocation.js` gives each bot a workstation: four bots a room, three players a floor, ten bots per player per floor, and one standby desk at most. Agents keep their logic, including their walking in the 3D scene objects under `src/scene/`, but none of that is rendered, so workers are shown at their desks. The editor and first-person ride are off. The sections below describe the older picture where they mention a camera.
+The office is drawn in 2D by `src/office2d/view.js`, from one fixed angle, using the art in `assets/pixel-art/office/established/`, with no WebGL. A camera in that file zooms between one room and a whole floor, `src/office2d/allocation.js` gives each agent a workstation, and `src/office2d/ambient.js` sends idle agents to a shared break area, which is only a picture. What each agent is *doing* is kept by `src/agents/office-state.js`, with no geometry at all.
 
-How a keystroke in a terminal becomes somebody walking across a room, and where the seams are.
+How a keystroke in a terminal becomes an agent's status changing in the office, and where the seams are.
 
 ## The pipeline
 
@@ -28,13 +28,11 @@ src/data/aop-reducer.js   the one reducer: AOP -> stage directions
 src/data/feeds.js         one feed per source the office selected, merged into
    │                      one stream: ids namespaced, states summarised
    ▼
-src/agents/AgentManager.js  stage directions -> behaviour: who has which desk,
-   │                        who walks where, whose post is in the box
+src/agents/office-state.js  stage directions -> status, job and post: each
+   │                        reaction a short queue of timed beats, ticked by a
+   │                        clock in main.js rather than by the render loop
    ▼
-src/agents/states.js      an action queue per character, ticked every frame
-   │
-   ▼
-scene/* and ui/*          meshes, and the panels that describe them
+src/office2d/ and ui/*    the 2D office, and the panels that describe it
 ```
 
 These rules hold that chain together.
@@ -47,18 +45,7 @@ These rules hold that chain together.
 
 **An office is a set of sources, and `feeds.js` is where that stops mattering.** It starts one feed per selected source, prefixes every id with the feed it came from so two harnesses cannot collide on a session id, and collapses their separate connection states into the one line a pill can hold. Downstream of it there is a single stream of stage directions again, so nothing in the room has to reason about how many harnesses it is looking at — only an agent's own mark and detail panel ever name one.
 
-**The set moves without the room moving.** `feeds.sync()` takes a new choice of sources and shifts only the difference: feeds still chosen are left running untouched, feeds that went are stopped and dropped, and feeds that arrived are built and started on the spot. Removing a source is not the same as removing its people, so it hands the removed definitions back and `AgentManager.showOut()` walks those characters out of the building on the ordinary path — desk given back, coat off the stand, lift, door. The office used to answer this by rebuilding the world, which took the building, the furniture and every *other* feed's agents with it.
-
-**Observation beats the feed where the room can see for itself.** The [mid-job coffee run](../user/the-room.md#the-mid-job-coffee-run) is timed by `AgentManager` counting seated working time, not sent by any harness, so it works for every source including ones that could never report it.
-
-**Appearance changes preserve the running office.** `world.changeAppearance()` replaces
-the shell, outlook and lights while retaining the world root, furniture handles,
-`AgentManager`, feeds and UI subscriptions. Palette-key materials repaint the retained
-props; sill planting is rebuilt for the season. Disposal excludes resources still used
-by the retained root. Interior actions and reservations stay intact, walks replan, and
-an agent using a replaced entrance transfers to the new landing with queued work kept.
-An unchanged lift inherits its state. Mail and courier queues continue to deliver once.
-Switching to a different scene still uses full teardown and starts that scene's feeds.
+**The set moves without the room moving.** `feeds.sync()` takes a new choice of sources and shifts only the difference: feeds still chosen are left running untouched, feeds that went are stopped and dropped, and feeds that arrived are built and started on the spot. Removing a source is not the same as removing its people, so it hands the removed definitions back and `OfficeState.showOut()` lets those agents go. The office used to answer this by rebuilding the world, which took every *other* feed's agents with it.
 
 ## Receiving events
 
@@ -110,7 +97,7 @@ The unprefixed `/aop/v0/*` paths remain as an alias for whichever office current
 ## Where the pieces live
 
 ```
-index.html            # the office: canvas, import map, UI overlay
+index.html            # the office: canvases and UI overlay
 home.html             # /offices: enter a keycard or open a personal office
 styles.css            # overlay styling, for all three pages
 favicon.ico           # the tab icon, at the root because that is where a browser
@@ -153,11 +140,6 @@ bin/
   aop-openclaw-server.sh # runs on that Gateway: mints an office, installs the tarball
                          #   with --force, sets the config keys that matter
   gen-colour-names.mjs   # rewrites src/agents/colour-names.js from a pinned release
-  coplanar-probe.js   # headless geometry check for z-fighting (npm run probe)
-  prop-portrait.js    # a PNG of every object on its own, for the docs (npm run portrait)
-  prop-portrait.html  # the studio it drives: one catalogue entry, lit and framed
-  scene-map.js        # a straight-down PNG of each theme's whole city (npm run map)
-  scene-map.html      # the page it drives: environment + lighting + props, no agents
   lib/
     cli-args.js       # `--name` and `--name=value`, read the one way every tool
                       #   in bin/ reads them — no parser dependency, no drift
@@ -170,9 +152,6 @@ bin/
                       #   something it forgot to bring" — asked by both packers
     zip.cjs           # a zip writer with no compressor and no clock, so the archive
                       #   the marketplace pins is the same bytes on every machine
-    headless-scene.js # three.js + a canvas stub, so tools can run scene modules in Node
-    shutter.js        # find a browser, serve the repo, take the PNG — the recipe both
-                      #   static-scene photographers use (portraits and scene maps)
   mappers/
     rovo-cli.cjs      # Rovo hook payloads -> AOP events, tool names -> tool_class
     claude-code.cjs   # shared hook state machine and Claude's names
@@ -196,137 +175,37 @@ openclaw-plugin/      # OpenClaw's adapter: a plugin, not a hook. Linked, not co
     shared.mjs        # the only file that reaches up into bin/, so it is the only
                       #   one the packer rewrites when vendoring for a server
 src/
-  debug/
-    debuglog.html     # the event log: the same header, no canvas and no three.js
-                      #   — and no import map, so nothing it loads may import
-                      #   three at all (test/debuglog-no-three.test.js)
-  config.js           # the constants a scene is built against: palette,
-                      #   statuses, room shell, windows, camera
-  layout.js           # the furniture: floor plan, stations, obstacle footprints,
-                      #   how many of each kind the room may hold, and the blob
-                      #   the editor exports and imports
-  measure.js          # turning a quantity into a 0-to-1 number: the ramp, band,
-                      #   mean and share every scorer here is built out of
-  ease.js             # its sibling for movement rather than scoring: the lerp
-                      #   and the two easing curves every animation here bends
-                      #   its progress through
-  local-store.js      # what this browser keeps to itself, and the one rule for
-                      #   keeping it: storage is allowed to refuse, and a refusal
-                      #   is never fatal
-  dice.js             # the choices nobody needs to be able to reproduce — a shirt,
-                      #   a thinking pause, a book — as pick, chance, whole, spread
-                      #   and between, one draw each. plan/rng.js is the other kind
-  rovo-mark.js        # the Rovo mark's four polygons, once: scene/standees.js
-                      #   extrudes them into the standee, ui/marks.js draws them
-                      #   as the picker tile. A leaf importing nothing, because
-                      #   the debug log reaches marks.js and must never load
-                      #   three.js (see src/debug/debuglog.html above); a bare import there
-                      #   is a blank page, and only that page notices
-  main.js             # bootstrap, UI wiring and the render loop
-  world.js            # how a world is assembled and torn down; main decides when
-  fpv.js              # the ride: a perspective lens behind an agent's eyes (press F)
+  main.js             # bootstrap, UI wiring, the state clock and the draw loop
   host.js             # the control surface for whoever is embedding the office:
-                      #   what a frame may switch off, and how it asks
-  plan/               # the seeded office generator: a seed in, a whole layout out
-    rng.js            # seeds, and the streams a seed hands out — one per stage, hashed
-    brief.js          # what an office wants, before anything is placed
-    floor.js          # the floor plate: rectangles, wall bands, the street it reserves
-    furnish.js        # the test fit: circulation, desks, stations, then the dressing
-    naming.js         # what came out, as a name and as a sentence of reasons
-    reach.js          # can everybody get everywhere — asked of a plan, not of a room
-    index.js          # the check, the retry, and the blob everything else reads
-  editor/
-    editor.js         # the furniture editor: drag the layout, re-route the paths (press E)
-    placement.js      # where a new piece may go, and what the room already cannot reach
-    gizmos.js         # its floor overlays: blocked cells, footprints, selection
-    panel.js          # its strip: selection, snap, export
-    layouts.js        # the layouts this browser has saved — per-browser, like
-                      #   office/recent.js, and never part of the shared office
-    path-trails.js    # its route ribbons: where each walker is going, and was
-  debug/
-    debuglog.js       # the event log page: every arriving event as text, no scene
-    aop-tail.js       # the wire unreduced, every harness at once — what the log reads
-    event-row.js      # one event as one readable line
-    log-filters.js    # the log's filter strip: character, type, sender, free text
-  scene/
-    environment.js    # room shell, themed floor, walls, windows, door, landing
-    exterior.js       # the outlook dispatcher: resolves the mode through the
-                      #   registry and lays the one shared ground plane — it
-                      #   never names an outlook
-    outlooks/
-      index.js        # the outlook registry: every world that can be outside,
-                      #   welded to projects.js's OUTSIDE_MODES at first import
-      street.js       # the corner: sidewalks, roads, park, backdrop skyline
-      skyline.js      # the rooftop field a tower looks down on, and its towers
-      paris.js        # zinc caps, chimney pots, a tower in the haze
-      streetscape.js  # the shared kit: pavement level, trees, lamps, cars,
-                      #   and the seeded RNG that keeps rebuilds still
-      city.js         # low-fi skyline beyond the towers: lit windows painted
-                      #   into a texture, so a building is 4 meshes not ~360
-    plants.js         # the office planting, and the two places it tells the season
-    building.js       # storeys below, for offices above ground level
-    mail.js           # paper-airplane job arrivals (pooled, bezier flight)
-    beam.js           # the cone of light that takes away anybody thirty seconds
-                      #   overdue to leave — the room's floor of last resort
-    courier.js        # package arrivals: a courier in off the street, the stairs or the lift
-    approach.js       # the stoop and the external flight, and the routes over both
-    globe.js          # the bookshelf globe: canvas-drawn world map. Turns for a web
-                      #   look-up in a room with no telescope to do it at
-    props.js          # which props the layout wants, where they stand, and
-                      #   the reconciliation after an edit
-    props/            # the prop registry: one file per piece — its builder,
-                      #   and its own mounting where the common pattern is not
-                      #   enough. index.js names them all, and refuses to load
-                      #   a kind the layout and the registry disagree about
-    kanban.js         # the animated board on every desk's second monitor
-    movables.js       # what makes a prop draggable, and how a removed one
-                      #   gives back what it was holding
-    catalogue.js      # every object, buildable one at a time — for the docs gallery,
-                      #   and read by nothing the running scene depends on
-    build.js          # low-poly geometry helpers, and `put()` — the make-it,
-                      #   place-it, parent-it stanza every prop is kit-bashed from
-    renderer.js       # the office's look — shadow filter, colour space, tone mapping
-                      #   and exposure — so the room, reception's vignette, a prop
-                      #   portrait and a scene map are all pictures of one office
-    camera.js         # constrained isometric camera (orbit, zoom, clamped pan)
-    camera-depth.js   # depth clearance for the foreground, without changing framing
-    camera-view.js    # that camera's place, kept in localStorage: a view is a
-                      #   browser preference, not something an office holds
-    framing.js        # zoom and target for a viewport, because fitting a nearly
-                      #   square room into a wide window wastes a third of it
-    standees.js       # the brand-mark standees, extruded from their own vector
-                      #   artwork rather than kit-bashed like the rest of the room
-    lighting.js       # sun, sky and ambient, driven by the clock and the room's bearing
-    vignette.js       # reception's close-up: one desk, one agent, a corner and a window
-    night-lights.js   # ceiling fittings and street-lamp pools, for after dark
-    path-trails.js    # the editor's route ribbons: where each walker is going, and was
+                      #   `?chrome=` and postMessage, nothing else
+  config.js           # the status families and job colours every panel agrees on
+  projects.js         # authored scenes and themes, as data
+  office-styles/      # the named looks a scene can carry
+  local-store.js      # what this browser keeps to itself, and the one rule for
+                      #   it: storage may refuse, and nothing breaks when it does
+  dice.js             # the choices nobody needs to be able to reproduce
+  rovo-mark.js        # the Rovo mark's four polygons, for ui/marks.js
+  time.js             # the world clock
+  wizard.js           # the optional office-entry page: keycards and recent offices
+  office2d/
+    view.js           # the 2D office: floor, desks, agents, labels, the camera
+    allocation.js     # who sits at which workstation
+    ambient.js        # idle agents in the shared break area, as a picture
+    floor-plan.js     # rooms and floors, as rectangles
+    walkways.js       # the gaps left free between them
+    desk-poses.js     # how a seated agent is drawn at each kind of desk
+    sky.js            # the window light
   agents/
-    Agent.js          # character mesh, name tag, status ring, carryables, work log
-    colour.js         # the shirt palette, and reading a colour somebody described:
-                      #   `Rich red / crimson` -> a name-table match, fitted in OkLab
-                      #   to the range those shirts occupy
-    colour-names.js   # 12,005 colour names (generated; bin/gen-colour-names.mjs),
-                      #   imported only when a description actually turns up
-    mark-texture.js   # a source's SVG mark -> tintable silhouette for the name tag
-    drinks.js         # what each agent drinks, and which station serves it
-    names.js          # names for live sessions, and the mock roster
-    cast.js           # session -> character: who is in the office and what they
-                      #   are called, read by both the room and the debug log so
-                      #   one session can never be two different people. Also
-                      #   where session.actor is honoured (spec 3.2)
-    AgentManager.js   # events -> office behaviour, desk/seat assignment, mail runs
-    pilot.js          # the buttons that drive one agent by hand: a catalogue of the
-                      #   events a feed would have sent, drawn by the detail panel
-                      #   and run by AgentManager.pilot (no behaviours of its own).
-                      #   `Beam up` is the one entry standing in for no event, there
-                      #   being none a harness could send — see beam.js
-    post.js           # what is in the mailbox, whose it is, how big (no Three.js)
-    steps.js          # a job's parts: how far through, and how to say it in one
-                      #   line. Shared by the roster, inspector, HUD and name tag,
-                      #   because four surfaces phrasing it apart is four offices
-    states.js         # action-queue behaviour engine
-    pathfinding.js    # nav grid + A* (extends through the doorway)
-    crowd.js          # standing room at a station, so two people don't share a spot
+    office-state.js   # stage directions -> status, job, steps and post, over time
+    agent-state.js    # one agent's status, jobs and work log
+    cast.js           # who an agent is: name, colour, mark
+    colour.js         # the wardrobe, and fitting a described colour to it
+    colour-names.js   # the colour table (generated: npm run colours)
+    names.js          # job titles from prompts
+    drinks.js         # what an agent fetches on a break
+    pilot.js          # driving one agent by hand: the events a feed would send
+    post.js           # letters and parcels: what is in the box, and for whom
+    steps.js          # a job's checklist
   data/
     AgentSource.js    # pluggable source interface
     MockSource.js     # simulated agent lifecycle -> the "Test Data" source
@@ -338,80 +217,36 @@ src/
                       #   one pill's worth of state for the whole set, and
                       #   sync() to change the set without rebuilding the room
     sources.js        # the six sources, their marks and how each one is built
-  projects.js         # authored scenes + themes (floors, palettes, light, outlook)
   office/
     office.js         # the office client: its scenes and sources, as the server
                       #   holds them — the keycard is the whole address
     keycard.js        # minting and parsing keycards (Crockford base32)
-    new-office.js     # asking the server to cut one: reception's button, and the
-                      #   two places the demo office offers an office of your own
+    new-office.js     # asking the server to cut one
+    owner.js          # this browser's write token for an office it made
     recent.js         # the offices this browser has been in — a convenience, not a record
-  wizard.js           # the optional office-entry page: keycards and recent offices
-  time.js             # the world clock: real time, or scrubbed in the scene panel
-  ui/overlay.js       # roster, legend, inspector + work log and the buttons that
-                      #   drive one agent by hand, job delivery feed
-  ui/switcher.js      # scene dropdown in the title bar: a row per scene, each with
-                      #   an inline rename and an arming trash can, plus the row
-                      #   below the divider: "+ New scene", or the way out of the
-                      #   demo office
-  ui/keycard-chip.js  # the keycard beside the office name: copy it, or leave
-  ui/source-picker.js # centred modal: which sources fill this office (toggle + confirm)
-  ui/source-badge.js  # source + connection pill beside the office name
-  ui/fpv-hud.js       # the first-person panel, vignette and hidden title bar (press F)
-  ui/format.js        # job wording, clock times and durations, shared by the panels
-  ui/compass-dial.js  # which way the room faces, as a dial rather than a slider:
-                      #   a bearing is a circle, and 359 and 1 are two degrees apart
-  ui/place-map.js     # where on earth the room is, picked by pointing — a sun map
-                      #   rather than a world map, since there is no coastline data here
-  ui/canvas-control.js # what both of those need before they can draw: a focusable
-                      #   canvas, a context in CSS pixels on a retina screen, the
-                      #   theme's own ink, and press-and-sweep as a stream of points
-  ui/marks.js         # source marks: real brand vectors where they exist,
-                      #   stylised glyphs where they don't — all inline SVG
-  ui/strip.js         # the bottom strip every panel above and below is built from:
-                      #   host, heading, close button, sections, readouts, segmented
-                      #   controls
-  ui/panel-state.js   # which panels were open, kept in localStorage per browser:
-                      #   the roster, the scene strip and the developer strip come
-                      #   back the way they were left
-  ui/scene-panel.js   # time/lights/season/building strip — the room's own dials
-                      #   (press S)
-  ui/dev-panel.js     # camera readout, the way to the debug log, and the shutter
-                      #   (press V)
-  ui/photo.js         # copies the canvas to the clipboard as a PNG (press C)
-  ui/shortcuts.js     # shortcut registry + the help panel it renders (press ?)
-  ui/dom.js           # the element-with-a-class-and-words factory every panel is
-                      #   built out of, the shared panel-host resolver, and the one ×
-                      #   every panel closes with — see "Every panel closes with the
-                      #   mouse" below
+  debug/              # the event log: every AOP event as a row (press G)
+  ui/
+    overlay.js        # roster, legend, inspector + work log
+    switcher.js       # scene dropdown in the title bar
+    keycard-chip.js   # the keycard beside the office name
+    keycard-dialog.js # the office's own dialog: link, passcode, closing it
+    keycard-field.js  # typing a keycard
+    passcode-prompt.js # the unlock prompt for a locked office
+    source-picker.js  # centred modal: which sources fill this office
+    source-badge.js   # source + connection pill beside the office name
+    format.js         # job wording, clock times and durations, shared by the panels
+    marks.js          # source marks
+    strip.js          # the bottom strip a panel is built from
+    panel-state.js    # which panels were open, kept per browser
+    dev-panel.js      # the way to the event log, and links (press V)
+    shortcuts.js      # shortcut registry + the help panel it renders (press ?)
+    welcome-hint.js   # the first-visit invitation to press ?
+    dom.js            # the element-with-a-class-and-words factory every panel uses
 docs/
-  getting-started.md       # run it, drive it, connect a harness to it
-  the-scene.md             # what every prop, colour and character is for
-  images/objects/*.png     # those portraits: npm run portrait rewrites them
-  buildings-and-themes.md  # the offices, and how a building is put together
-  architecture.md          # this document
-  developing.md            # the loop, the probe and the traps
-  extending.md             # the recipes: a prop, a building, a source, an adapter
-  watching-the-office.md   # for anyone looking at the room: two minutes, no code
-  the-jobs-system.md       # the concepts: what a job is, and why the office has the word
-  editor.md                # the furniture editor: what moves, the blob, baking a layout
-  sources.md               # the source model, redaction, routing, reaping
-  sources/*.md             # one per source: what each can see, and how to install it
-  job-delivery.md          # post, done work and the bin: letters, packages, and who may open which
-  aop-spec.md              # Agent Office Protocol v0 — the wire format harnesses emit
-  aop-harness-adapters.md  # how Claude Code, Rovo CLI, Codex and OpenClaw emit it
-  aop-v0.schema.json       # machine-readable schema for AOP events
-  physics.md               # how characters accelerate, turn and avoid each other
-  coplanar-probe.md        # finding two surfaces fighting for the same plane
-  character-movements.html # every way a character moves, one panel each (bare HTML)
-  item-movements.html      # every catalogue object on a turntable (bare HTML)
+  user/               # for anyone with the app and a browser
+  developer/          # for anyone with a checkout: this document among them
+  site/               # the built site, committed: npm run docs
 ```
-
-Because the layout lives entirely in `layout.js`, moving a desk automatically moves its chair, its occupant's seat position, and the walkable map around it. That is also what makes [the furniture editor](editor.md) small: it drags a prop, writes the number back into the layout, and asks the room to re-derive itself.
-
-It is what makes [the layout algorithm](layout-algorithm.md) possible at all, for the same reason: a whole room is one blob written into that singleton, so a seed can produce an office without a line of scene code knowing it was generated. `src/plan/` writes positions; everything downstream derives itself from them exactly as it does after a drag.
-
-The same file says *which* furniture exists, and how much of it there may be — one mailbox, any number of bookshelves, one agent per desk. Adding a piece writes an instance into the layout and the room reconciles itself against it, so the count of desks is data rather than a number repeated in four places.
 
 ## Read next
 
@@ -420,6 +255,4 @@ The same file says *which* furniture exists, and how much of it there may be —
 - [The Agent Office Protocol](protocol/aop-spec.md) — the wire format, and the reduction rules `aop-reducer.js` implements
 - [Adapter notes](protocol/aop-harness-adapters.md) — what each harness can actually see
 - [Job delivery](job-delivery.md) — the mailbox, which is the most stateful corner of the system
-- [The furniture editor](editor.md) — the layout as a mutable singleton, and what re-derives from it
-- [Extending the office](extending.md) — the four recipes: a prop, an outlook, a source, an adapter
-- [Physics](physics.md) — how a character actually moves along a path
+- [Extending the office](extending.md) — recipes for a source and an adapter
