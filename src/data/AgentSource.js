@@ -1,8 +1,8 @@
 // The pluggable data-source interface. Any source (mock now, real Rovo CLI later)
 // implements start(onEvent) / stop(). Events follow the shape documented in
-// AgentManager: spawn | status | job | mail | deliver | despawn.
+// src/agents/office-state.js: spawn | status | job | mail | deliver | despawn.
 //
-// This thin base keeps the scene decoupled from where agent activity comes from.
+// This thin base keeps the office decoupled from where agent activity comes from.
 
 export class AgentSource {
   /** @param {(event: object) => void} _onEvent */

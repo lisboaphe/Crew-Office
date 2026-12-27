@@ -13,23 +13,14 @@ FROM node:24-slim
 WORKDIR /app
 
 COPY *.html styles.css favicon.ico server.cjs package.json ./
-# Complete licenses for the vendored browser library and derived colour data.
+# Complete licenses for the vendored fonts, artwork and derived colour data.
 COPY THIRD_PARTY_NOTICES.txt ./
-# The docs that are pages rather than prose — the standalone HTML viewers at the top of
-# docs/, which are whole documents rather than Markdown Eleventy renders, so they are
-# served straight out of docs/ instead of from docs/site. `.dockerignore` excludes the
-# rest of docs/ and lets these back through.
-COPY docs/*.html ./docs/
 # The built documentation site, served at /docs. Committed rather than built, because
 # this image deliberately runs no `npm install` and Eleventy is a devDependency — see
 # docs/developer/publishing.md. The markdown source stays out of the image.
 COPY docs/site ./docs/site
-# All the doc imagery. The object portraits are app furniture as well as documentation —
-# the editor's add menu shows one per row from /docs/images/objects — and now that the
-# prose ships too, every other picture is needed for the same reason.
+# All the doc imagery: the prose ships, so every picture it shows is needed too.
 COPY docs/images ./docs/images
-# The downloadable examples docs/user/layouts.md links at.
-COPY docs/examples ./docs/examples
 # The published Claude plugin — the marketplace JSON added by URL and the archive it
 # pins, minus the Codex tree
 # (excluded in .dockerignore here): a marketplace that existed on one deploy target and

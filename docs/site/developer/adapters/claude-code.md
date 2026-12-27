@@ -75,8 +75,7 @@ wrinkle, since third-party marketplaces have auto-update off by default. See
   tool-call id.
 
 The reducer (`src/data/aop-reducer.js`) holds a `TODO(ghosts)` and skips the children, so
-today they are a feed waiting on a scene. The shape they are owed is in
-[scene internals](../scene-internals.md#subagents-are-ghosts).
+today they are a feed with nothing yet drawing them.
 
 ## Three names for one session, and which one wins
 

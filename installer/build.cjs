@@ -26,7 +26,7 @@ const version = require('../package.json').version;
 const INCLUDE = [
   'server.cjs', 'index.html', 'home.html', 'styles.css', 'favicon.ico', 'package.json', 'package-lock.json',
   'LICENSE', 'LICENSING.md', 'LICENSES', 'NOTICE', 'THIRD_PARTY_NOTICES.txt', 'README.md', '.env.example',
-  'assets', 'crew', 'lib', 'src', 'vendor', 'admin', 'agent-setup', 'docs/images', 'docs/site', 'docs/examples',
+  'assets', 'crew', 'lib', 'src', 'vendor', 'admin', 'agent-setup', 'docs/images', 'docs/site',
   'bin/crew-app.cjs', 'bin/crew-host.cjs', 'bin/crew-worker.cjs', 'bin/crew-relay.cjs', 'bin/crew-demo.cjs', 'bin/crew-demo-bot.cjs', 'bin/lib/cli-flags.cjs',
   'installer/windows/install.ps1', 'installer/windows/uninstall.ps1', 'installer/windows/register-protocol.ps1', 'installer/windows/open-invitation.vbs', 'installer/unix/install.sh', 'installer/omarchy/install.sh',
 ];

@@ -2,8 +2,7 @@
  * Turn `docs/user` and `docs/developer` into the HTML site served at `/docs`.
  *
  * This is the repo's only build step, and it deliberately does not touch the app. The app
- * has no build step and must not grow one — three.js is vendored, modules load straight
- * off disk, and that constraint is guarded jealously. What this builds is documentation,
+ * has no build step and must not grow one — modules load straight off disk, and that constraint is guarded jealously. What this builds is documentation,
  * its output is `docs/site/`, and `server.cjs` serves that directory the same way it
  * serves everything else.
  *
@@ -115,7 +114,7 @@ export default function (eleventyConfig) {
   /**
    * Point links that leave `docs/` at Bitbucket instead.
    *
-   * These documents cite the code constantly, and in the repository `../../src/layout.js`
+   * These documents cite the code constantly, and in the repository `../../src/main.js`
    * is exactly right — it opens the file. On the site it is nonsense: the reader is on
    * `therovingoffice.com` and there is no checkout under their cursor. Some of those paths
    * (`bin/`, `Dockerfile.fly`) are not even shipped in the deployed artifact, so they could

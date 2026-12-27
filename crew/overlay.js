@@ -1053,25 +1053,18 @@ function charFor(agentId) {
   return null;
 }
 
-function screenOf(agentId, lift = 2.3) {
+function screenOf(agentId) {
   const ch = charFor(agentId);
   const view = window.officeView;
-  if (!ch || !view) return null;
-  if (view.office2d) return view.office2d.agentAt(ch.id);
-  const cam = view.camera();
-  const p = ch.root.getWorldPosition(new ch.root.position.constructor());
-  p.y += lift;
-  p.project(cam);
-  if (p.z > 1) return null;
-  const r = view.canvas.getBoundingClientRect();
-  return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height };
+  if (!ch || !view?.office2d) return null;
+  return view.office2d.agentAt(ch.id);
 }
 
 function updatePills() {
   const here = new Set();
   for (const a of S.agents) {
     if (!a.available) continue;
-    const at = screenOf(a.id, 2.2);
+    const at = screenOf(a.id);
     if (!at) continue;
     here.add(a.id);
     let p = pills.get(a.id);
@@ -1105,7 +1098,7 @@ function tick(now) {
   if (pillLayer) updatePills();
   for (let i = bubbles.length - 1; i >= 0; i--) {
     const b = bubbles[i];
-    const at = screenOf(b.agentId, 3.4);
+    const at = screenOf(b.agentId);
     if (now > b.until || !at) {
       if (now > b.until + 400 || !at) { b.el.remove(); bubbles.splice(i, 1); } else b.el.classList.add('fade');
       continue;
@@ -1116,8 +1109,8 @@ function tick(now) {
   if (meetingLayer) {
     const lines = [];
     for (const [x, y] of meetings.values()) {
-      const p = screenOf(x, 1.2);
-      const q = screenOf(y, 1.2);
+      const p = screenOf(x);
+      const q = screenOf(y);
       if (p && q) lines.push(`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#3d6fd6" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round" opacity="0.8"><animate attributeName="stroke-dashoffset" from="0" to="-28" dur="0.8s" repeatCount="indefinite"/></line>`);
     }
     const html = lines.join('');

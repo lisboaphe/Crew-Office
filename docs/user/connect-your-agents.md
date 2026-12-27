@@ -1,6 +1,6 @@
 # Connect your agents
 
-*One command per harness, then your real sessions walk in through the door.*
+*One command per harness, then your real sessions turn up at their desks.*
 
 
 *A new keycard opens this panel automatically. Press **`D`** to return to it. Test Data is ticked and ready; the rest want a one-line install.*
@@ -74,14 +74,13 @@ closed.
 
 What does change, changes the way it would in a real office:
 
-- **A source that arrives** starts on the spot, and its agents walk in through the door
+- **A source that arrives** starts on the spot, and its agents turn up
   like anybody else.
-- **A source that goes** stops, and its characters get up and leave — desk handed back,
-  coat off the stand, lift called, out the door. They are not deleted where they stand.
+- **A source that goes** stops, and its characters go home. They are not deleted where they stand.
   Unticking a source is a decision about a feed, and the person it was drawing was at a
   desk a second ago.
 - **A source ticked off and straight back on is a new feed**, never the old one resumed.
-  Its newcomers cannot be mistaken for the crowd still walking to the lift.
+  Its newcomers cannot be mistaken for the crowd still leaving.
 
 Only the picker in *your* hands does this. A change somebody else makes to the same scene
 arrives the next time you open it.
@@ -122,7 +121,7 @@ written out rather than summarised.
 | **Tool activity** | Each tool's name and kind, how long it took, how many bytes came back, and whether it failed. Not the results, and not the arguments except as the four rows below describe. |
 | **File paths** | The paths the tools touched, shortened — relative to the directory you are working in where they sit under it, otherwise with your home directory written as `~` — and cut off at 200 characters. Shortened is not hidden: a path under your home directory still names every folder below it. <!-- redaction:target-path --> The name of a saved prompt or command you ran goes the same way, because you named it rather than typed it into a conversation. <!-- redaction:target-name --> |
 | **What a command runs** | The program and, for a handful of tools whose subcommands are their identity, a word or two more: `ingest.sh`, `gcloud auth`, `git commit`. Never the whole command line, never a quoted string, never an assignment, and nothing after a word that reads like a credential. <!-- redaction:target-command --> |
-| **That a search happened, and not what you searched for** | A grep, a file search or a web search sends the fact of it and nothing else — no pattern and no query. The office animates the trip to the bookshelf without being told the question. <!-- redaction:target-search --> |
+| **That a search happened, and not what you searched for** | A grep, a file search or a web search sends the fact of it and nothing else — no pattern and no query. The office shows a look-up beat without being told the question. <!-- redaction:target-search --> |
 | **The host a page was fetched from** | For a page fetch, `docs.example.com` — the site and nothing else. Not the path, and **not the query string**, which is where an access token in a URL would be. <!-- redaction:target-network --> |
 | **The directory you are working in** | Shortened the same way, so your account name does not travel — but every folder below your home folder does, which is the project's name and where you keep it. A directory that is *not* under your home folder has nothing to shorten and goes as the absolute path it is. |
 | **Your repository** | Just `host/owner/repo` — `bitbucket.org/you/your-repo` — and never the URL you cloned with. So a remote with a password or an access token written into it (the `https://user:token@host/…` form) does not send the credential: only those three parts are sent, and a remote that cannot be reduced to them sends nothing at all. A remote that is a local directory is treated as the path it is, and shortened like one. |
@@ -143,9 +142,9 @@ host. File contents, tool results, transcripts, diffs, environment variables and
 are never sent at any setting.
 
 **A desk says what is being worked on, not what is being asked.** At `metadata` a trip
-to the bookshelf carries the *file* — *"researching AopSource.js"* — because a path is
+look-up carries the *file* — *"researching AopSource.js"* — because a path is
 on the list above. A search or a web fetch carries the trip and not the question, so the
-character walks over and looks something up without the office being told what. Raising
+character looks something up without the office being told what. Raising
 the mode to `summary` is what adds the pattern, the query and the whole URL.
 
 **Two things are never sent, whatever the mode.** Your account name, because a path under
@@ -187,24 +186,6 @@ So there are two clocks. An adapter that promises to say goodbye gets **30 minut
 silence, the timer being only a backstop for a process killed mid-sentence. Anything that
 makes no such promise is cleared after **5 minutes**.
 
-If you see somebody walk out while you are still thinking, that is the five-minute clock —
+If you see somebody leave while you are still thinking, that is the five-minute clock —
 which means their adapter never said it would announce its own exit.
 
-### And the blue cone of light
-
-Being retired is only the *start* of leaving: the character hands their desk back, takes
-their coat off the stand, calls the lift and walks out, and every step of that crosses a
-room with other people in it. So there is a third clock. **Thirty seconds after being told
-to go home, anybody who has not managed it is beamed up** — a cone of blue light comes
-down out of the sky, they rise into it, and they are gone. Everything the door would have
-given back is given back the same way.
-
-It exists because a departure can be blocked, and because of one blocker in particular:
-**a browser stops drawing frames for a tab nobody is looking at, and the walk out only
-advances on a drawn frame.** The clocks keep running in a background tab regardless, so a
-window left behind another one for a few hours filled up with a whole night's worth of
-arrivals, every one of them told to leave and not one able to take a step.
-
-If you ever look up to see the office being cleared out in a shower of blue cones, that is
-what you are watching — and it means the window had been out of sight for a while. Ask for
-reduced motion and there is no cone, just an empty patch of floor.

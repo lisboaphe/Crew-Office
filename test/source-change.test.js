@@ -3,7 +3,7 @@
 // This used to be a world rebuild: the picker stored the new set and `activateScene`
 // threw the building away and put up another one, which meant a feed you had not
 // touched lost every character it had drawn. Now the difference is moved instead —
-// `feeds.sync()` for the feeds, `AgentManager.showOut()` for the people — and these
+// `feeds.sync()` for the feeds, `OfficeState.showOut()` for the people — and these
 // are the two properties that makes true.
 //
 // The feeds run on their own timers, so the clock is a mock one: the opening cast
@@ -11,12 +11,9 @@
 
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadRoom } from './lib/room.js';
-import { play } from './lib/frames.js';
+import { OfficeState } from '../src/agents/office-state.js';
 
-let THREE;
 let createFeeds;
-let AgentManager;
 
 /** A scene record, as far as a feed is concerned: an id and an opening cast. */
 const project = { id: 'scene-under-test', agents: { startCount: 2 } };
@@ -24,7 +21,6 @@ const project = { id: 'scene-under-test', agents: { startCount: 2 } };
 const TIMERS = { apis: ['setTimeout', 'setInterval'] };
 
 before(async () => {
-  ({ THREE, AgentManager } = await loadRoom());
   // A live source finds its receiver from the page's own URL and then opens a
   // stream to it. Neither exists in Node, and neither is what any of this is about:
   // the AOP feeds are here to be added and removed, not to carry anything.
@@ -175,20 +171,16 @@ const rovoDef = { id: 'rovo-cli', label: 'Rovo CLI' };
 
 /** A room with one agent from each of two sources. */
 function crewed() {
-  const manager = new AgentManager(new THREE.Group(), {});
+  const manager = new OfficeState();
   manager.handleEvent({ type: 'spawn', id: 'test-data@1#agent-1', name: 'Ada' }, mockDef);
   manager.handleEvent({ type: 'spawn', id: 'rovo-cli@2#s-9', name: 'Grace' }, rovoDef);
   return manager;
 }
 
-test('the people from a removed source walk out, and nobody else does', () => {
+test('the people from a removed source leave, and nobody else does', () => {
   const manager = crewed();
 
   assert.equal(manager.showOut([mockDef]), 1, 'one of the two wears that source');
-  assert.equal(manager.roster().length, 2,
-    'still in the room: leaving a building takes a door, not a delete');
-
-  play(manager, 60);
   assert.deepEqual(manager.roster().map((r) => r.id), ['rovo-cli@2#s-9'],
     'and the feed nobody touched still has its agent');
 });
@@ -197,8 +189,6 @@ test('showing somebody out twice does not send them back for their coat', () => 
   const manager = crewed();
 
   assert.equal(manager.showOut(['test-data']), 1);
-  // The same source removed, re-added and removed again names the same def, and the
-  // first crowd may well still be on its way to the lift.
   assert.equal(manager.showOut(['test-data']), 0);
 });
 
@@ -211,7 +201,7 @@ test('showing out a source nobody in the room came from does nothing', () => {
 });
 
 test('a completion summary never replaces the job shown in the roster', () => {
-  const manager = new AgentManager(new THREE.Group(), {});
+  const manager = new OfficeState();
   manager.handleEvent({ type: 'spawn', id: 'agent-1', name: 'Ada' }, mockDef);
   manager.handleEvent({ type: 'job', id: 'agent-1', job: 'Keep job labels stable' });
 
@@ -223,7 +213,7 @@ test('a completion summary never replaces the job shown in the roster', () => {
 });
 
 test('a late concise title retitles one completed job and its retained checklist', () => {
-  const manager = new AgentManager(new THREE.Group(), {});
+  const manager = new OfficeState();
   manager.handleEvent({ type: 'spawn', id: 'agent-1', name: 'Ada' }, mockDef);
   manager.handleEvent({ type: 'job', id: 'agent-1', job: 'Can you test this locally?' });
   manager.handleEvent({
@@ -262,18 +252,11 @@ test('a late concise title retitles one completed job and its retained checklist
   ]);
 });
 
-test('a late concise title catches the original prompt while its envelope is flying', () => {
-  const mail = {
-    payload: null,
-    launch(payload) { this.payload = payload; return true; },
-  };
-  const manager = new AgentManager(new THREE.Group(), { mail });
+test('a late concise title catches the original prompt still in the box', () => {
+  const manager = new OfficeState();
   manager.handleEvent({ type: 'spawn', id: 'agent-1', name: 'Ada' }, mockDef);
-  // `arrival` pinned, because this test is about an envelope *in flight* and the channel
-  // is otherwise a draw over whatever the room can receive. That was letter-or-package
-  // when this was written and became letter-or-package-or-fax later — and a fax has
-  // no flight at all, so one run in three stopped launching anything and the test failed
-  // on the toss. Saying which channel it means is both the fix and the documentation.
+  // Busy elsewhere, so the envelope waits in the box rather than being opened at once.
+  manager.handleEvent({ type: 'activity', id: 'agent-1', activity: 'couch' });
   manager.handleEvent({
     type: 'mail', id: 'agent-1', forId: 'agent-1', arrival: 'letter',
     job: 'Can you test this locally?',
@@ -283,6 +266,5 @@ test('a late concise title catches the original prompt while its envelope is fly
     from: 'Can you test this locally?', job: 'Local Test',
   });
 
-  mail.onArrive(mail.payload);
   assert.equal(manager.post.take('agent-1')?.job, 'Local Test');
 });

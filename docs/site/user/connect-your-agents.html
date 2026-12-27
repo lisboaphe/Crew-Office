@@ -53,12 +53,6 @@
           <a href="/docs/user/connect-your-agents.html" aria-current="page">Connect your agents</a>
         </li>
         <li>
-          <a href="/docs/user/rearranging-furniture.html">Rearranging the furniture</a>
-        </li>
-        <li>
-          <a href="/docs/user/layouts.html">Layouts</a>
-        </li>
-        <li>
           <a href="/docs/user/sharing-an-office.html">Sharing an office</a>
         </li>
         <li>
@@ -74,19 +68,7 @@
           <a href="/docs/user/work-and-post.html">Post, parcels and the bin</a>
         </li>
         <li>
-          <a href="/docs/user/the-room.html">The room, prop by prop</a>
-        </li>
-        <li>
           <a href="/docs/user/agent-names.html">Agent names</a>
-        </li>
-        <li>
-          <a href="/docs/user/buildings.html">Buildings and themes</a>
-        </li>
-        <li>
-          <a href="/docs/user/solar-geometry.html">Solar geometry</a>
-        </li>
-        <li>
-          <a href="/docs/user/generated-offices.html">Generated offices</a>
         </li>
       </ul>
       <h2>Connecting a harness</h2>
@@ -122,26 +104,11 @@
           <a href="/docs/user/sources/openclaw-identity.html">OpenClaw: names and faces</a>
         </li>
       </ul>
-      <h2>Libraries</h2>
-      <ul>
-        <li>
-          <a href="/docs/character-movements.html">Every character movement <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/item-movements.html">Every object, turning <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-seeds.html">Two dozen generated offices <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-        <li>
-          <a href="/docs/office-variety.html">Thirty offices, thirty seeds <span class="ext" aria-label="standalone page">↗</span></a>
-        </li>
-      </ul>
     </nav>
 
     <main id="doc" class="doc">
       <h1 id="connect-your-agents" tabindex="-1">Connect your agents</h1>
-<p><em>One command per harness, then your real sessions walk in through the door.</em></p>
+<p><em>One command per harness, then your real sessions turn up at their desks.</em></p>
 <p><em>A new keycard opens this panel automatically. Press <strong><code>D</code></strong> to return to it. Test Data is ticked and ready; the rest want a one-line install.</em></p>
 <p>An office opens on <strong>Test Data</strong> — invented agents, so the room is busy immediately. To
 watch your own instead, tick the harness feeding them and install its adapter. The
@@ -259,14 +226,13 @@ running, its people keep working, and the new feed is live by the time the dialo
 closed.</p>
 <p>What does change, changes the way it would in a real office:</p>
 <ul>
-<li><strong>A source that arrives</strong> starts on the spot, and its agents walk in through the door
+<li><strong>A source that arrives</strong> starts on the spot, and its agents turn up
 like anybody else.</li>
-<li><strong>A source that goes</strong> stops, and its characters get up and leave — desk handed back,
-coat off the stand, lift called, out the door. They are not deleted where they stand.
+<li><strong>A source that goes</strong> stops, and its characters go home. They are not deleted where they stand.
 Unticking a source is a decision about a feed, and the person it was drawing was at a
 desk a second ago.</li>
 <li><strong>A source ticked off and straight back on is a new feed</strong>, never the old one resumed.
-Its newcomers cannot be mistaken for the crowd still walking to the lift.</li>
+Its newcomers cannot be mistaken for the crowd still leaving.</li>
 </ul>
 <p>Only the picker in <em>your</em> hands does this. A change somebody else makes to the same scene
 arrives the next time you open it.</p>
@@ -331,7 +297,7 @@ written out rather than summarised.</p>
 </tr>
 <tr>
 <td><strong>That a search happened, and not what you searched for</strong></td>
-<td>A grep, a file search or a web search sends the fact of it and nothing else — no pattern and no query. The office animates the trip to the bookshelf without being told the question. <!-- redaction:target-search --></td>
+<td>A grep, a file search or a web search sends the fact of it and nothing else — no pattern and no query. The office shows a look-up beat without being told the question. <!-- redaction:target-search --></td>
 </tr>
 <tr>
 <td><strong>The host a page was fetched from</strong></td>
@@ -383,9 +349,9 @@ fetch was looking for — search patterns, web queries, and everything in a URL 
 host. File contents, tool results, transcripts, diffs, environment variables and secrets
 are never sent at any setting.</p>
 <p><strong>A desk says what is being worked on, not what is being asked.</strong> At <code>metadata</code> a trip
-to the bookshelf carries the <em>file</em> — <em>&quot;researching AopSource.js&quot;</em> — because a path is
+look-up carries the <em>file</em> — <em>&quot;researching AopSource.js&quot;</em> — because a path is
 on the list above. A search or a web fetch carries the trip and not the question, so the
-character walks over and looks something up without the office being told what. Raising
+character looks something up without the office being told what. Raising
 the mode to <code>summary</code> is what adds the pattern, the query and the whole URL.</p>
 <p><strong>Two things are never sent, whatever the mode.</strong> Your account name, because a path under
 your home folder is written <code>~/…</code> before it goes; and any credential embedded in a git
@@ -417,23 +383,8 @@ normal state of a session that is very much alive and waiting on you.</p>
 <p>So there are two clocks. An adapter that promises to say goodbye gets <strong>30 minutes</strong> of
 silence, the timer being only a backstop for a process killed mid-sentence. Anything that
 makes no such promise is cleared after <strong>5 minutes</strong>.</p>
-<p>If you see somebody walk out while you are still thinking, that is the five-minute clock —
+<p>If you see somebody leave while you are still thinking, that is the five-minute clock —
 which means their adapter never said it would announce its own exit.</p>
-<h3 id="and-the-blue-cone-of-light" tabindex="-1">And the blue cone of light</h3>
-<p>Being retired is only the <em>start</em> of leaving: the character hands their desk back, takes
-their coat off the stand, calls the lift and walks out, and every step of that crosses a
-room with other people in it. So there is a third clock. <strong>Thirty seconds after being told
-to go home, anybody who has not managed it is beamed up</strong> — a cone of blue light comes
-down out of the sky, they rise into it, and they are gone. Everything the door would have
-given back is given back the same way.</p>
-<p>It exists because a departure can be blocked, and because of one blocker in particular:
-<strong>a browser stops drawing frames for a tab nobody is looking at, and the walk out only
-advances on a drawn frame.</strong> The clocks keep running in a background tab regardless, so a
-window left behind another one for a few hours filled up with a whole night's worth of
-arrivals, every one of them told to leave and not one able to take a step.</p>
-<p>If you ever look up to see the office being cleared out in a shower of blue cones, that is
-what you are watching — and it means the window had been out of sight for a while. Ask for
-reduced motion and there is no cone, just an empty patch of floor.</p>
 
     </main>
 
@@ -443,7 +394,7 @@ reduced motion and there is no cone, just an empty patch of floor.</p>
 <li><a href="#changing-the-set-while-people-are-standing-in-the-room">Changing the set while people are standing in the room</a></li>
 <li><a href="#how-much-of-your-prompt-the-office-is-told">How much of your prompt the office is told</a><ul><li><a href="#what-the-default-actually-sends">What the default actually sends</a></li></ul></li>
 <li><a href="#one-office-per-repository">One office per repository</a></li>
-<li><a href="#when-agents-leave">When agents leave</a><ul><li><a href="#and-the-blue-cone-of-light">And the blue cone of light</a></li></ul></li></ul></nav>
+<li><a href="#when-agents-leave">When agents leave</a></li></ul></nav>
     </aside>
   </div>
 

@@ -1,5 +1,5 @@
 // Tide Wharf is deliberately cool and horizontal: ash, linen, ink and open water.
-// Plain data keeps theme selection independent of three.js and the renderer.
+// Plain data keeps theme selection independent of the renderer.
 export const building = {
   label: 'Tide Wharf',
   subtitle: 'An airy studio on a working harbour',

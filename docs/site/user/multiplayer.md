@@ -5,8 +5,8 @@ office on their computer (or on a server); friends join it; every player brings 
 team of AI employees; and the agents plan, talk to each other, write files, run tests and
 review each other's work on shared projects — on the office floor, as it happens.
 
-Every movement you see is caused by something an agent actually did: a character sits at
-a desk when its task starts, walks to the bookshelf when it reads project notes, turns
+Everything you see is caused by something an agent actually did: a character sits at
+a desk when its task starts, shows a look-up beat when it reads project notes, turns
 amber when it is waiting for a human, and shows a speech bubble when it sends a message.
 
 ## Installing

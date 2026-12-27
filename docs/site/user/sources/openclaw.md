@@ -51,7 +51,7 @@ the exact key, and still publishes what it can:
 | | Without the flag | With it |
 | --- | --- | --- |
 | Characters appear, sessions come and go | ✅ | ✅ |
-| Tool work: desks, bookshelf, outbox | ✅ | ✅ |
+| Tool work, look-ups, posting | ✅ | ✅ |
 | Compaction, heartbeats | ✅ | ✅ |
 | **Job label on the desk** | ❌ | ✅ |
 | **Turn timing and tool-call counts** | ❌ | ✅ |

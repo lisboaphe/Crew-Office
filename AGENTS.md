@@ -208,9 +208,9 @@ pays a fixed round of issue, worktree, docs build, pull request and CI.
 
 A branch lands by **pull request**, with both CI jobs green and up to date with `main`, and a
 merge is what publishes a release. GitHub does not enforce any of that on `main` at present, so
-it is on whoever merges. CI is `.github/workflows/ci.yml` and it runs the six commands below — the same
-ones you run from a checkout, so there is no class of red build you cannot reproduce
-locally. A pull request from a fork waits for a maintainer to approve the workflow run
+it is on whoever merges. CI is `.github/workflows/ci.yml` and it runs the five commands
+listed in CONTRIBUTING.md — the same ones you run from a checkout, so there is no class of
+red build you cannot reproduce locally. A pull request from a fork waits for a maintainer to approve the workflow run
 before it starts; that is a repository setting rather than a comment on the change.
 
 `main` is checked out in the primary worktree, so it cannot be checked out again in a
@@ -272,14 +272,8 @@ target is ever wanted, the thing to preserve is that anyone can run it.
 
 ## Checking the work
 
-- `npm run probe -- --sweep --assert=test/coplanar-baseline.json` before and after touching geometry — CI runs the same assertion, so a new pair fails the build rather than relying on eyes. After a *deliberate* geometry change, re-record with `--record=test/coplanar-baseline.json`.
-
-  The sweep is **deterministic**: the scene dresses itself at random, so the probe seeds it and measures one fixed dressing. Before that it failed and passed the same commit at random, and `main` sat red over a docs change. So a red probe is a real red probe: **do not re-run it hoping**, and do not widen the baseline to make it green. Hunting for a pair that only some dressings produce is what `--seed=<n>` is for, and a baseline only means anything against the seed it was recorded under — the file carries it, and `--assert` refuses a mismatch.
-
-  But know what it does **not** cover. The probe builds `buildEnvironment` only — the shell, the glass, the roof, the storeys — and **not `buildProps`**, so no desk, plant, standee or anything else that stands in the room is in it. A held baseline after changing a prop says nothing about that prop; the portrait and a scene screenshot are what check it. Read `sceneFor()` in `bin/coplanar-probe.js` before claiming the probe validated something.
-- **Editing a deployment recipe means regenerating the third-party inventory.** `third-party/inventory.json` pins the SHA-256 of `Dockerfile.fly`, `.dockerignore`, `.github/workflows/ci.yml` and the rest of the recipes, so a one-line change to any of them turns `npm test` red with "inventory.json is stale" and nothing about the message says which file you touched. The same goes for anything the inventory is *built from*: `third-party/components.json` is the curated input, and it pins every path it lists, so editing a provenance description there — or any file such a row names, `src/scene/standees.js` included — goes stale the same way. Run `node bin/gen-third-party.mjs`, then read the diff: only the hashes of files you actually edited should move, and anything else moving means the dependency tree shifted under you.
-- **Do not regenerate a portrait whose prop you did not change.** `npm run portrait` is not byte-deterministic: re-rendering an untouched prop rewrites the PNG with a different shadow, so a bare `npm run portrait` quietly dirties two dozen images and buries the one that matters. Pass `--id=<id>`, and diff the pixels rather than the bytes if you need to know whether a change is real.
-- The scene is the product, so **look at it** for anything visual. A headless Chrome screenshot works and catches what a unit test cannot:
+- **Editing a deployment recipe means regenerating the third-party inventory.** `third-party/inventory.json` pins the SHA-256 of `Dockerfile.fly`, `.dockerignore`, `.github/workflows/ci.yml` and the rest of the recipes, so a one-line change to any of them turns `npm test` red with "inventory.json is stale" and nothing about the message says which file you touched. The same goes for anything the inventory is *built from*: `third-party/components.json` is the curated input, and it pins every path it lists, so editing a provenance description there — or any file such a row names — goes stale the same way. Run `node bin/gen-third-party.mjs`, then read the diff: only the hashes of files you actually edited should move, and anything else moving means the dependency tree shifted under you.
+- The office is the product, so **look at it** for anything visual. A headless Chrome screenshot works and catches what a unit test cannot:
 
   ```bash
   node server.cjs 8081 &     # 8080 is usually taken by the primary worktree
@@ -312,9 +306,8 @@ target is ever wanted, the thing to preserve is that anyone can run it.
   H W --cropOffset Y X` magnifies a region for a closer look.
   If you drive Chrome through a devtools client rather than the CLI above, **do not
   address elements by a snapshot ref.** The office repaints its chrome on every
-  heartbeat and the scene rebuilds nodes continuously, so a ref taken one call ago is
-  already stale and the client refuses it — three times running, for a button that is
-  plainly on screen. Click and read through `eval` with a query of your own instead,
+  heartbeat, so a ref taken one call ago is already stale and the client refuses it —
+  three times running, for a button that is plainly on screen. Click and read through `eval` with a query of your own instead,
   which also lets you open a panel, stub out whatever the shutter would otherwise
   catch, and measure the result in the one call.
 - Only one instance can hold `~/.roving-office/endpoint.json`, so a second server
@@ -338,7 +331,7 @@ Never `git worktree remove` or `rm -rf` a worktree by hand: its `node_modules` i
 primary's, and following it empties the real one. The script refuses a dirty tree, unlinks the
 link with `fs` (never recursively), removes the worktree, and runs `git branch -d` (never `-D`).
 
-Leave the temporary files behind at your peril — `tmp_rovo_*` screenshots, throwaway harness pages and probe scratch files all go before the final commit, not after.
+Leave the temporary files behind at your peril — `tmp_rovo_*` screenshots and throwaway harness pages all go before the final commit, not after.
 
 ## Maintaining this file
 

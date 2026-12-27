@@ -185,12 +185,6 @@ export function officePath(pathname) {
 }
 
 /** Where an office lives. */
-export function officeUrl(keycard, { seed = null } = {}) {
-  // A seed rides in the query string rather than the path, because it is not part
-  // of the address: the office is the keycard, and the seed is a one-time
-  // instruction about how to furnish the room the first time anybody opens it
-  // (see `adopt()` in office.js). Drop it and you are still in the same office.
-  return seed
-    ? `/office/${keycard}?seed=${encodeURIComponent(seed)}`
-    : `/office/${keycard}`;
+export function officeUrl(keycard) {
+  return `/office/${keycard}`;
 }

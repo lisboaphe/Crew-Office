@@ -6,7 +6,7 @@ Muse connects to an office by running the [standalone emitter](../../developer/a
 
 ## What you will see
 
-A character walks in wearing Muse's avatar, sits down, and its desk label narrates what it is doing in plain language. Because the narration is written by the agent as it works, the labels read like a running commentary rather than hook output.
+A character turns up wearing Muse's avatar, sits down, and its desk label narrates what it is doing in plain language. Because the narration is written by the agent as it works, the labels read like a running commentary rather than hook output.
 
 ## What it can see
 

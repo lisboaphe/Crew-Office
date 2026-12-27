@@ -20,8 +20,8 @@
 # contributors" is a repository setting, under Settings → Actions → General →
 # Fork pull request workflows. Turn it on; a workflow cannot require its own approval.
 #
-# The suite is plain `node:test` with no browser and no services — the scene checks
-# run headlessly against the vendored three.js — so this needs nothing but Node.
+# The suite is plain `node:test` with no browser and no services, so this needs nothing
+# but Node.
 # ESLint 10 sets the floor at Node ^20.19 || ^22.13 || >=24, hence the matrix.
 
 name: CI
@@ -70,13 +70,6 @@ jobs:
       # third-party inventory are not stale, so a forgotten `npm run docs` or
       # `node bin/gen-third-party.mjs` fails here rather than in review.
       - run: npm test
-
-      # Builds every building and season in Node and asserts no pair of surfaces
-      # contests a plane worse than the recorded baseline. The scene dresses itself
-      # at random, so the probe seeds it and the numbers are identical every run:
-      # this step failing means a real new pair, not an unlucky sample. A deliberate
-      # geometry change re-records with --record=test/coplanar-baseline.json.
-      - run: npm run probe -- --sweep --assert=test/coplanar-baseline.json
 
       # Packs the OpenClaw plugin and runs the artifact from a temp directory, so a
       # change that breaks the vendored seam cannot land silently.
