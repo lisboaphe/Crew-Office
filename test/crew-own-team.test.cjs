@@ -10,7 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { makeCrew, room, agent } = require('./lib/crew-unit.cjs');
-const { openDb } = require('../lib/crew/db.cjs');
+const { openDb, MIGRATIONS } = require('../lib/crew/db.cjs');
 
 const team = (crew, p) => crew.work.shapeProject(crew.work.getProject(p.id)).grants.map((g) => crew.agents.get(g.agentId).name).sort();
 
@@ -55,12 +55,18 @@ test('a project made before this gets its creator’s agents when the office is 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tmp_rovo_ownteam-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'crew.db');
-  // An office one migration behind, with a project that has only its manager.
+  // An office from before the backfill, with a project that has only its manager. Found by what
+  // it does rather than as the newest migration, since later ones are appended after it; a column
+  // one of those adds is dropped, so replaying it does not add the column twice.
   const first = openDb(file);
-  const v = first.get('SELECT v FROM schema_version').v;
   first.close?.();
+  const backfill = MIGRATIONS.findIndex((m) => m.includes('INSERT OR IGNORE INTO project_grants'));
   const raw = new DatabaseSync(file);
-  raw.exec(`UPDATE schema_version SET v = ${v - 1}`);
+  raw.exec(`UPDATE schema_version SET v = ${backfill}`);
+  for (const m of MIGRATIONS.slice(backfill + 1)) {
+    const add = /ALTER TABLE (\w+) ADD COLUMN (\w+)/.exec(m);
+    if (add) raw.exec(`ALTER TABLE ${add[1]} DROP COLUMN ${add[2]}`);
+  }
   raw.exec(`INSERT INTO agents (id, room_id, owner_id, name, role, skills, instructions, provider, model, tools, color, autonomy, budget_usd, is_manager, created_at)
             VALUES ('agt_kai', 'room1', 'usr_a', 'Kai', 'PM', '[]', '', 'scripted', 'scripted', '["messaging"]', '#fff', 'auto', 10, 1, 0),
                    ('agt_dev', 'room1', 'usr_a', 'Dev', 'Developer', '[]', '', 'scripted', 'scripted', '["exec"]', '#fff', 'auto', 3, 0, 0),

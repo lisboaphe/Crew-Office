@@ -20,6 +20,10 @@ you have to decode.
 > people arriving, typing, resting and typing again.
 > [Reception](https://therovingoffice.com/) will cut you an empty office of your own.
 
+A **multiplayer** office, where friends bring their own AI teams to shared projects, looks
+different: it is a chat app, with projects on the left, the conversation in the middle and a
+dashboard on the right. See [Multiplayer](multiplayer.md).
+
 It is not a fleet monitor and does not want to be. It holds about a dozen desks, and it is
 a way to watch a team work. It is also, deliberately, a bit silly, because an office with
 nothing to notice is a screensaver.

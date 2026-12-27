@@ -12,7 +12,7 @@ Required Notice: Copyright (c) 2026 lisboaphe (https://github.com/lisboaphe/Crew
 
 | What | Licence |
 |---|---|
-| **The art:** `assets/logo.png`, `assets/logo-256.png`, `assets/logo-64.png`, `assets/icon-512.png`, `assets/icon-192.png`, `assets/apple-touch-icon.png`, `favicon.ico`, `assets/pixel-art/` | [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt) |
+| **The art:** `assets/logo.png`, `assets/logo-256.png`, `assets/logo-64.png`, `assets/icon-512.png`, `assets/icon-192.png`, `assets/apple-touch-icon.png`, `favicon.ico`, `assets/icon.svg`, `assets/tray*`, `assets/pixel-art/` | [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt) |
 | **Crew Office's own code and documentation:** `lib/crew/`, `lib/crew-worker/`, `crew/`, `bin/crew-*`, `src/office2d/`, and every change made to the original project's files | [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.md) |
 | **The Roving Office's original work,** as it was when it was imported | [Apache License 2.0](LICENSE), with the attribution in [NOTICE](NOTICE) |
 | **Third-party components** | Their own licences, in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) and `vendor/` |

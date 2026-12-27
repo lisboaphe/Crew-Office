@@ -9,11 +9,11 @@
     {
       "name": "roving-office",
       "description": "Watch your coding-agent sessions as characters in a pixel-art office.",
-      "version": "1.0.0-beta.2",
+      "version": "1.0.0-beta.3",
       "source": {
         "source": "archive",
-        "url": "https://therovingoffice.com/plugins/claude/roving-office-1.0.0-beta.2.zip",
-        "sha256": "f7faf4c8d4d687551ac45ce7da68a82f1b0967df943d685fea5dc9a435e8cb19"
+        "url": "https://therovingoffice.com/plugins/claude/roving-office-1.0.0-beta.3.zip",
+        "sha256": "286e25c040e3c843ecf50b6186e74413f8be0b6ffc4e84fbd67a69000cc6db3c"
       }
     }
   ]
